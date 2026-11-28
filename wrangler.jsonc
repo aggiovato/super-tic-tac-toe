@@ -1,8 +1,10 @@
 // Cloudflare Workers: the app as static assets, plus a Worker (edge/index.ts) that runs only for
 // /api/* and hands it to the API Worker through a service binding (free: assets are still served
-// without running a Worker). Deployed by CI after the API: `wrangler deploy` for a version tag, and
-// `wrangler versions upload --env preview` with a `pr-N` alias for a PR preview, bound to the
-// staging API. `task serve:cf` runs the same locally with the API beside it.
+// without running a Worker). Deployed by CD after the API: `wrangler deploy` for a release
+// (super3t.aggiovato.dev), `wrangler deploy --env pre` on every merge to main (its own Worker,
+// super3t-pre.aggiovato.dev), and `wrangler versions upload` with a `pr-N` alias for a PR preview,
+// bound to the PR's API (scripts/wrangler-config.mjs). The API has no address of its own: each
+// domain reaches it under /api. `task serve:cf` runs the same locally with the API beside it.
 {
   "name": "super-3t",
   "main": "edge/index.ts",
@@ -15,9 +17,21 @@
     // Only the API runs code; every other path is a static file or the app shell.
     "run_worker_first": ["/api/*"]
   },
-  // The API Worker (packages/api), deployed before the app; previews and pre rebind it.
+  // The API Worker (packages/api), deployed before the app; previews rebind it.
   "services": [{ "binding": "API", "service": "super-3t-api" }],
+  // Production's domain: Cloudflare creates its DNS record and certificate on deploy.
+  "routes": [{ "pattern": "super3t.aggiovato.dev", "custom_domain": true }],
   // The *.workers.dev address, and a preview URL per uploaded version (PR previews).
   "workers_dev": true,
-  "preview_urls": true
+  "preview_urls": true,
+  "env": {
+    // Pre: what is on main, its own Worker (a custom domain serves a Worker's live version, never
+    // a version alias), bound to the pre API. Bindings and routes are not inherited: both are here.
+    "pre": {
+      "name": "super-3t-pre",
+      "services": [{ "binding": "API", "service": "super-3t-api-pre" }],
+      "routes": [{ "pattern": "super3t-pre.aggiovato.dev", "custom_domain": true }],
+      "preview_urls": false
+    }
+  }
 }
