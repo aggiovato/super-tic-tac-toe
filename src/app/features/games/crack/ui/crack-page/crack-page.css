@@ -1,0 +1,13 @@
+/*
+ * On an upright phone the arena takes what the status row, the machine and the players leave
+ * (about 32.5rem with a phone's gaps; the action sits in the bottom bar), so the page does not
+ * scroll; never below a roll of three tickets. A setter watching has no machine: the roll takes its
+ * room too.
+ */
+:host {
+  --game-arena-min: max(11rem, 100dvh - 32.5rem);
+}
+
+:host(.watching) {
+  --game-arena-min: max(16rem, 100dvh - 20rem);
+}

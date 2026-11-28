@@ -1,0 +1,29 @@
+<span class="number" aria-hidden="true">{{ number() }}</span>
+<span class="digits" aria-hidden="true">
+  @for (digit of ticket().digits; track $index) {
+    <span class="digit">{{ digit }}</span>
+  }
+</span>
+<span class="stub" aria-hidden="true">
+  @if (ticket().seats === null) {
+    <span class="waiting"></span>
+  } @else {
+    @if (punches() > 0) {
+      <svg class="punches" [attr.viewBox]="'0 0 ' + punches() * 14 + ' 32'" [style.--n]="punches()">
+        <!-- A round hole through the stub: ASIENTO. -->
+        @for (hole of holes(); track hole) {
+          <circle class="hole" [style.--i]="hole" [attr.cx]="hole * 14 + 7" cy="16" r="4" />
+        }
+        <!-- A V bitten from the stub's top edge: VAGÓN. Only its two flanks are stroked. -->
+        @for (notch of notches(); track notch) {
+          <path
+            class="notch"
+            [style.--i]="holes().length + notch"
+            [attr.d]="'M' + ((holes().length + notch) * 14 + 1) + ' 0 l6 10 l6 -10'"
+          />
+        }
+      </svg>
+    }
+    <span class="count">{{ ticket().seats }} · {{ ticket().coaches }}</span>
+  }
+</span>

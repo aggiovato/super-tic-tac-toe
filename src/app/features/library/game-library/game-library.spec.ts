@@ -34,6 +34,7 @@ describe('GameLibrary', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/super3t',
       '/fleet',
+      '/crack',
       '/dots',
       '/classic',
     ]);
@@ -46,9 +47,10 @@ describe('GameLibrary', () => {
       null,
       null,
       null,
+      null,
       'page',
     ]);
-    expect(links[3].querySelector('.badge')).not.toBeNull();
+    expect(links[4].querySelector('.badge')).not.toBeNull();
     expect(links[0].querySelector('.badge')).toBeNull();
   });
 
@@ -62,7 +64,7 @@ describe('GameLibrary', () => {
     const chosen: string[] = [];
     fixture.componentInstance.chosen.subscribe((id) => chosen.push(id));
     // A modified click: the router leaves it to the browser, so no navigation outlives the test.
-    links[2].dispatchEvent(
+    links[3].dispatchEvent(
       new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }),
     );
     expect(chosen).toEqual(['dots']);

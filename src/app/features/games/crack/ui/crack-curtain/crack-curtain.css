@@ -1,0 +1,29 @@
+/* A panel over the arena, as plain as a station's closed window: who takes the phone, and go. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-stack);
+  height: 100%;
+  padding: var(--spacing-stack-loose) var(--spacing-gutter);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-panel);
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-weight: 600;
+  color: var(--color-fg-strong);
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.body {
+  max-width: 32ch;
+  text-wrap: pretty;
+}

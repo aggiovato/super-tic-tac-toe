@@ -11,7 +11,7 @@ test.beforeEach(async ({ page, browserName }) => {
     if (!localStorage.getItem('super3t.preferences')) {
       localStorage.setItem(
         'super3t.preferences',
-        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots'] }),
+        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'crack'] }),
       );
     }
   });
@@ -126,6 +126,17 @@ test('the app reopens offline and every game plays against the computer', async 
     .first()
     .click({ force: true });
   await expect(page.getByText(/^Rookie drew a line/).first()).toBeVisible();
+
+  // Code Crack at the advanced level: its Worker, from the cache, sets the code the person cracks.
+  await page.goto('/crack');
+  await againstComputer(page, 'Master');
+  await expect(page.getByText('Try a code: you have 10 tickets.').first()).toBeVisible();
+  // Focus is back on Settings, where Enter is that button's own: the ticket goes with Try.
+  await page.keyboard.type('0123');
+  await page.getByRole('button', { name: 'Try' }).click();
+  await expect(page.getByRole('list', { name: 'Tickets tried' }).getByRole('listitem')).toHaveCount(
+    1,
+  );
 
   // And the history, by a deep link.
   await page.goto('/dots/history');

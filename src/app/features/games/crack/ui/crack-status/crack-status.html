@@ -1,0 +1,27 @@
+<section class="departures" aria-labelledby="crack-status-heading">
+  <h2 id="crack-status-heading" class="sr-only">{{ t().departureLabel }}</h2>
+  <div class="row text-flap" [style.--tiles]="tiles().length + (clue() ? 3.4 : 0)">
+    <app-departure-board [tiles]="tiles()" [label]="why()" />
+    <!-- The last ticket's punches beside its digits, drawn as on the stub: its words are the
+         sentence's. -->
+    @if (clue(); as clue) {
+      <span class="clue" aria-hidden="true">
+        <span class="plate">
+          <span class="count">{{ clue.seats }}</span>
+          <svg class="punch" viewBox="0 0 16 32">
+            <circle class="hole" cx="8" cy="16" r="6.5" />
+          </svg>
+        </span>
+        <span class="plate">
+          <span class="count">{{ clue.coaches }}</span>
+          <svg class="punch" viewBox="0 0 16 32">
+            <path class="notch" d="M1 0 l7 12 l7 -12" />
+          </svg>
+        </span>
+      </span>
+    }
+  </div>
+  <p class="why" [class.refused]="store.lastRejection()">{{ why() }}</p>
+</section>
+
+<p class="sr-only" role="status">{{ why() }}</p>
