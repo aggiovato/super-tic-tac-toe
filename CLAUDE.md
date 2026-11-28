@@ -86,19 +86,21 @@ lint-staged): ESLint with fixes, Prettier and the token check on the staged file
 
 ## Deploy
 
-Two Cloudflare Workers. The app (`wrangler.jsonc`, `super-3t`): the build output as static assets
+Two Cloudflare Workers per environment. The app (`wrangler.jsonc`, `super-3t`): the build output as static assets
 with SPA routing, plus `edge/index.ts`, which runs only for `/api/*` (`run_worker_first`) and passes
 it to the API through the service binding `API` (free: everything else is served without running a
-Worker). The API (`packages/api/wrangler.jsonc`, rule `api`) has no public address. Cloudflare keeps
-bindings in each version, so each environment binds its own API:
+Worker). The API (`packages/api/wrangler.jsonc`, rule `api`) has no public address: each domain
+reaches it under `/api`. Cloudflare keeps bindings in each version, so each environment binds its
+own API. The domain `aggiovato.dev` is registered with Cloudflare; `wrangler deploy` attaches each
+custom domain (DNS record and certificate) from `routes` in `wrangler.jsonc`:
 
-| Environment | When                          | API Worker                                   | App                                    |
-| ----------- | ----------------------------- | -------------------------------------------- | -------------------------------------- |
-| preview     | a (non-draft) PR, each push   | `super-3t-api-pr-N` (`--env preview --name`) | version alias `pr-N`, linked in the PR |
-| pre         | every merge to `main`         | `super-3t-api-pre` (`--env pre`)             | version alias `pre`, then a smoke test |
-| production  | `main` carrying a new version | `super-3t-api` (top level)                   | `wrangler deploy` (wrangler.jsonc)     |
+| Environment | When                          | API Worker                                   | App                                                                                         |
+| ----------- | ----------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| preview     | a (non-draft) PR, each push   | `super-3t-api-pr-N` (`--env preview --name`) | version alias `pr-N` on `workers.dev`, linked in the PR                                     |
+| pre         | every merge to `main`         | `super-3t-api-pre` (`--env pre`)             | its own Worker `super-3t-pre` (`--env pre`), `super3t-pre.aggiovato.dev`, then a smoke test |
+| production  | `main` carrying a new version | `super-3t-api` (top level)                   | `wrangler deploy` (top level), `super3t.aggiovato.dev`                                      |
 
-A preview or pre version is uploaded with a config bound to its API (`scripts/wrangler-config.mjs`,
+A preview version is uploaded with a config bound to its API (`scripts/wrangler-config.mjs`,
 written next to `wrangler.jsonc` as the ignored `wrangler.generated.json`). `cleanup.yml` deletes a
 PR's API when the PR closes.
 

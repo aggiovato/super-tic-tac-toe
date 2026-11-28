@@ -2,9 +2,11 @@ name: Deploy the app
 
 # Publishes the app's tested build (the `dist` artifact of a CI run) to one host:
 #   cloudflare → static assets plus the edge Worker for /api (wrangler.jsonc). Production replaces
-#                the live version, bound to super-3t-api. A preview (alias pr-N) or pre (alias pre)
-#                uploads a version served only at its alias, bound to its own API with a config
-#                written by scripts/wrangler-config.mjs. Then /api/health must answer through it.
+#                the live version of super-3t (super3t.aggiovato.dev), bound to super-3t-api; pre
+#                deploys its own Worker, super-3t-pre (super3t-pre.aggiovato.dev, `--env pre`),
+#                bound to super-3t-api-pre. A preview uploads a version served only at its alias
+#                pr-N, bound to its own API with a config written by scripts/wrangler-config.mjs.
+#                Then /api/health must answer through it.
 #   netlify    → the backup host, with its own SPA fallback (_redirects); it has no /api.
 # A PR's preview is linked in the PR. Without the host's secrets (forks, Dependabot) it skips.
 on:
@@ -19,7 +21,7 @@ on:
         type: string
         required: true
       alias:
-        description: The version's alias (pr-N, pre); empty for production
+        description: A preview's version alias (pr-N); unused for pre and production
         type: string
         default: ''
       api-worker:
@@ -123,7 +125,14 @@ jobs:
             wrangler=(npx -y wrangler@4.158.0)
             if [ "$ENVIRONMENT" = "production" ]; then
               "${wrangler[@]}" deploy --env="" --message "$MESSAGE" | tee deploy.log
-              url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+              url=https://super3t.aggiovato.dev
+            elif [ "$ENVIRONMENT" = "pre" ]; then
+              if [ "$API_WORKER" != "super-3t-api-pre" ]; then
+                echo "::error::Pre is bound to super-3t-api-pre in wrangler.jsonc, not $API_WORKER."
+                exit 1
+              fi
+              "${wrangler[@]}" deploy --env pre --message "$MESSAGE" | tee deploy.log
+              url=https://super3t-pre.aggiovato.dev
             else
               node scripts/wrangler-config.mjs "$API_WORKER" wrangler.generated.json
               "${wrangler[@]}" versions upload -c wrangler.generated.json --preview-alias "$ALIAS" \
@@ -150,7 +159,8 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
-          for _ in 1 2 3 4 5 6; do
+          # A domain's first deploy waits for its certificate: up to two minutes.
+          for _ in $(seq 24); do
             if [ "$(curl -fsS "$URL/api/health" || true)" = "ok" ]; then
               echo "API reachable through $URL/api" >> "$GITHUB_STEP_SUMMARY"; exit 0
             fi

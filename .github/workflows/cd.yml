@@ -4,7 +4,8 @@ name: CD
 # goes first (the app's service binding needs it) and any failure stops what follows.
 #   preview    (a PR)       → super-3t-api-pr-N, then app version pr-N bound to it (cleanup.yml
 #                              deletes that API when the PR closes)
-#   pre        (main)       → super-3t-api-pre, app version alias pre bound to it, a smoke test
+#   pre        (main)       → super-3t-api-pre, the app's pre Worker (super3t-pre.aggiovato.dev)
+#                              bound to it, a smoke test
 #                              against it; then, if package.json's version has no tag yet (a release
 #                              PR was merged): super-3t-api, the same dist to production, and last
 #                              the tag vX.Y.Z with its GitHub Release; the portfolio is told
@@ -80,7 +81,7 @@ jobs:
           run_id="$GITHUB_RUN_ID"; message="$CALL_MESSAGE"; environment="$CALL_ENVIRONMENT"
           case "$environment" in
             preview) api="super-3t-api-pr-$PR_NUMBER"; alias="pr-$PR_NUMBER" ;;
-            pre) api="super-3t-api-pre"; alias="pre" ;;
+            pre) api="super-3t-api-pre"; alias="" ;;
           esac
           if [ "$MANUAL" = "true" ]; then
             environment=production; targets="$INPUT_TARGETS"; alias=""

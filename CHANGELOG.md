@@ -21,6 +21,7 @@ new version and date.
 - Shorter texts everywhere, in both languages ("Máquina" instead of "Contra la máquina").
 - Classic and Cajas no longer repeat whose turn it is in the sentence: the departure row and the
   turn tag already say it.
+- The app moves to its own domain, https://super3t.aggiovato.dev (pre at https://super3t-pre.aggiovato.dev).
 
 ## [0.8.1] - 2026-11-28
 
