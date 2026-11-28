@@ -8,7 +8,7 @@ paths:
 
 # Saving and history (phase 4)
 
-- **Records** (`@storage`, IndexedDB database `super-3t`, version 1): `series` keyed by game
+- **Records** (`@storage`, IndexedDB database `super3t`, version 1): `series` keyed by game
   (`gameId`, `seriesId`, `currentGameId`, `wins`, `draws`, `version`) and `games` keyed by id
   (`gameId`, `schemaVersion`, `rulesVersion`, optional `variant` (a board size), `seriesId`,
   `seats`, `seed`, `xPlayer`, `moves`, `revision`, `result` by participant, `startedAt`,

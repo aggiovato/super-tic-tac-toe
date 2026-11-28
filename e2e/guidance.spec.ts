@@ -31,7 +31,7 @@ test.describe('how to play', () => {
   test('links to the challenges before any game is under way', async ({ page }) => {
     await firstVisit(page);
     await page.getByRole('link', { name: /Try a challenge/ }).click();
-    await expect(page).toHaveURL(/\/super-3t\/challenge\/diagonal-2026-11$/);
+    await expect(page).toHaveURL(/\/super3t\/challenge\/diagonal-2026-11$/);
     await expect(page.getByRole('dialog', { name: 'How to play' })).toBeHidden();
   });
 
@@ -91,8 +91,8 @@ test.describe('tactical challenges', () => {
   test('a wrong move names the saving reply; the key move and the finish solve it, once', async ({
     page,
   }) => {
-    await page.goto('/super-3t/challenge');
-    await expect(page).toHaveURL(/\/super-3t\/challenge\/diagonal-2026-11$/);
+    await page.goto('/super3t/challenge');
+    await expect(page).toHaveURL(/\/super3t\/challenge\/diagonal-2026-11$/);
     await expect(status(page)).toHaveText('X to move. Must play on board 3.');
 
     await play(page, 2, 0);
@@ -111,7 +111,7 @@ test.describe('tactical challenges', () => {
     await expect(page.getByRole('radio', { name: 'Easy ✓' })).toBeChecked();
     await expect(page.getByRole('button', { name: 'Next challenge' })).toHaveCount(0);
     await page.getByRole('radio', { name: 'Medium' }).check();
-    await expect(page).toHaveURL(/\/super-3t\/challenge\/column-2026-11$/);
+    await expect(page).toHaveURL(/\/super3t\/challenge\/column-2026-11$/);
     await expect(status(page)).toHaveText('X to move. May pick any open board.');
   });
 
@@ -121,9 +121,9 @@ test.describe('tactical challenges', () => {
     await play(page, 4, 2);
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Tactical challenges' }).click();
-    await expect(page).toHaveURL(/\/super-3t\/challenge\//);
+    await expect(page).toHaveURL(/\/super3t\/challenge\//);
     await page.getByRole('button', { name: 'Back' }).click();
-    await expect(page).toHaveURL(/\/super-3t$/);
+    await expect(page).toHaveURL(/\/super3t$/);
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
   });
 });

@@ -11,7 +11,7 @@ import { GAME_UI } from './game-ui';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: () => inject(Preferences).lastGame() },
   ...GAMES.map(({ id }) => ({ path: id, loadChildren: GAME_UI[id].routes })),
-  { path: 'challenge/:id', redirectTo: 'super-3t/challenge/:id' },
-  { path: 'challenge', redirectTo: 'super-3t/challenge' },
+  { path: 'challenge/:id', redirectTo: 'super3t/challenge/:id' },
+  { path: 'challenge', redirectTo: 'super3t/challenge' },
   { path: '**', redirectTo: '' },
 ];

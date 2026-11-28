@@ -286,7 +286,7 @@ export const en: Messages = {
       win: 'Sink their five ships before they sink yours.',
     },
   },
-  games: { 'super-3t': 'Super 3T', classic: 'Classic', dots: 'Boxes', fleet: 'Ship Sink' },
+  games: { super3t: 'Super 3T', classic: 'Classic', dots: 'Boxes', fleet: 'Ship Sink' },
   players: { won: 'Won' },
   chat: {
     open: (unread) => (unread > 0 ? `Chat, ${unread} unread` : 'Chat'),
@@ -347,7 +347,7 @@ export const en: Messages = {
     show: 'Show games',
     playing: 'Playing',
     blurbs: {
-      'super-3t': 'Nine boards: your move picks the rival’s.',
+      super3t: 'Nine boards: your move picks the rival’s.',
       classic: 'The tic tac toe you know.',
       dots: 'Join dots, close boxes.',
       fleet: 'Sink the rival fleet.',

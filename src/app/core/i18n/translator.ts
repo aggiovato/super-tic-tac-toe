@@ -2,7 +2,7 @@ import { DOCUMENT, computed, effect, inject, Injectable, signal } from '@angular
 import { MESSAGES } from './messages';
 import type { Lang } from './messages.model';
 
-const STORAGE_KEY = 'super-ttt.lang';
+const STORAGE_KEY = 'super3t.lang';
 
 /** Current language and its messages. Follows the browser until the player picks one. */
 @Injectable({ providedIn: 'root' })

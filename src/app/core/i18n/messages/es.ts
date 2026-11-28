@@ -291,7 +291,7 @@ export const es: Messages = {
       win: 'Hunde sus cinco barcos antes que él los tuyos.',
     },
   },
-  games: { 'super-3t': 'Super 3T', classic: 'Clásico', dots: 'Cajas', fleet: 'Ship Sink' },
+  games: { super3t: 'Super 3T', classic: 'Clásico', dots: 'Cajas', fleet: 'Ship Sink' },
   players: { won: 'Ganadas' },
   chat: {
     open: (unread) => (unread > 0 ? `Chat, ${unread} sin leer` : 'Chat'),
@@ -352,7 +352,7 @@ export const es: Messages = {
     show: 'Mostrar juegos',
     playing: 'En juego',
     blurbs: {
-      'super-3t': 'Nueve tableros: tu jugada elige el del rival.',
+      super3t: 'Nueve tableros: tu jugada elige el del rival.',
       classic: 'El tres en raya de siempre.',
       dots: 'Une puntos y cierra cajas.',
       fleet: 'Hunde la flota rival.',

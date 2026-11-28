@@ -33,6 +33,6 @@ export class HowToPlay {
   }
 
   protected onClose(): void {
-    this.preferences.markTutorialSeen('super-3t');
+    this.preferences.markTutorialSeen('super3t');
   }
 }

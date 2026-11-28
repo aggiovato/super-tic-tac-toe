@@ -200,20 +200,20 @@ Each functional block has an `index.ts` that re-exports its public API and a pat
 points to it (`tsconfig.json` `paths`, the single source of truth; Vitest reads it through
 `resolve.tsconfigPaths`):
 
-| Alias                                                            | Block                                                                   |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `@tictac`                                                        | `packages/game-core/src/tictac/`                                        |
-| `@catalog` (games, rules, variants, levels)                      | `packages/game-core/src/catalog/`                                       |
-| `@protocol` (online messages, shared with the API)               | `packages/game-core/src/protocol/`                                      |
-| `@super3t/ui/preview`, `@classic/…`, `@dots/…` (library)         | `src/app/features/games/<game>/ui/preview/`                             |
-| `@super3t/core`, `@super3t/core/testing` (tests)                 | `packages/game-core/src/super-3t/core/`                                 |
-| `@super3t/ai`, `/challenge`, `/session`, `/state`, `/ui`         | `packages/game-core/src/super-3t/` · `src/app/features/games/super-3t/` |
-| `@classic/core`, `/ai`, `/session`, `/state`, `/ui`              | `packages/game-core/src/classic/` · `src/app/features/games/classic/`   |
-| `@dots/core`, `/ai`, `/session`, `/state`, `/ui`                 | `packages/game-core/src/dots/` · `src/app/features/games/dots/`         |
-| `@fleet/core`, `@fleet/core/testing` (tests), `@fleet/ai`        | `packages/game-core/src/fleet/`                                         |
-| `@match`, `@online`, `@pwa`, `@storage`, `@i18n`, `@preferences` | `src/app/core/<block>/`                                                 |
-| `@layout`, `@ui`                                                 | `src/app/layout/`, `src/app/ui/`                                        |
-| `@library`, `@history`                                           | `src/app/features/<block>/`                                             |
+| Alias                                                            | Block                                                                 |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `@tictac`                                                        | `packages/game-core/src/tictac/`                                      |
+| `@catalog` (games, rules, variants, levels)                      | `packages/game-core/src/catalog/`                                     |
+| `@protocol` (online messages, shared with the API)               | `packages/game-core/src/protocol/`                                    |
+| `@super3t/ui/preview`, `@classic/…`, `@dots/…` (library)         | `src/app/features/games/<game>/ui/preview/`                           |
+| `@super3t/core`, `@super3t/core/testing` (tests)                 | `packages/game-core/src/super3t/core/`                                |
+| `@super3t/ai`, `/challenge`, `/session`, `/state`, `/ui`         | `packages/game-core/src/super3t/` · `src/app/features/games/super3t/` |
+| `@classic/core`, `/ai`, `/session`, `/state`, `/ui`              | `packages/game-core/src/classic/` · `src/app/features/games/classic/` |
+| `@dots/core`, `/ai`, `/session`, `/state`, `/ui`                 | `packages/game-core/src/dots/` · `src/app/features/games/dots/`       |
+| `@fleet/core`, `@fleet/core/testing` (tests), `@fleet/ai`        | `packages/game-core/src/fleet/`                                       |
+| `@match`, `@online`, `@pwa`, `@storage`, `@i18n`, `@preferences` | `src/app/core/<block>/`                                               |
+| `@layout`, `@ui`                                                 | `src/app/layout/`, `src/app/ui/`                                      |
+| `@library`, `@history`                                           | `src/app/features/<block>/`                                           |
 
 Another block is imported only through its alias (`import { applyMove } from '@super3t/core'`), never
 with a relative path (`../core`) or into its files (`@super3t/core/engine`). Inside a block, files import
@@ -238,18 +238,18 @@ only with its first implementation.
 
 Loaded automatically for the files you touch:
 
-| Rule            | Scope                                                                           | Contents                                         |
-| --------------- | ------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `angular-22`    | `src/**`, Angular configs                                                       | Conventions for the installed Angular version    |
-| `super-3t`      | `packages/game-core/src/super-3t/**`, `features/games/super-3t/**`, `tictac/**` | Rules v1, engine contract, fixtures, invariants  |
-| `classic`       | `packages/game-core/src/classic/**`, `features/games/classic/**`                | Classic rules, engine, three opponent levels     |
-| `dots`          | `packages/game-core/src/dots/**`, `features/games/dots/**`                      | Dots and Boxes rules, opponent, board, inks      |
-| `fleet`         | `packages/game-core/src/fleet/**`, `features/games/fleet/**`                    | Ship Sink rules, hidden information, the view    |
-| `storage`       | `src/app/core/storage/**`, `match/**`                                           | Records, saving, restoring, history              |
-| `pwa`           | `ngsw-config.json`, headers, updates                                            | Service worker, offline cache, update notice     |
-| `api`           | `packages/api/**`                                                               | API Worker: structure, room protocol, tests      |
-| `quality`       | `src/**`, configs, CI                                                           | Required tests, lint, budgets, CI                |
-| `design-tokens` | styles, templates, `ui/`                                                        | Token layers, semantic contract, adding a design |
+| Rule            | Scope                                                                         | Contents                                         |
+| --------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| `angular-22`    | `src/**`, Angular configs                                                     | Conventions for the installed Angular version    |
+| `super3t`       | `packages/game-core/src/super3t/**`, `features/games/super3t/**`, `tictac/**` | Rules v1, engine contract, fixtures, invariants  |
+| `classic`       | `packages/game-core/src/classic/**`, `features/games/classic/**`              | Classic rules, engine, three opponent levels     |
+| `dots`          | `packages/game-core/src/dots/**`, `features/games/dots/**`                    | Dots and Boxes rules, opponent, board, inks      |
+| `fleet`         | `packages/game-core/src/fleet/**`, `features/games/fleet/**`                  | Ship Sink rules, hidden information, the view    |
+| `storage`       | `src/app/core/storage/**`, `match/**`                                         | Records, saving, restoring, history              |
+| `pwa`           | `ngsw-config.json`, headers, updates                                          | Service worker, offline cache, update notice     |
+| `api`           | `packages/api/**`                                                             | API Worker: structure, room protocol, tests      |
+| `quality`       | `src/**`, configs, CI                                                         | Required tests, lint, budgets, CI                |
+| `design-tokens` | styles, templates, `ui/`                                                      | Token layers, semantic contract, adding a design |
 
 `.claude/sources.md` records origin, revision and licence of every external resource and the
 toolchain versions. Update it when adding or updating a skill or resource.

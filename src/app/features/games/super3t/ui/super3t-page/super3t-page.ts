@@ -56,13 +56,13 @@ export class Super3tPage {
   constructor() {
     // The store restores the saved match (or starts the saved setup); the app opens here next time.
     const preferences = inject(Preferences);
-    preferences.setLastGame('super-3t');
+    preferences.setLastGame('super3t');
     // First visit: the how-to-play ticket, once; Settings reopens it. Not over a ticket of its own
     // route (the history, opened by a link): that one was asked for.
     const route = inject(ActivatedRoute);
     afterNextRender(() => {
       if (
-        !preferences.seenTutorials().has('super-3t') &&
+        !preferences.seenTutorials().has('super3t') &&
         !route.snapshot.firstChild?.data['overlay']
       ) {
         this.howToPlay().open();

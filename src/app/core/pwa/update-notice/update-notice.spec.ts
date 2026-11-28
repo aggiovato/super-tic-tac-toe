@@ -23,7 +23,7 @@ function setup(withGame: boolean) {
       { provide: SwUpdate, useValue: sw },
       { provide: RELOAD_PAGE, useValue: reload },
       ...(withGame
-        ? [{ provide: ACTIVE_GAME, useValue: { id: 'super-3t', match: { saveStatus } } }]
+        ? [{ provide: ACTIVE_GAME, useValue: { id: 'super3t', match: { saveStatus } } }]
         : []),
     ],
   });

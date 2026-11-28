@@ -3,7 +3,7 @@ import { readGameRecord } from './record-schema';
 import { GameRepository, type StoredMatch, type StoredSeries } from './game-repository';
 import { type GameRecord, SaveError, type SeriesRecord } from './records.model';
 
-const DB_NAME = 'super-3t';
+const DB_NAME = 'super3t';
 const DB_VERSION = 1;
 const GAMES = 'games';
 const SERIES = 'series';
@@ -26,7 +26,7 @@ const failureOf = (error: unknown): SaveError =>
         error,
       );
 
-/** Games kept in this browser's IndexedDB (database `super-3t`). */
+/** Games kept in this browser's IndexedDB (database `super3t`). */
 export class IndexedDbRepository extends GameRepository {
   readonly persistent = true;
   private db: Promise<IDBDatabase> | undefined;

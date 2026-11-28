@@ -7,6 +7,10 @@ new version and date.
 
 ## [Unreleased]
 
+### Changed
+
+- Super 3T's address is `/super3t` (was `/super-3t`), and the app keeps its games, preferences and language under new names (`super3t`): what was saved before starts over.
+
 ### Removed
 
 - The old `super-3t.aggiovato.workers.dev` address: the app answers only on https://super3t.aggiovato.dev.

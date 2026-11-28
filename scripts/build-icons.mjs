@@ -220,7 +220,7 @@ await render(
 );
 await render(og(), 1200, 630, join(PUBLIC, 'og.png'));
 
-const scratch = join(tmpdir(), `super-3t-favicon-${process.pid}`);
+const scratch = join(tmpdir(), `super3t-favicon-${process.pid}`);
 mkdirSync(scratch, { recursive: true });
 const sizes = [16, 32, 48];
 for (const size of sizes) {

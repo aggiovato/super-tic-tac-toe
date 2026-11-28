@@ -13,7 +13,7 @@ import { DeparturePanel } from '../departure-panel/departure-panel';
 import { Super3tBoard } from '../super3t-board/super3t-board';
 
 /**
- * The challenge route (`/super-3t/challenge/:id`): the game screen around a prepared position. The person
+ * The challenge route (`/super3t/challenge/:id`): the game screen around a prepared position. The person
  * plays X against the challenge's defender; the panel replaces the score and the game's actions.
  */
 @Component({
@@ -46,7 +46,7 @@ export class ChallengePage {
       .subscribe((params) => {
         const challenge = findChallenge(params.get('id') ?? '');
         if (!challenge) {
-          void this.router.navigate(['/super-3t/challenge', CHALLENGES[0]?.id], {
+          void this.router.navigate(['/super3t/challenge', CHALLENGES[0]?.id], {
             replaceUrl: true,
           });
           return;
@@ -57,6 +57,6 @@ export class ChallengePage {
   }
 
   protected exit(): void {
-    void this.router.navigateByUrl('/super-3t');
+    void this.router.navigateByUrl('/super3t');
   }
 }
