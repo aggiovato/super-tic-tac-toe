@@ -1,9 +1,11 @@
 // Draws the Super 3T mark once and writes every asset made from it: the header mark and favicon
-// (SVG), the favicon.ico, the apple-touch and manifest icons (PNG) and the social preview (PNG).
-// The outputs are committed; rerun after changing the drawing: `npm run icons`.
+// (SVG), the favicon.ico, the apple-touch and manifest icons (PNG) and the social preview (PNG),
+// which also shows each game's drawing as the game library has it, taken from the production build.
+// The outputs are committed; rerun after changing the drawing or adding a game: `npm run build`,
+// then `npm run icons`.
 // Needs Playwright's Chromium (`npx playwright install chromium`) and ImageMagick (`magick`).
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { crc32 } from 'node:zlib';
@@ -127,11 +129,12 @@ const font = (weight) =>
 /**
  * The social preview, language-neutral: the app's title exactly as the header sets it, "Super"
  * followed by the small flap mark standing for "3T" (1.6em, 0.3em after the word, so the 3 fills the
- * word's cap height and the T drops below the baseline), and the game's name under it. The lockup
- * always uses the small drawing: inside the title the mark is letters, and the full mark's small 3
- * would sit in superscript ("Super³T").
+ * word's cap height and the T drops below the baseline), and under it one tile per game with its
+ * drawing from the game library (no words: the row grows with the family). The lockup always uses
+ * the small drawing: inside the title the mark is letters, and the full mark's small 3 would sit in
+ * superscript ("Super³T").
  */
-const og = () => `<!doctype html><html><head><style>
+const og = (games) => `<!doctype html><html><head><style>
   @font-face { font-family: B; font-weight: 600; src: url(data:font/woff2;base64,${font(600)}) format('woff2'); }
   * { margin: 0; box-sizing: border-box; }
   body { width: 1200px; height: 630px; display: flex; flex-direction: column; align-items: center;
@@ -142,11 +145,89 @@ const og = () => `<!doctype html><html><head><style>
     color: ${C.chalk}; }
   img { width: 1.6em; height: 1.6em; margin-inline-start: 0.3em; flex: none;
     filter: drop-shadow(0 14px 28px #050b0ccc); }
-  p { font-size: 54px; font-weight: 600; line-height: 1; }
+  .games { display: flex; gap: 32px; }
+  .game { width: min(204px, ${Math.floor(1100 / Math.max(games.length, 1)) - 32}px); aspect-ratio: 1;
+    padding: 12px; border-radius: 18px; background: ${C.tile};
+    box-shadow: 0 12px 28px -8px #050b0ccc; }
+  .game svg { display: block; width: 100%; height: 100%; }
 </style></head><body>
   <h1>Super<img src="data:image/svg+xml;base64,${Buffer.from(smallFlap({ large: true })).toString('base64')}" alt="3T"></h1>
-  <p>Ultimate Tic Tac Toe</p>
+  <div class="games">${games.map((svg) => `<div class="game">${svg}</div>`).join('')}</div>
 </body></html>`;
+
+/**
+ * Each game's drawing as the game library shows it, from the production build: its square framing,
+ * every colour and stroke resolved from the design's tokens into the SVG itself, so it stands alone.
+ */
+async function libraryDrawings(page) {
+  const root = join('dist', 'super3t', 'browser');
+  if (!existsSync(join(root, 'index.html'))) {
+    throw new Error('No production build: run `npm run build` before `npm run icons`.');
+  }
+  const port = 4490;
+  const server = spawn(process.execPath, ['scripts/serve-dist.mjs', String(port)], {
+    stdio: 'ignore',
+  });
+  try {
+    for (let i = 0; i < 50; i++) {
+      try {
+        await fetch(`http://localhost:${port}/`);
+        break;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    // A returning visitor on a wide screen, no how-to-play ticket. The page mounts the library twice
+    // (the aside and the games dialog): one is enough.
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'super3t.preferences',
+        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet'] }),
+      ),
+    );
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto(`http://localhost:${port}/super3t`);
+    await page
+      .locator('app-game-library')
+      .first()
+      .locator('.preview svg')
+      .first()
+      .waitFor({ state: 'attached' });
+    return await page
+      .locator('app-game-library')
+      .first()
+      .locator('.preview svg')
+      .evaluateAll((svgs) =>
+        svgs.map((svg) => {
+          const copy = svg.cloneNode(true);
+          const props = [
+            'fill',
+            'stroke',
+            'stroke-width',
+            'stroke-linecap',
+            'stroke-linejoin',
+            'stroke-dasharray',
+            'opacity',
+            'fill-opacity',
+            'stroke-opacity',
+          ];
+          const from = [svg, ...svg.querySelectorAll('*')];
+          const to = [copy, ...copy.querySelectorAll('*')];
+          from.forEach((node, i) => {
+            const style = getComputedStyle(node);
+            for (const prop of props) to[i].setAttribute(prop, style.getPropertyValue(prop));
+            to[i].removeAttribute('class');
+          });
+          copy.setAttribute('viewBox', '38 3 84 84');
+          copy.removeAttribute('style');
+          copy.removeAttribute('preserveAspectRatio');
+          return copy.outerHTML.replace(/<!--.*?-->/g, '');
+        }),
+      );
+  } finally {
+    server.kill();
+  }
+}
 
 const svgPage = (svg, size) =>
   `<!doctype html><html><body style="margin:0;background:transparent">` +
@@ -218,7 +299,8 @@ await render(
   180,
   join(ICONS, 'apple-touch-icon.png'),
 );
-await render(og(), 1200, 630, join(PUBLIC, 'og.png'));
+const games = await libraryDrawings(await context.newPage());
+await render(og(games), 1200, 630, join(PUBLIC, 'og.png'));
 
 const scratch = join(tmpdir(), `super3t-favicon-${process.pid}`);
 mkdirSync(scratch, { recursive: true });

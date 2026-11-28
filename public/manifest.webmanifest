@@ -1,7 +1,7 @@
 {
   "name": "Super 3T",
   "short_name": "Super 3T",
-  "description": "Ultimate Tic Tac Toe: cada casilla decide el tablero de tu rival.",
+  "description": "Juegos de mesa clásicos: Super 3T, Clásico, Cajas y Ship Sink, contra la máquina o con amigos online.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",

@@ -9,6 +9,7 @@ new version and date.
 
 ### Changed
 
+- The link preview shows a drawing of every game instead of "Ultimate Tic Tac Toe", and the page's description names the four games.
 - Super 3T's address is `/super3t` (was `/super-3t`), and the app keeps its games, preferences and language under new names (`super3t`): what was saved before starts over.
 
 ### Removed
