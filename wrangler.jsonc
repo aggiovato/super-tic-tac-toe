@@ -11,7 +11,7 @@
   "compatibility_date": "2026-11-01",
   "assets": {
     // The production build; CI downloads the build job's artifact to the same path.
-    "directory": "./dist/super-tic-tac-toe/browser",
+    "directory": "./dist/super3t/browser",
     // Every unknown navigation is served by the app shell (the Netlify `_redirects` rule before).
     "not_found_handling": "single-page-application",
     // Only the API runs code; every other path is a static file or the app shell.

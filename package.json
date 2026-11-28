@@ -1,5 +1,5 @@
 {
-  "name": "super-tic-tac-toe",
+  "name": "super3t",
   "version": "0.8.2",
   "scripts": {
     "ng": "ng",
@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "test:core": "npm run typecheck:core && vitest run --config vitest.core.config.mts --coverage",
     "test:app": "ng test --watch=false",
-    "test:api": "npm run typecheck --workspace @super-3t/api && npm run test --workspace @super-3t/api",
+    "test:api": "npm run typecheck --workspace super3t-api && npm run test --workspace super3t-api",
     "test": "npm run test:core && npm run test:app && npm run test:api",
     "typecheck:core": "tsc -p packages/game-core --noEmit",
     "test:e2e": "playwright test",

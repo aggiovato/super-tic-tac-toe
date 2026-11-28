@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FILE = 'CHANGELOG.md';
-const REPO = 'https://github.com/aggiovato/super-tic-tac-toe';
+const REPO = 'https://github.com/aggiovato/super3t';
 const version = process.env['npm_package_version'];
 if (!version) {
   throw new Error('Run through `npm version` (task release:*), which sets npm_package_version.');

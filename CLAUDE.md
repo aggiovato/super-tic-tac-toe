@@ -6,7 +6,7 @@ three-level opponent. Later deliveries: offline PWA, private online rooms and ac
 ## Start here
 
 1. Read this file, `git status` and `git log --oneline -15`. Keep previous work.
-2. The full implementation guide is `docs/guia-super-tic-tac-toe.md` (Spanish, **local only**,
+2. The full implementation guide is `docs/guia-super3t.md` (Spanish, **local only**,
    gitignored like all of `docs/`). It may be missing in another clone; then work from this file
    and `.claude/rules/`. Never commit it or copy long passages into versioned files.
 3. Toolchain: Node `24.22.3` (`.nvmrc`), npm 11, Task v3. Install with `task setup` (`npm ci`).
@@ -22,7 +22,7 @@ three-level opponent. Later deliveries: offline PWA, private online rooms and ac
 
 ## Git
 
-- Remote `git@github-aggiovato:aggiovato/super-tic-tac-toe.git` (SSH alias for the **aggiovato**
+- Remote `git@github-aggiovato:aggiovato/super3t.git` (SSH alias for the **aggiovato**
   key), local identity `Aggiovato <aggiovato@gmail.com>`. Never use the global (work) identity.
 - **One branch per phase, created from `main`** (`phase/<n>-<slug>`, e.g. `phase/1-engine`),
   merged through a PR so CI validates it. Never commit directly to `main`. Releases are PRs too
@@ -164,7 +164,7 @@ A game record names who played each side as `seats` (`local`, `computer`, later 
 ## Layers and boundaries
 
 Two trees in one npm workspace (`"workspaces": ["packages/*"]`, one lockfile): `packages/game-core/`
-(`@super-3t/game-core`) is everything pure (plain TypeScript, no Angular or DOM, its own
+(`super3t-game-core`) is everything pure (plain TypeScript, no Angular or DOM, its own
 `tsconfig.json`, tested in Node), shared by the app, its Workers and the API to come; `src/app/` the
 Angular app, grouped as `core/`
 (app-wide infrastructure), `layout/`, `features/` (what the player uses, the games among them) and

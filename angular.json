@@ -6,7 +6,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "super-tic-tac-toe": {
+    "super3t": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -59,10 +59,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "super-tic-tac-toe:build:production"
+              "buildTarget": "super3t:build:production"
             },
             "development": {
-              "buildTarget": "super-tic-tac-toe:build:development"
+              "buildTarget": "super3t:build:development"
             }
           },
           "defaultConfiguration": "development"
