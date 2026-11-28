@@ -7,6 +7,19 @@ new version and date.
 
 ## [Unreleased]
 
+### Changed
+
+- The link preview shows a drawing of every game instead of "Ultimate Tic Tac Toe", and the page's description names the four games.
+- Super 3T's address is `/super3t` (was `/super-3t`), and the app keeps its games, preferences and language under new names (`super3t`): what was saved before starts over.
+
+### Removed
+
+- The old `super-3t.aggiovato.workers.dev` address: the app answers only on https://super3t.aggiovato.dev.
+
+### Fixed
+
+- Ship Sink's Fire and "Otra partida" sit where every game keeps its actions: at the right of the bottom bar on phones, at the right of the side column on wide screens.
+
 ## [0.8.2] - 2026-11-28
 
 ### Changed
@@ -281,15 +294,15 @@ First production release: Ultimate Tic Tac Toe for two people on one device.
 - Continuous integration with deploys to Netlify: a preview for every pull request and production
   for every version tag.
 
-[Unreleased]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.8.2...HEAD
-[0.8.2]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.8.1...v0.8.2
-[0.8.1]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.8.0...v0.8.1
-[0.8.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.3.1...v0.4.0
-[0.3.1]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.3.0...v0.3.1
-[0.3.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/aggiovato/super-tic-tac-toe/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/aggiovato/super-tic-tac-toe/releases/tag/v0.1.0
+[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.8.2...HEAD
+[0.8.2]: https://github.com/aggiovato/super3t/compare/v0.8.1...v0.8.2
+[0.8.1]: https://github.com/aggiovato/super3t/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/aggiovato/super3t/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/aggiovato/super3t/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/aggiovato/super3t/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/aggiovato/super3t/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/aggiovato/super3t/compare/v0.3.1...v0.4.0
+[0.3.1]: https://github.com/aggiovato/super3t/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/aggiovato/super3t/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/aggiovato/super3t/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/aggiovato/super3t/releases/tag/v0.1.0

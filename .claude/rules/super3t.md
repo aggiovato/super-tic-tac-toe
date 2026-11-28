@@ -1,7 +1,7 @@
 ---
 paths:
-  - 'packages/game-core/src/super-3t/**'
-  - 'src/app/features/games/super-3t/**'
+  - 'packages/game-core/src/super3t/**'
+  - 'src/app/features/games/super3t/**'
   - 'packages/game-core/src/tictac/**'
 ---
 
@@ -38,7 +38,7 @@ belongs to the player whose turn it is.
 | A move wins the third board of a global diagonal      | Immediate win even with empty cells left.                     |
 | Zooming into a mini board and back to the global view | History, turn and score unchanged (UI, phase 2).              |
 
-## Engine contract (`packages/game-core/src/super-3t/core/`, `@super3t/core`)
+## Engine contract (`packages/game-core/src/super3t/core/`, `@super3t/core`)
 
 - `initialState()`, `legalMoves(state)`, `applyMove(state, move)` returning a typed success or
   rejection, and `replay(moves, rulesVersion)`.
@@ -52,7 +52,7 @@ belongs to the player whose turn it is.
 Each accepted move adds exactly one piece. A closed board never reopens. No history exceeds 81
 moves. A rejection does not change the state. Record the seed and shrink path of every failure.
 
-## Computer player (`packages/game-core/src/super-3t/ai/`, `@super3t/ai`)
+## Computer player (`packages/game-core/src/super3t/ai/`, `@super3t/ai`)
 
 Consumes `core` and always returns a legal move. Prepare a fallback move before searching. A
 terminal global result outranks any local gain. Tests use a deterministic node limit; real runs
@@ -116,7 +116,7 @@ each rematch; undo returns to the person's turn (two moves, or one while the opp
 The mode and level are preferences (`@preferences`), so they survive a reload; the game itself does
 not yet (phase 4).
 
-## Tactical challenges (`packages/game-core/src/super-3t/challenge/`, `@super3t/challenge`)
+## Tactical challenges (`packages/game-core/src/super3t/challenge/`, `@super3t/challenge`)
 
 A challenge is a prepared position (moves from the opening, an id, a level) where X to move wins in
 two of its own moves against any defence: one **key move** leaves the defender only replies after

@@ -4,7 +4,7 @@ import { FleetStore } from '@fleet/state';
 import { Translator } from '@i18n';
 import { playerLabel } from '@layout';
 import { Preferences } from '@preferences';
-import { Button, Icon } from '@ui';
+import { Icon } from '@ui';
 import { FleetTrains } from '../fleet-trains/fleet-trains';
 import { battleViews } from '../fleet-views';
 import { FleetWaters } from '../fleet-waters/fleet-waters';
@@ -13,13 +13,13 @@ import { FleetWaters } from '../fleet-waters/fleet-waters';
  * The fleets on the quay, read as one board of two equal rows: each fleet's player, named as on
  * their card under the board ("Novato", "Tú"), how many of its
  * ships float and its trains, so the two compare at a glance. Phones stack them around the board
- * (`rival` above; `own` below, with the thumbnail of this player's waters and Fire in the thumb
- * zone while the game goes on). Wide screens hold both in the side column (`both`), the waters
- * under them; Fire then sits where Rematch comes at the end (FleetPage).
+ * (`rival` above; `own` below, with the thumbnail of this player's waters). Wide screens hold both
+ * in the side column (`both`), the waters under them. Fire is in the game's actions, where the
+ * rematch comes at the end (FleetPage), as every game's.
  */
 @Component({
   selector: 'app-fleet-quay',
-  imports: [Button, FleetTrains, FleetWaters, Icon, NgTemplateOutlet],
+  imports: [FleetTrains, FleetWaters, Icon, NgTemplateOutlet],
   templateUrl: './fleet-quay.html',
   styleUrl: './fleet-quay.css',
   host: { '[attr.data-part]': 'part()' },

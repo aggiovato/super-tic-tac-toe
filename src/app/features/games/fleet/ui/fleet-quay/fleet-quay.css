@@ -1,7 +1,7 @@
 /*
  * Two fleets as two equal rows of a departure board: the name, the ships afloat in tabular
  * figures, the trains on one line beneath. Phones: one row above the board, the other below beside
- * the thumbnail of this player's waters and Fire. Side column: both rows, then the waters.
+ * the thumbnail of this player's waters. Side column: both rows, then the waters.
  */
 :host {
   --mini: 4rem;
@@ -41,16 +41,14 @@ h2 {
 }
 
 /*
- * Phones, below the board, the same at every width: the thumbnail spans two rows; beside it this
- * player's fleet (read like the rival's above the board: name, ships afloat, trains on one line)
- * and under that the one primary action, at the right, in the thumb zone.
+ * Phones, below the board, the same at every width: the thumbnail, and beside it this player's
+ * fleet (read like the rival's above the board: name, ships afloat, trains on one line). Fire and
+ * the rematch are in the bottom bar, as every game's actions.
  */
 .quay {
   display: grid;
   grid-template-columns: var(--mini) minmax(0, 1fr);
-  grid-template-areas:
-    'waters fleet'
-    'waters action';
+  grid-template-areas: 'waters fleet';
   align-items: start;
   column-gap: var(--spacing-stack);
   row-gap: var(--spacing-stack-tight);
@@ -64,12 +62,6 @@ h2 {
 
 .quay > :nth-child(2) {
   grid-area: fleet;
-}
-
-.quay > :nth-child(3) {
-  grid-area: action;
-  justify-self: end;
-  align-self: end;
 }
 
 /* The magnifier: the thumbnail as a button, a small lens badge just past its corner. */

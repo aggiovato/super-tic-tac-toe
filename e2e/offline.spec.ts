@@ -8,10 +8,10 @@ test.use({ serviceWorkers: 'allow' });
 test.beforeEach(async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Offline emulation with a service worker: Chromium only.');
   await page.addInitScript(() => {
-    if (!localStorage.getItem('super-ttt.preferences')) {
+    if (!localStorage.getItem('super3t.preferences')) {
       localStorage.setItem(
-        'super-ttt.preferences',
-        JSON.stringify({ seenTutorials: ['super-3t', 'classic', 'dots'] }),
+        'super3t.preferences',
+        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots'] }),
       );
     }
   });
@@ -58,7 +58,7 @@ async function savedMoves(page: Page, gameId: string): Promise<number> {
   return page.evaluate(
     (id) =>
       new Promise<number>((resolve) => {
-        const open = indexedDB.open('super-3t');
+        const open = indexedDB.open('super3t');
         open.onerror = () => resolve(0);
         open.onsuccess = () => {
           const db = open.result;
@@ -98,7 +98,7 @@ test('the app reopens offline and every game plays against the computer', async 
   await context.setOffline(true);
 
   // Super 3T at the advanced level, never opened before: its Worker comes from the cache.
-  await page.goto('/super-3t');
+  await page.goto('/super3t');
   await againstComputer(page, 'Master');
   const open = page.getByRole('button', { name: 'Open board 5' });
   const center = page.getByRole('button', { name: /^Board 5, cell 5,/ });

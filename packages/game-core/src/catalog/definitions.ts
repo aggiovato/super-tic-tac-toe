@@ -15,7 +15,7 @@ const ONE_SHAPE: Pick<GameDefinition, 'variants' | 'variantOf'> = {
 };
 
 export const SUPER3T_GAME = {
-  id: 'super-3t',
+  id: 'super3t',
   rulesVersion: super3t.RULES_VERSION,
   ...ONE_SHAPE,
   modes: BOTH_MODES,
@@ -29,7 +29,7 @@ export const SUPER3T_GAME = {
     sameMove: super3t.sameMove,
     apply: super3t.applyMove,
   },
-} as const satisfies GameDefinition<'super-3t', super3t.Move, super3t.GameState>;
+} as const satisfies GameDefinition<'super3t', super3t.Move, super3t.GameState>;
 
 export const CLASSIC_GAME = {
   id: 'classic',

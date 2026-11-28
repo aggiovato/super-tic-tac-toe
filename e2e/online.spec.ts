@@ -4,7 +4,7 @@ import { type Browser, expect, type Page, test, type WebSocketRoute } from '@pla
 // game online through the API Worker (wrangler dev behind /api), lose the connection, retry and
 // converge on one result.
 
-const PREFERENCES = 'super-ttt.preferences';
+const PREFERENCES = 'super3t.preferences';
 
 const status = (page: Page) => page.getByRole('status');
 const cell = (page: Page, at: number) =>
@@ -36,7 +36,7 @@ async function device(browser: Browser) {
   await context.addInitScript((key) => {
     localStorage.setItem(
       key,
-      JSON.stringify({ seenTutorials: ['super-3t', 'classic', 'dots', 'fleet'] }),
+      JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet'] }),
     );
   }, PREFERENCES);
   let down = false;

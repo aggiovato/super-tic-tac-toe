@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Preferences } from './player-preferences';
 
-const KEY = 'super-ttt.preferences';
+const KEY = 'super3t.preferences';
 
 describe('reading saved preferences', () => {
   beforeEach(() => localStorage.clear());
@@ -11,13 +11,13 @@ describe('reading saved preferences', () => {
       KEY,
       JSON.stringify({
         play: {
-          'super-3t': { mode: 'opponent', level: 'advanced' },
+          super3t: { mode: 'opponent', level: 'advanced' },
           classic: { mode: 'humans', level: 'beginner' },
         },
       }),
     );
     const play = TestBed.inject(Preferences).play();
-    expect(play['super-3t']).toEqual({ mode: 'computer', level: 'advanced' });
+    expect(play.super3t).toEqual({ mode: 'computer', level: 'advanced' });
     expect(play.classic).toEqual({ mode: 'local', level: 'beginner' });
   });
 

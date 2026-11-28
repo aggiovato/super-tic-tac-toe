@@ -10,14 +10,14 @@ class FakePreview {
   readonly square = input(false);
 }
 
-function render(current: 'super-3t' | 'classic' | 'dots' | null) {
+function render(current: 'super3t' | 'classic' | 'dots' | null) {
   TestBed.configureTestingModule({
     imports: [GameLibrary],
     providers: [
       provideRouter([]),
       {
         provide: GAME_PREVIEWS,
-        useValue: { 'super-3t': FakePreview, classic: FakePreview, dots: FakePreview },
+        useValue: { super3t: FakePreview, classic: FakePreview, dots: FakePreview },
       },
       ...(current ? [{ provide: ACTIVE_GAME, useValue: { id: current, match: {} } }] : []),
     ],
@@ -32,7 +32,7 @@ describe('GameLibrary', () => {
   it('leads with Super 3T as the banner and links every game', () => {
     const { links } = render('dots');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/super-3t',
+      '/super3t',
       '/fleet',
       '/dots',
       '/classic',
@@ -58,7 +58,7 @@ describe('GameLibrary', () => {
   });
 
   it('says a game was chosen when its card is followed', () => {
-    const { fixture, links } = render('super-3t');
+    const { fixture, links } = render('super3t');
     const chosen: string[] = [];
     fixture.componentInstance.chosen.subscribe((id) => chosen.push(id));
     // A modified click: the router leaves it to the browser, so no navigation outlives the test.

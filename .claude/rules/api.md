@@ -5,7 +5,7 @@ paths:
 
 # The API Worker (phase 6)
 
-`packages/api` (`@super-3t/api`): online rooms by invitation, Hono on Cloudflare Workers, one
+`packages/api` (`super3t-api`): online rooms by invitation, Hono on Cloudflare Workers, one
 `GameRoom` Durable Object per room. Its own Worker (`super-3t-api`, `packages/api/wrangler.jsonc`),
 apart from the app's, because Cloudflare gives no preview URLs to a Worker holding a Durable Object.
 It has no public address (`workers_dev` and `preview_urls` off): the app's Worker (`edge/index.ts`)

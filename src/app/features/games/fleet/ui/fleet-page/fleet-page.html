@@ -18,5 +18,16 @@
     <app-fleet-quay controls part="both" class="side" />
   }
   <app-players controls marks="none" />
+  <!-- One primary action where every game has its actions: Fire while the game goes on, then
+       the shared rematch. -->
+  @if (!placing()) {
+    <app-game-actions controls [action]="!store.isOver()">
+      @if (!store.isOver()) {
+        <button app-button="primary" [disabled]="store.aimed() === null" (click)="store.fire()">
+          {{ t().fleet.fire }}
+        </button>
+      }
+    </app-game-actions>
+  }
   <app-save-notice controls />
 </app-game-layout>

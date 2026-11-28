@@ -65,7 +65,7 @@ export class ChallengePanel {
   });
 
   protected choose(id: string): void {
-    void this.router.navigate(['/super-3t/challenge', id]);
+    void this.router.navigate(['/super3t/challenge', id]);
   }
 
   protected retry(): void {

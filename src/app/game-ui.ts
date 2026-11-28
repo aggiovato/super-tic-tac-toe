@@ -19,7 +19,7 @@ interface GameUi {
  * compile.
  */
 export const GAME_UI: Readonly<Record<GameId, GameUi>> = {
-  'super-3t': {
+  super3t: {
     routes: () => import('@super3t/ui').then((m) => m.SUPER3T_ROUTES),
     preview: Super3tPreview,
   },

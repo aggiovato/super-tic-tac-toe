@@ -3,11 +3,11 @@ import { expect, type Page, test } from '@playwright/test';
 // Page changes: what the router's view transitions animate must keep its shape, and a game comes
 // back already in place.
 
-const PREFERENCES = 'super-ttt.preferences';
+const PREFERENCES = 'super3t.preferences';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => {
-    localStorage.setItem(key, JSON.stringify({ seenTutorials: ['super-3t', 'classic', 'dots'] }));
+    localStorage.setItem(key, JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots'] }));
   }, PREFERENCES);
 });
 

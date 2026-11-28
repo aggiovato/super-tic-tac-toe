@@ -75,7 +75,7 @@ describe('judging a move', () => {
     });
     expect(judgeMove(dots, 0, 0, { orientation: 'h', row: 0, col: 0 }).ok).toBe(true);
     const super3t: MoveContext = classic([], {
-      setup: { gameId: 'super-3t', variant: '', rulesVersion: 1 },
+      setup: { gameId: 'super3t', variant: '', rulesVersion: 1 },
     });
     expect(judgeMove(super3t, 0, 0, { board: 4, cell: 2 }).ok).toBe(true);
   });

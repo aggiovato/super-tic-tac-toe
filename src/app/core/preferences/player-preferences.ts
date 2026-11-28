@@ -19,7 +19,7 @@ export const DESIGNS: readonly Design[] = ['departures', 'departures-contrast'];
 export const NAME_MAX_LENGTH = 16;
 export const PLAY_MODES: readonly PlayMode[] = ['local', 'computer'];
 
-const STORAGE_KEY = 'super-ttt.preferences';
+const STORAGE_KEY = 'super3t.preferences';
 
 const isDesign = (value: unknown): value is Design => DESIGNS.some((design) => design === value);
 const isMode = (value: unknown): value is PlayMode => PLAY_MODES.some((mode) => mode === value);
@@ -65,9 +65,7 @@ const readIds = (saved: unknown): string[] =>
 /** Games whose tutorial was seen; older versions kept one flag, Super 3T's. */
 function readTutorials(saved: Partial<PreferencesState> & LegacyPreferences): GameId[] {
   const games = Array.isArray(saved.seenTutorials) ? saved.seenTutorials.filter(isGameId) : [];
-  return saved.tutorialSeen === true && !games.includes('super-3t')
-    ? [...games, 'super-3t']
-    : games;
+  return saved.tutorialSeen === true && !games.includes('super3t') ? [...games, 'super3t'] : games;
 }
 
 /** What older versions stored: one mode and level, Super 3T's, before there were several games. */
@@ -87,7 +85,7 @@ const DEFAULTS: PreferencesState = {
     GameId,
     PlaySetup
   >,
-  lastGame: 'super-3t',
+  lastGame: 'super3t',
   seenTutorials: [],
   solvedChallenges: [],
 };
@@ -228,7 +226,7 @@ export class Preferences {
             // Before several games, `mode` and `level` were Super 3T's: they move into its setup.
             readSetup(
               game,
-              play?.[game] ?? (game === 'super-3t' ? (saved as Partial<PlaySetup>) : undefined),
+              play?.[game] ?? (game === 'super3t' ? (saved as Partial<PlaySetup>) : undefined),
             ),
           ]),
         ) as Record<GameId, PlaySetup>,

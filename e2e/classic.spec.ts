@@ -79,7 +79,7 @@ test.describe('classic tic tac toe', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/classic$/);
     await openGame(page, 'Super 3T');
-    await expect(page).toHaveURL(/\/super-3t$/);
+    await expect(page).toHaveURL(/\/super3t$/);
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
   });
 
@@ -139,7 +139,7 @@ test.describe('saving and resuming', () => {
     await page.evaluate(
       () =>
         new Promise<void>((resolve, reject) => {
-          const open = indexedDB.open('super-3t');
+          const open = indexedDB.open('super3t');
           open.onsuccess = () => {
             const tx = open.result.transaction(['series', 'games'], 'readwrite');
             tx.objectStore('series').put({
@@ -186,7 +186,7 @@ test.describe('saving and resuming', () => {
     await play(page, 2, 4);
     // Both moves written before the reload: the save status already reads saved from the first one,
     // so it cannot tell the second save has landed (it had not, once, on a busy CI runner).
-    await expect.poll(() => savedMoves(page, 'super-3t')).toBe(2);
+    await expect.poll(() => savedMoves(page, 'super3t')).toBe(2);
     await page.reload();
     await expect(status(page)).toHaveText('X to move. Must play on board 5.');
     await expect(page.getByText('O played 5: X goes to board 5.')).toBeVisible();
@@ -201,7 +201,7 @@ test.describe('saving and resuming', () => {
     // Reload once X's move is written (saving is asynchronous, slower on CI) and, as a rule, before
     // the reply lands: the saved game stopped on the opponent's turn. The status reads saved once
     // the restored game is back (the empty game shown while it loads is never saved).
-    await expect.poll(() => savedMoves(page, 'super-3t')).toBeGreaterThanOrEqual(1);
+    await expect.poll(() => savedMoves(page, 'super3t')).toBeGreaterThanOrEqual(1);
     await page.reload();
     await expect(page.locator('app-save-notice')).toHaveAttribute('data-save', 'saved');
     await expect(status(page)).toHaveText(/^X to move/);

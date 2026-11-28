@@ -6,23 +6,23 @@ import { CHALLENGES } from '@super3t/challenge';
 import { provideChallenge, provideSuper3tSession, provideWorkerComputer } from '@super3t/session';
 import { Super3tStore } from '@super3t/state';
 
-/** Super 3T's routes, under `/super-3t`. Each one gets its own store, session and opponent. */
+/** Super 3T's routes, under `/super3t`. Each one gets its own store, session and opponent. */
 export const SUPER3T_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () => import('./super3t-page/super3t-page').then((m) => m.Super3tPage),
     // The store, its session and the opponent's Worker live and die with the game route.
     // The saved game is read before the page renders, so it fades in already in place.
-    resolve: { saved: preloadMatch('super-3t') },
+    resolve: { saved: preloadMatch('super3t') },
     providers: [
       provideSuper3tSession(),
       provideWorkerComputer(),
-      provideMatchStorage('super-3t'),
+      provideMatchStorage('super3t'),
       Super3tStore,
-      provideActiveGame('super-3t', Super3tStore),
+      provideActiveGame('super3t', Super3tStore),
     ],
     // The history opens as a ticket over the game, which stays as it is.
-    children: [{ path: '', children: [] }, historyRoute('super-3t')],
+    children: [{ path: '', children: [] }, historyRoute('super3t')],
   },
   {
     path: 'challenge/:id',
@@ -38,12 +38,12 @@ export const SUPER3T_ROUTES: Routes = [
     providers: [
       provideSuper3tSession(),
       provideWorkerComputer(),
-      provideOnlineRoom('super-3t'),
+      provideOnlineRoom('super3t'),
       Super3tStore,
-      provideActiveGame('super-3t', Super3tStore),
+      provideActiveGame('super3t', Super3tStore),
     ],
     // The history opens as a ticket over the game, which stays as it is.
-    children: [{ path: '', children: [] }, historyRoute('super-3t')],
+    children: [{ path: '', children: [] }, historyRoute('super3t')],
   },
   { path: 'challenge', pathMatch: 'full', redirectTo: `challenge/${CHALLENGES[0]?.id ?? ''}` },
 ];

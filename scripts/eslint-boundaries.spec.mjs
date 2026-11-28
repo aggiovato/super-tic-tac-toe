@@ -22,8 +22,8 @@ describe('the boundary rules', () => {
     ['packages/game-core/src/tictac/probe.ts', '@ui'],
     ['packages/game-core/src/catalog/probe.ts', '@match'],
     ['packages/game-core/src/dots/core/probe.ts', '@angular/core'],
-    ['packages/game-core/src/super-3t/ai/probe.ts', '@preferences'],
-    ['packages/game-core/src/super-3t/challenge/probe.ts', '@super3t/session'],
+    ['packages/game-core/src/super3t/ai/probe.ts', '@preferences'],
+    ['packages/game-core/src/super3t/challenge/probe.ts', '@super3t/session'],
   ])('keep %s free of %s', async (file, specifier) => {
     expect(await problems(file, use(specifier))).toHaveLength(1);
   });
@@ -52,11 +52,11 @@ describe('the boundary rules', () => {
   });
 
   it.each([
-    ['packages/game-core/src/super-3t/ai/probe.ts', '@super3t/core'],
+    ['packages/game-core/src/super3t/ai/probe.ts', '@super3t/core'],
     ['packages/game-core/src/catalog/probe.ts', '@dots/core'],
     ['src/app/features/games/dots/ui/probe.ts', '@ui'],
     ['src/app/layout/probe.ts', '@super3t/ui/preview'],
-    ['packages/game-core/src/super-3t/ai/probe.spec.ts', '@super3t/core/testing'],
+    ['packages/game-core/src/super3t/ai/probe.spec.ts', '@super3t/core/testing'],
   ])('let %s import %s', async (file, specifier) => {
     expect(await problems(file, use(specifier))).toEqual([]);
   });

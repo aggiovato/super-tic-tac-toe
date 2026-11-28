@@ -12,7 +12,7 @@ import {
 describe('the catalog', () => {
   it('lists each game once, with Super 3T as the one featured game', () => {
     expect(new Set(GAME_IDS).size).toBe(GAMES.length);
-    expect(GAMES.filter((game) => game.featured).map((game) => game.id)).toEqual(['super-3t']);
+    expect(GAMES.filter((game) => game.featured).map((game) => game.id)).toEqual(['super3t']);
   });
 
   it('finds a game by id and refuses an unknown one', () => {

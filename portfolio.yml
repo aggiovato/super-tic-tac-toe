@@ -2,8 +2,8 @@
 # (cd.yml → portfolio). Only facts that do not depend on the language; the version and its day are
 # added by the workflow.
 # Contract: https://github.com/aggiovato/portfolio/blob/main/.github/workflows/project-release.yml
-slug: super-3t # the case study it updates
+slug: super3t # the case study it updates
 status: active # active | completed | prototype | paused
 links:
   demo: https://super3t.aggiovato.dev
-  code: https://github.com/aggiovato/super-tic-tac-toe
+  code: https://github.com/aggiovato/super3t

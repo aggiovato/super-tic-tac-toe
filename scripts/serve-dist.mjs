@@ -6,7 +6,7 @@ import { createServer, request as forward } from 'node:http';
 import { connect } from 'node:net';
 import { extname, join, normalize } from 'node:path';
 
-const ROOT = join('dist', 'super-tic-tac-toe', 'browser');
+const ROOT = join('dist', 'super3t', 'browser');
 const PORT = Number(process.argv[2] ?? 4400);
 const API = new URL(process.env.API_ORIGIN ?? 'http://localhost:8787');
 const TYPES = {

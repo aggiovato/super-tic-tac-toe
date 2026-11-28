@@ -43,7 +43,7 @@ class FakeComputer extends ComputerPlayer<Move> {
 class SlowRepository extends MemoryRepository {
   private gate: (() => void) | undefined;
 
-  override load(gameId: 'super-3t' | 'classic'): Promise<StoredSeries | null> {
+  override load(gameId: 'super3t' | 'classic'): Promise<StoredSeries | null> {
     return new Promise<void>((resolve) => (this.gate = resolve)).then(() => super.load(gameId));
   }
 
@@ -58,7 +58,7 @@ class MissingGameRepository extends MemoryRepository {
     super(true);
   }
 
-  override async load(gameId: 'super-3t' | 'classic'): Promise<StoredSeries | null> {
+  override async load(gameId: 'super3t' | 'classic'): Promise<StoredSeries | null> {
     const stored = await this.inner.load(gameId);
     return stored && { series: stored.series, game: null };
   }

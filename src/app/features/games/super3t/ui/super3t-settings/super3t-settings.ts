@@ -33,6 +33,6 @@ export class Super3tSettings {
   /** The game under way is saved: leaving for the challenges loses nothing. */
   protected openChallenges(): void {
     this.sheet.close();
-    void this.router.navigate(['/super-3t/challenge']);
+    void this.router.navigate(['/super3t/challenge']);
   }
 }

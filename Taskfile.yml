@@ -26,7 +26,7 @@ tasks:
   api:dev:
     desc: The API Worker locally on port 8787 (wrangler dev); `task dev` proxies /api to it
     cmds:
-      - npm run dev --workspace @super-3t/api
+      - npm run dev --workspace super3t-api
   build:
     desc: Production build with budgets
     run: once
