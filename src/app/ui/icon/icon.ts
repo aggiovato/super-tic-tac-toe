@@ -34,10 +34,13 @@ export type IconName =
           <path d="M9 3v18M15 3v18M3 9h18M3 15h18" />
         }
         @case ('games') {
-          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+          <!-- A game controller: its body, the cross pad at the left, two buttons at the right. -->
+          <path
+            d="M7.5 6.5h9a4.5 4.5 0 0 1 4.4 3.6l1 5.2a2.6 2.6 0 0 1-4.5 2.2l-2-2.5h-6.8l-2 2.5a2.6 2.6 0 0 1-4.5-2.2l1-5.2a4.5 4.5 0 0 1 4.4-3.6z"
+          />
+          <path d="M7.5 9.5v4M5.5 11.5h4" />
+          <circle cx="16" cy="10.5" r="0.6" />
+          <circle cx="17.6" cy="12.6" r="0.6" />
         }
         @case ('fold') {
           <rect x="3" y="4" width="18" height="16" rx="2" />

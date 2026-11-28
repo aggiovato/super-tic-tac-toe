@@ -98,9 +98,9 @@
 }
 
 /*
- * Phones: the way to the games is a floating pill at the bottom left, "Juegos" with its icon, in
- * the chat button's material (Charcoal, hairline edge, panel lift), in the thumb's reach; the page
- * keeps room for it at its end, so it never covers the players.
+ * Phones: the way to the games is a floating button at the bottom left, the chat button's twin: a
+ * round Charcoal disc with a hairline edge and the panel lift, holding the controller icon (its
+ * name, "Juegos", for screen readers). The page keeps room for it at its end.
  */
 @media (max-width: 47.99rem) {
   .toggle {
@@ -108,15 +108,20 @@
     left: var(--spacing-gutter);
     bottom: calc(var(--spacing-stack-tight) + env(safe-area-inset-bottom));
     z-index: 10;
+    width: var(--spacing-fab);
     min-height: var(--spacing-fab);
     height: var(--spacing-fab);
-    padding-inline: var(--spacing-stack);
+    padding: 0;
     border: var(--border-hairline) solid var(--color-line);
     border-radius: var(--radius-pill);
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-panel);
     color: var(--color-fg-strong);
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
+  }
+
+  .label {
+    display: none;
   }
 }
 
