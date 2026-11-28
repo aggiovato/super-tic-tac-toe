@@ -2,7 +2,15 @@ import { afterNextRender, Component, computed, inject, viewChild } from '@angula
 import { ActivatedRoute } from '@angular/router';
 import { FleetStore } from '@fleet/state';
 import { Translator } from '@i18n';
-import { BrandTitle, GameLayout, HistoryLink, SaveNotice, Players, SettingsSheet } from '@layout';
+import {
+  BrandTitle,
+  GameActions,
+  GameLayout,
+  HistoryLink,
+  Players,
+  SaveNotice,
+  SettingsSheet,
+} from '@layout';
 import { GamesMenu } from '@library';
 import { Preferences } from '@preferences';
 import { Button } from '@ui';
@@ -28,6 +36,7 @@ import { FleetStatus } from '../fleet-status/fleet-status';
     FleetQuay,
     FleetSettings,
     FleetStatus,
+    GameActions,
     GameLayout,
     GamesMenu,
     HistoryLink,

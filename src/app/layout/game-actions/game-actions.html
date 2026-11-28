@@ -5,6 +5,7 @@
     {{ t().undo }}
   </button>
 }
+<ng-content />
 @if (store.isOver()) {
   <button app-button="primary" class="rematch" (click)="store.rematch()">{{ t().rematch }}</button>
 }

@@ -11,6 +11,10 @@ new version and date.
 
 - The old `super-3t.aggiovato.workers.dev` address: the app answers only on https://super3t.aggiovato.dev.
 
+### Fixed
+
+- Ship Sink's Fire and "Otra partida" sit where every game keeps its actions: at the right of the bottom bar on phones, at the right of the side column on wide screens.
+
 ## [0.8.2] - 2026-11-28
 
 ### Changed
