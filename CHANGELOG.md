@@ -7,6 +7,16 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- Ship Sink: ships can be dragged into place with a finger or the mouse; a ship dropped or turned where it does not fit settles in the nearest room.
+
+### Changed
+
+- Ship Sink on phones: the waters keep their size when the battle starts, and Fire sits right under the board; the rematch stays with every game's actions.
+- Every ticket (how to play, chat, history, settings and games on phones) opens and closes with the same motion.
+- The floating games and chat buttons show a larger icon.
+
 ## [0.8.3] - 2026-11-28
 
 ### Changed

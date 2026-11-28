@@ -1,8 +1,4 @@
 :host {
-  /* The dialog slides in from the right on tablets and from the bottom on phones. */
-  --sheet-from: 100% 0;
-  --sheet-duration: var(--duration-frame);
-
   display: contents;
 }
 
@@ -26,41 +22,40 @@
   background: var(--color-surface-panel);
   color: var(--color-fg);
   overflow: hidden;
-  translate: var(--sheet-from);
-  transition:
-    translate var(--sheet-duration) var(--ease-out),
-    display var(--sheet-duration) allow-discrete,
-    overlay var(--sheet-duration) allow-discrete;
 }
 
 .sheet[open] {
   display: flex;
   flex-direction: column;
-  translate: 0 0;
 }
 
-@starting-style {
-  .sheet[open] {
-    translate: var(--sheet-from);
+/*
+ * Tablets and narrow windows: a side sheet that slides in from the right over a light veil.
+ * Phones: a ticket, which comes and goes as every ticket (`ticket-motion`,
+ * src/styles/ticket-motion.css).
+ */
+@media (min-width: 48rem) {
+  .sheet {
+    opacity: 1;
+    translate: 100% 0;
+    transition:
+      translate var(--duration-frame) var(--ease-out),
+      display var(--duration-frame) allow-discrete,
+      overlay var(--duration-frame) allow-discrete;
   }
-}
 
-.sheet::backdrop {
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  opacity: 0;
-  transition:
-    opacity var(--sheet-duration) var(--ease-out),
-    display var(--sheet-duration) allow-discrete,
-    overlay var(--sheet-duration) allow-discrete;
-}
+  .sheet[open] {
+    translate: 0 0;
+  }
 
-.sheet[open]::backdrop {
-  opacity: 1;
-}
+  @starting-style {
+    .sheet[open] {
+      translate: 100% 0;
+    }
+  }
 
-@starting-style {
-  .sheet[open]::backdrop {
-    opacity: 0;
+  .sheet::backdrop {
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   }
 }
 
@@ -117,7 +112,8 @@
     background: var(--color-surface-raised);
     box-shadow: var(--shadow-panel);
     color: var(--color-fg-strong);
-    font-size: var(--text-body);
+    /* The icon (1.1em) fills about 60% of the disc, so it reads at a glance. */
+    font-size: var(--text-title);
   }
 
   .label {
@@ -127,12 +123,6 @@
 
 /* Phones: a bottom sheet as tall as its games need. */
 @media (max-width: 47.99rem) {
-  :host {
-    /* No slide on phones: the ticket grows out of the floating button instead (below). */
-    --sheet-from: 0 0;
-    --sheet-duration: var(--duration-zoom);
-  }
-
   .sheet {
     height: auto;
     max-height: calc(90dvh - var(--spacing-gutter));
@@ -154,8 +144,7 @@
 }
 
 /*
- * Phones: a departure ticket, like the how-to-play one, that grows out of the floating button and
- * goes back into it (scaled from its corner, fading; no travel under reduced motion). A Raven Deep card held off the edges with
+ * Phones: a departure ticket, like the how-to-play one. A Raven Deep card held off the edges with
  * twice the panel radius and the upward ticket lift; the head is its stub, torn off along a dashed
  * Raven Lift perforation with a notch cut on each side (`--tear-top`, kept at the head's height by
  * `trackTear`). The shadow sits on the sheet, the notches on the card: a mask would cut the shadow.
@@ -166,19 +155,8 @@
   }
 
   .sheet {
-    --sheet-scale: 0.3;
-
     inset: auto var(--spacing-gutter) calc(var(--spacing-gutter) + env(safe-area-inset-bottom));
     max-width: 30rem;
-    transform-origin: calc(var(--spacing-fab) / 2) 100%;
-    scale: var(--sheet-scale);
-    opacity: 0;
-    translate: 0 0;
-    transition:
-      scale var(--sheet-duration) var(--ease-zoom),
-      opacity var(--duration-frame) var(--ease-out),
-      display var(--sheet-duration) allow-discrete,
-      overlay var(--sheet-duration) allow-discrete;
     width: auto;
     border: 0;
     border-radius: 0;
@@ -202,32 +180,13 @@
         right / 51% 100% no-repeat;
   }
 
-  .sheet[open] {
-    scale: 1;
-    opacity: 1;
-    translate: 0 0;
-  }
-
   .sheet-head {
     border-bottom: var(--border-line) dashed var(--color-surface-raised);
   }
-
-  /* The ticket's own veil (Ink at 70%), so the card and its notches stand out from the page. */
-  .sheet::backdrop {
-    background: var(--color-shade);
-  }
-
-  @starting-style {
-    .sheet[open] {
-      scale: var(--sheet-scale);
-      opacity: 0;
-    }
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host-context(:root:not([data-motion='full'])) .sheet,
-  :host-context(:root:not([data-motion='full'])) .sheet::backdrop {
+@media (min-width: 48rem) and (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .sheet {
     transition: none;
   }
 }

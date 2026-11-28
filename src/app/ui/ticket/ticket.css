@@ -25,55 +25,7 @@
   filter: drop-shadow(0 -0.375rem 1.5rem var(--color-shade));
 }
 
-/*
- * In and out with the veil: it rises into place, and closing lowers it and fades it a little
- * quicker, as every exit in the app. `allow-discrete` keeps the dialog drawn (and in the top layer)
- * until its exit has run.
- */
-.ticket {
-  --ticket-shift: 2rem;
-
-  translate: 0 var(--ticket-shift);
-  opacity: 0;
-  transition:
-    translate var(--duration-frame) var(--ease-zoom),
-    opacity var(--duration-frame) var(--ease-out),
-    display var(--duration-frame) allow-discrete,
-    overlay var(--duration-frame) allow-discrete;
-}
-
-.ticket[open] {
-  translate: 0 0;
-  opacity: 1;
-  transition-duration: var(--duration-zoom), var(--duration-zoom), 0s, 0s;
-}
-
-@starting-style {
-  .ticket[open] {
-    translate: 0 var(--ticket-shift);
-    opacity: 0;
-  }
-}
-
-.ticket::backdrop {
-  background: var(--color-shade);
-  opacity: 0;
-  transition:
-    opacity var(--duration-frame) var(--ease-out),
-    display var(--duration-frame) allow-discrete,
-    overlay var(--duration-frame) allow-discrete;
-}
-
-.ticket[open]::backdrop {
-  opacity: 1;
-  transition-duration: var(--duration-zoom), 0s, 0s;
-}
-
-@starting-style {
-  .ticket[open]::backdrop {
-    opacity: 0;
-  }
-}
+/* In and out as every ticket: `ticket-motion` (src/styles/ticket-motion.css). */
 
 .card {
   display: flex;
@@ -149,12 +101,5 @@
   .ticket {
     margin: auto;
     filter: drop-shadow(0 0.375rem 1.25rem var(--color-shade));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* No travel, only the fade (the global `data-motion='reduced'` rule drops even that). */
-  :host-context(:root:not([data-motion='full'])) .ticket {
-    --ticket-shift: 0;
   }
 }

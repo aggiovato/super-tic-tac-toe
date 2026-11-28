@@ -66,11 +66,13 @@ not even corner to corner. One shape for now (`variant` `''`).
   `lastShot` (`shotsInOrder`), `aimedAt`/`aimed`, `aim(index)`, `fire()`.
 - `@fleet/ui`: `/fleet` and `/fleet/online/:roomId` (the room sends this seat its view; the
   match replays it with `replayView`, a shot of its own pending until the room answers). `FleetPage` swaps the arena: `FleetPlacement`
-  while placing (a random draft from the seed, salted so it is not the computer's; tap a ship, tap
-  water to move it there (its bow on the cell, or slid back from the edge so it ends there:
-  `placeCovering`), Turn/R, Shuffle, Confirm; a refused change says why) and `FleetBattle`
-  (rival trains, the enemy `FleetWaters` with aim and fire, the quay: own trains, a compact
-  `FleetWaters` and Fire). `FleetWaters` is the 10×10 grid (native buttons, roving tab stop,
+  while placing (a random draft from the seed, salted so it is not the computer's; drag a ship,
+  which settles in the nearest room within two cells (`placeNear`); tap a ship, tap water to move
+  it there (its bow on the cell, or slid back from the edge so it ends there: `placeCovering`);
+  Turn/R about its middle, settling nearby (`turnNear`); Shuffle, Confirm; a refused change says
+  why) and `FleetBattle` (rival trains, the enemy `FleetWaters` with aim and fire, the quay: own
+  trains, a compact `FleetWaters` and, on phones, Fire; wide screens keep Fire in the game's
+  actions). The board is one size in both phases on phones (`--fleet-board` in `FleetPage`). `FleetWaters` is the 10×10 grid (native buttons, roving tab stop,
   arrows report focus so focus aims); `FleetTrains` the fleet as coaches. `FleetStatus` announces
   the last shot on the flaps (cell + outcome, hits in Sand; who fired is the sentence's), the tiles
   shrink to fit within a row of fixed height.

@@ -1,12 +1,18 @@
 <div class="waters">
   <app-fleet-waters
     class="own"
+    [class.draggable]="!placed()"
+    [class.dragging]="preview() !== null"
     [cells]="cells()"
     [ships]="ships()"
     [interactive]="!placed()"
     [platform]="true"
     [label]="t().fleet.yourWaters"
     (picked)="pick($event)"
+    (pointerdown)="grab($event)"
+    (pointermove)="drag($event)"
+    (pointerup)="drop($event)"
+    (pointercancel)="cancelDrag()"
   />
 </div>
 

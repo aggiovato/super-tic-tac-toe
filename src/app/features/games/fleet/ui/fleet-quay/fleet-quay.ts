@@ -14,8 +14,8 @@ import { FleetWaters } from '../fleet-waters/fleet-waters';
  * their card under the board ("Novato", "Tú"), how many of its
  * ships float and its trains, so the two compare at a glance. Phones stack them around the board
  * (`rival` above; `own` below, with the thumbnail of this player's waters). Wide screens hold both
- * in the side column (`both`), the waters under them. Fire is in the game's actions, where the
- * rematch comes at the end (FleetPage), as every game's.
+ * in the side column (`both`), the waters under them. On phones the own row takes the game's primary
+ * action projected in (Fire, right under the board); wide screens keep it with the game's actions.
  */
 @Component({
   selector: 'app-fleet-quay',
