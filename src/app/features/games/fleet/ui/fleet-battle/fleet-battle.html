@@ -38,4 +38,10 @@
   />
 }
 
-<app-fleet-quay part="own" class="stacked" />
+<app-fleet-quay part="own" class="stacked">
+  @if (!store.isOver()) {
+    <button app-button="primary" [disabled]="store.aimed() === null" (click)="store.fire()">
+      {{ t().fleet.fire }}
+    </button>
+  }
+</app-fleet-quay>

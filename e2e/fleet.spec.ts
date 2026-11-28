@@ -44,7 +44,7 @@ test.describe('ship sink', () => {
     page,
   }) => {
     await page.goto('/fleet');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
     await expect(page.getByRole('radio', { name: 'Computer' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Two players' })).toHaveCount(0);
@@ -75,6 +75,55 @@ test.describe('ship sink', () => {
       fired,
     );
     await expect(status(page)).toContainText('Rival fleet');
+  });
+
+  test('drags a ship to another spot while placing', async ({ page }) => {
+    await page.goto('/fleet');
+    await expect(why(page)).toHaveText(/^Tap a ship, then its spot/);
+    const own = page.getByRole('group', { name: 'Your waters', exact: true });
+    const names = (pattern: RegExp) =>
+      own
+        .getByRole('button', { name: pattern })
+        .evaluateAll((cells) =>
+          cells.map((cell) => (cell.getAttribute('aria-label') ?? '').split(',')[0]),
+        );
+    await expect(own.getByRole('button', { name: /, ship$/ })).toHaveCount(17);
+    const ships = new Set(await names(/, ship$/));
+    // Cells named by their coordinate alone: no ship there or beside it.
+    const free = new Set(await names(/^[A-J]\d+$/));
+    const at = (row: number, col: number) => `${ROWS[row]}${col + 1}`;
+    // The destroyer: the only ship two cells long (its bow is the one with no ship before it).
+    const cells = [...ships].map((name) => ({
+      row: ROWS.indexOf(name[0]),
+      col: Number(name.slice(1)) - 1,
+    }));
+    const ship = (row: number, col: number) => ships.has(at(row, col));
+    const bow = cells.find(({ row, col }) => {
+      const across = ship(row, col + 1) && !ship(row, col - 1) && !ship(row, col + 2);
+      const down = ship(row + 1, col) && !ship(row - 1, col) && !ship(row + 2, col);
+      return across || down;
+    })!;
+    const across = ship(bow.row, bow.col + 1);
+    // A spot where it fits as it lies: both its cells free.
+    const target = [...free].find((name) => {
+      const row = ROWS.indexOf(name[0]);
+      const col = Number(name.slice(1)) - 1;
+      return free.has(across ? at(row, col + 1) : at(row + 1, col));
+    })!;
+
+    const start = await own
+      .getByRole('button', { name: `${at(bow.row, bow.col)}, ship`, exact: true })
+      .boundingBox();
+    const end = await own.getByRole('button', { name: target, exact: true }).boundingBox();
+    await page.mouse.move(start!.x + start!.width / 2, start!.y + start!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(end!.x + end!.width / 2, end!.y + end!.height / 2, { steps: 12 });
+    await page.mouse.up();
+
+    await expect(own.getByRole('button', { name: `${target}, ship`, exact: true })).toBeVisible();
+    await expect(own.getByRole('button', { name: /, ship$/ })).toHaveCount(17);
+    await page.getByRole('button', { name: 'Confirm' }).click();
+    await expect(enemy(page)).toBeVisible();
   });
 
   test('aims with the arrows and fires with Enter', async ({ page }) => {
