@@ -7,6 +7,14 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- Code Crack, a fifth game: bulls and cows as a train's code. One player sets a code of 3, 4 or 5
+  different digits, the other cracks it with a few tickets, each punched with a round hole per digit
+  in its seat (ASIENTO) and a notch per digit on the train elsewhere (VAGÓN). Two people on one
+  phone (the code typed behind a pass-the-phone curtain), against the computer at three levels, or
+  online, where the room never sends the breaker the code until the end.
+
 ## [0.8.3] - 2026-11-28
 
 ### Changed

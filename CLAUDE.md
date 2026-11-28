@@ -155,6 +155,7 @@ train names).
 | fleet / ship    | Ship Sink: a player's five ships (`Fleet`), placed once; each `ShipPlacement` is a bow and a way.  |
 | shot / outcome  | A Ship Sink move at a cell of the rival's waters / what it did: `water`, `hit` or `sunk`.          |
 | view            | What one player of a hidden-information game knows (a state with `viewer` set); nothing more sent. |
+| code / clue     | Code Crack: the digits the setter hides / what a guess learns: `seats` (in place), `coaches`.      |
 | preferences     | What a person chose on this device (`@preferences`); the Settings sheet edits them.                |
 
 A game record names who played each side as `seats` (`local`, `computer`, later `remote`), and
@@ -211,6 +212,8 @@ points to it (`tsconfig.json` `paths`, the single source of truth; Vitest reads 
 | `@classic/core`, `/ai`, `/session`, `/state`, `/ui`              | `packages/game-core/src/classic/` · `src/app/features/games/classic/` |
 | `@dots/core`, `/ai`, `/session`, `/state`, `/ui`                 | `packages/game-core/src/dots/` · `src/app/features/games/dots/`       |
 | `@fleet/core`, `@fleet/core/testing` (tests), `@fleet/ai`        | `packages/game-core/src/fleet/`                                       |
+| `@crack/core`, `@crack/core/testing` (tests), `@crack/ai`        | `packages/game-core/src/crack/`                                       |
+| `@crack/session`, `/state`, `/ui`, `/ui/preview`                 | `src/app/features/games/crack/`                                       |
 | `@match`, `@online`, `@pwa`, `@storage`, `@i18n`, `@preferences` | `src/app/core/<block>/`                                               |
 | `@layout`, `@ui`                                                 | `src/app/layout/`, `src/app/ui/`                                      |
 | `@library`, `@history`                                           | `src/app/features/<block>/`                                           |
@@ -245,6 +248,7 @@ Loaded automatically for the files you touch:
 | `classic`       | `packages/game-core/src/classic/**`, `features/games/classic/**`              | Classic rules, engine, three opponent levels     |
 | `dots`          | `packages/game-core/src/dots/**`, `features/games/dots/**`                    | Dots and Boxes rules, opponent, board, inks      |
 | `fleet`         | `packages/game-core/src/fleet/**`, `features/games/fleet/**`                  | Ship Sink rules, hidden information, the view    |
+| `crack`         | `packages/game-core/src/crack/**`, `features/games/crack/**`                  | Code Crack rules, the hidden code, three levels  |
 | `storage`       | `src/app/core/storage/**`, `match/**`                                         | Records, saving, restoring, history              |
 | `pwa`           | `ngsw-config.json`, headers, updates                                          | Service worker, offline cache, update notice     |
 | `api`           | `packages/api/**`                                                             | API Worker: structure, room protocol, tests      |

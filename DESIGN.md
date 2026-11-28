@@ -137,6 +137,64 @@ components:
     textColor: '{colors.chalk}'
     typography: '{typography.title}'
     height: '1.6em'
+  crack-ticket:
+    backgroundColor: '{colors.raven-deep}'
+    textColor: '{colors.seagrass-dim}'
+    rounded: '{rounded.panel}'
+    height: '3.125rem'
+  crack-ticket-digit:
+    backgroundColor: '{colors.raven-deepest}'
+    textColor: '{colors.seagrass-grey}'
+    typography: '{typography.title}'
+    rounded: '{rounded.cell}'
+    width: '1.5rem'
+    height: '2rem'
+  crack-ticket-digit-cracked:
+    backgroundColor: '{colors.raven-deepest}'
+    textColor: '{colors.apricot-flare}'
+  crack-code-stub-open:
+    backgroundColor: '{colors.raven-deepest}'
+    textColor: '{colors.chalk}'
+    typography: '{typography.title}'
+    rounded: '{rounded.cell}'
+    width: '1.5rem'
+    height: '2rem'
+  crack-machine:
+    backgroundColor: '{colors.raven-deep}'
+    rounded: '{rounded.control}'
+    padding: '0.75rem'
+  crack-slot:
+    backgroundColor: '{colors.raven-teal}'
+    textColor: '{colors.chalk}'
+    typography: '{typography.score}'
+    rounded: '{rounded.tile}'
+    width: '2.5rem'
+    height: '3.25rem'
+  crack-key:
+    backgroundColor: '{colors.raven-teal}'
+    textColor: '{colors.seagrass-grey}'
+    typography: '{typography.title}'
+    rounded: '{rounded.control}'
+    height: '3rem'
+  crack-key-hover:
+    backgroundColor: '{colors.raven-lift}'
+  crack-key-disabled:
+    backgroundColor: '{colors.raven-teal}'
+    textColor: '{colors.seagrass-dim}'
+  crack-key-erase:
+    typography: '{typography.body}'
+    padding: '0 0.75rem'
+  crack-clue-plate:
+    backgroundColor: '{colors.raven-deep}'
+    textColor: '{colors.seagrass-grey}'
+    typography: '{typography.flap}'
+    rounded: '{rounded.tile}'
+    height: '1.18em'
+  crack-curtain:
+    backgroundColor: '{colors.raven-deep}'
+    textColor: '{colors.seagrass-grey}'
+    rounded: '{rounded.control}'
+    padding: '2rem 1rem'
 ---
 
 # Design System: Super 3T
@@ -165,15 +223,15 @@ A dark teal world with one warm signal: the palette is nearly monochrome so that
 
 ### Primary
 
-- **Apricot Flare** (apricot-flare): the departure. The forced platform's border and its flap number, the accent characters in the departure row, the primary button, the winning line and the winner's large marks. Also the text selection fill, the T of the brand mark and the chat's unread dot (see the exceptions under the One Departure Rule). Nothing else. The how-to-play ticket spends it on the same three things in miniature: the departure in its drawings, a win strike and its one primary action.
+- **Apricot Flare** (apricot-flare): the departure. The forced platform's border and its flap number, the accent characters in the departure row, the primary button, the winning line and the winner's large marks. Also the text selection fill, the T of the brand mark and the chat's unread dot (see the exceptions under the One Departure Rule). Nothing else. The how-to-play ticket spends it on the same three things in miniature: the departure in its drawings, a win strike and its one primary action. On Code Crack it is the machine's next slot (where the next digit goes), the one primary action ("Probar", "Fijar código", the rematch) and a win (the digits of the ticket that cracked the code, and the code itself in the departure row at the result); never a punch, a key or a filled slot.
 
 ### Neutral
 
 - **Raven Teal** (raven-teal): the page ground (about 60% of any screen), the text on the primary button, the field fill in settings.
 - **Raven Deep** (raven-deep): platforms at rest, flap tiles, finished boards, the settings sheet.
-- **Raven Deepest** (raven-deepest): panels and finished boards in the high-contrast design only.
+- **Raven Deepest** (raven-deepest): panels and finished boards in the high-contrast design only. In both designs it is also the sunk surface (`--color-surface-sunk`): small flaps set into a Raven Deep panel, one step darker so they read as set in rather than laid on (Code Crack's ticket digits and the code's stub).
 - **Raven Lift** (raven-lift): playable platforms, hover and pressed fills, faded grid lines on boards that cannot be played this turn; also the light half of the page wash.
-- **Ink** (ink): shadows and the page vignette only, never a surface.
+- **Ink** (ink): shadows and the page vignette only, never a surface. One exception: in the high-contrast design the sunk surface steps down to Ink, because there the panels are already Raven Deepest.
 - **Seagrass Grey** (seagrass-grey): body text, icons, flap characters, both X and O, primary strokes and hover outlines.
 - **Seagrass Dim** (seagrass-dim): secondary strokes (grid lines, neutral outlines, button and field borders) and disabled controls; at least 3:1 on every surface.
 - **Chalk** (chalk): emphasis. The title, the current player, the last-move ring, the departure preview ring and the keyboard focus ring.
@@ -183,6 +241,8 @@ A dark teal world with one warm signal: the palette is nearly monochrome so that
 **The One Departure Rule.** Apricot Flare marks where the next move may go, the one primary action, and a win. At a game's end it marks the winning figure, whoever won (the computer's or the rival's too), and nothing else: a draw stays in plain flaps. A second use of orange on a screen is a bug. Two sanctioned exceptions, both by the owner's decision. The Apricot T of the brand mark in the header lockup, because the mark is drawn in the win accent and lives in the header; the mark appears once per screen, never inside the board, the departure row or a control. And the unread dot on an online room's chat button: a small Apricot disc ringed in the ground colour, shown only while the rival's messages wait unread, because a message waiting is a call to act that must read at a glance over the game. Only the dot is Apricot, never the button, the glimpse or the bubbles. Nothing else may cite either to add orange.
 
 **The Shared Ink Rule.** X and O are both drawn in Seagrass Grey (Chalk in high contrast). Shape tells them apart, never colour; the accent is reserved for the departure. One exception, chosen by the owner: Dots and Boxes gives each player an ink derived from the palette, Verdigris `#7cc4b4` for X and Sand `#d9b98f` for O (brighter in high contrast), because its lines carry no shape; the X or O in every closed box still tells players apart without colour. A second exception, also the owner's: Ship Sink gives a hit an ink of its own, Sand (`--color-hit`: `--ref-sand-300` `#d9b98f`, `--ref-sand-200` `#ecd0a6` in high contrast), on the hit cross, hit coaches, the pips of sunk trains and the outcome word in the departure row; the cross shape still tells a hit from a water dot without colour. Sand marks a hit (and a shot still waiting for its answer), never the next shot or a win: those stay Apricot.
+
+**The Punched Shape Rule.** Code Crack's clue is a cut, never a colour or a glyph. A seat (ASIENTO: right digit, right place) is a round hole ringed in Chalk; a coach (VAGÓN: right digit, wrong place) is an open V notch bitten from the stub's top edge, its two flanks ringed in Seagrass Grey; both are drawn SVG filled with the ground colour, so they read as cut through to the page. Hole against V tells them apart, so they survive greyscale and high contrast; the count beside them carries the number. Never coloured pegs, unicode bullets or a hue per kind.
 
 **The Focus Is Not The Accent Rule.** The keyboard focus ring is Chalk, 3px, offset 3px; never Apricot Flare, so focus can never be mistaken for the forced target.
 
@@ -333,6 +393,18 @@ Ship Sink (`/fleet`) uses the shared game page against the computer or online on
 - **Placement:** the fleet arrives placed at random. Your waters fill the arena with the hatch around every ship; tapping a ship selects it (Seagrass Grey capsule) and a tap elsewhere moves it there, keeping its orientation: its bow on the tapped cell, or slid back from the edge so it ends on it (a tap on J10 lays a horizontal carrier on J6–J10). Right under the board, a caption-size note names the chosen ship, or the problem in Chalk, then the actions: Rotate and Shuffle (secondary) on the left, Confirm fleet (primary) on the right.
 - **How to play:** the shared ticket with four rules drawn in the board's own marks: Seagrass Dim capsules, a water dot beside a Sand cross, a Sand cross beside the Apricot aim, a wreck under Apricot crosses for the win.
 
+### Code Crack Board
+
+Code Crack (`/crack`, bulls and cows) uses the shared game page: every guess is a train ticket the conductor punches, stacked as a roll under the departure row. Never coloured pegs beside a grid of rows.
+
+- **Punched ticket:** a Raven Deep strip (`--color-surface-panel`), 3.125rem tall, at the panel radius, cut on both sides by a half-round notch (0.4375rem, a CSS mask reading alpha only, so the ground shows through). From the left: its number in bold caption Seagrass Dim, the guess on small flaps (up to 1.5 × 2rem, narrowing with the roll's width so five digits fit a 320px phone, cell radius, the sunk surface, bold title-size Seagrass Grey digits, the family's hairline split in the ground colour, 3px apart), then the stub behind a 2px dashed Raven Lift tear line that runs the ticket's full height. The stub has a fixed width per code length (room for as many punches as the code has digits, `--punches`, set by the roll; each punch up to 1.37rem, narrowing with the roll), so every tear line lines up down the roll. On it the punches (the Punched Shape Rule: a 4-unit round hole ringed 2px in Chalk per seat, then a V notch from the stub's real top edge ringed 2px in Seagrass Grey per coach, 14 units apart) and, at its end, the count ("1 · 2") in bold caption Seagrass Dim. A ticket still waiting for the room's answer shows a quiet dashed pill in the line colour where the punches will go. The ticket that cracked the code turns its digits Apricot (`--color-win`).
+- **Ticket roll:** the arena. Over it, while the game goes on, the code's stub: a sentence-case caption label in Seagrass Dim ("Código precintado", "Tu código") and one sunk flap per digit, blank while sealed, the setter's own code in Chalk. Once the game is over the stub goes: the departure row shows the code. Below, the tickets newest on top, 6px apart, scrolling past what fits (thin Seagrass Dim rail) and fading over the last 1.5rem at the foot. Before the first guess, one centred Seagrass Dim sentence says how many tickets there are. A ticket printed while the roll is on screen slides up 0.75rem out of a clip over the frame duration, then each punch scales in (quick duration, a step apart) once it has landed; reduced motion shows it at once.
+- **Ticket machine:** in the controls, a Raven Deep panel at the control radius with the panel lift and 12px padding. Its head row: the ticket's number ("Billete 04 / 10", or the setter's "Tu código") in sentence-case caption Seagrass Dim, and the blank ticket's slots (up to 2.5 × 3.25rem and score-size digits, scaling with the machine's width so five fit a 320px phone; tile radius, the ground colour, bold Chalk digits, about 5px apart): empty slots dashed 2px in the line colour, filled ones solid in the strong line, the next one solid Apricot (`--color-target`). Under it a 0–9 keypad on five equal columns (3rem keys, hairline line-colour border, control radius, the ground, bold title-size Seagrass Grey, Raven Lift on hover and press, the Chalk focus ring); "Borrar" is a sixth column spanning both rows at body size and weight 500, so it takes no row from the roll. A digit already on the ticket is disabled (Raven Lift border, Seagrass Dim); typing digits, Backspace and Enter work as the keys do. The one primary action ("Probar", or "Fijar código" while setting) sits where every game keeps its actions (`GameActions`), disabled until the ticket is full, then gives its slot to the shared rematch.
+- **Departure row:** it announces the last guess on the flaps and, beside it, the clue plate: two flaps of the row's size (Raven Deep, tile radius, the hairline split), each a bold Seagrass Grey count and the punch it counts, drawn as on the stub (hole ringed in Chalk, V in Seagrass Grey, 2.5 stroke). The row's tiles and the plate shrink together to fit the column, and the row keeps the full tile height so nothing below moves. The plate is decorative; the sentence under it says the clue in words and the tickets left, and turns Chalk on a refusal. Before a guess the row reads "CÓDIGO" (setting) or "PRUEBA". At the result the row flips to the code itself in the win accent, the plate goes, and the sentence names who cracked or held it.
+- **Pass-the-phone curtain:** between two people on one device, once the code is set, the arena is covered by a Raven Deep panel at the control radius (32px block padding, 16px inline, centred): a Chalk title at title size ("Turno de …"), one sentence of at most 32ch, and one primary action ("Listo, a descifrar"), which takes the keyboard's focus. The code is never on screen while it shows.
+- **Phones:** the arena takes what the status row, the machine and the players leave (`max(11rem, 100dvh − 32.5rem)`, never less than a roll of three tickets), so the page does not scroll; a setter watching the rival guess has no machine and the roll takes its room (`max(16rem, 100dvh − 20rem)`). From 48rem landscape the roll is the arena and the side column holds the row, the machine, the actions and the players.
+- **Settings and how to play:** the game's settings add the code length as a segmented choice (with an "Empezar con estas cifras" primary while a change waits). The shared ticket carries four rules drawn in the roll's own parts: three sunk flaps with their split, a stub with a hole, a stub with a V notch, and three flaps under Apricot ticks for the win. The library's preview draws a ticket and the machine's slots, the next one Apricot.
+
 ### Challenge Panel
 
 The tactical challenge (`/challenge/:id`) is the game screen around a prepared position, never a separate look: the same masthead, departure row and board, with "Back to the game" (es "Volver a la partida", a quiet button with the close icon) in place of Settings, and the challenge panel in place of the score and the game's actions.
@@ -413,6 +485,8 @@ The name as a departure board in miniature: a T that is a split-flap tile just l
 - **Do** draw any rule or help illustration in the board's own language: a Raven Teal tile with a Seagrass Dim grid, the departure as the forced board's Apricot outline and number, the played cell in Chalk, a win as an Apricot strike.
 - **Do** keep Sand (`--color-hit`) to hits in Ship Sink: the cross, hit coaches, sunk trains' pips and the outcome word.
 - **Do** show where a ship may not be (the no-touch water) as the soft hatch, a zone, and every shot as a mark (dot, cross).
+- **Do** draw Code Crack's clue as cuts filled with the ground: a round hole ringed in Chalk for a seat, an open V notch from the stub's top edge ringed in Seagrass Grey for a coach, with the count beside them.
+- **Do** set small flaps inside a panel on the sunk surface (`--color-surface-sunk`), never a new hex, and keep every ticket's stub one width per code length so the tear lines align down the roll.
 
 ### Don't:
 
@@ -424,3 +498,5 @@ The name as a departure board in miniature: a T that is a split-flap tile just l
 - **Don't** introduce a second typeface, raw hex values or Tailwind default palette, size or radius utilities in app code.
 - **Don't** show the brand mark in the app more than once per screen or anywhere but the header lockup; its Apricot T is one of the One Departure Rule's two exceptions (the other, the chat's unread dot).
 - **Don't** use the hatch for a shot, or water dots for the no-touch water; and don't spend Sand on the aim or a win, nor Apricot on a hit.
+- **Don't** tell a seat from a coach with colour alone, coloured pegs or unicode glyphs (●, ○, ✓); the hole and the V are the difference.
+- **Don't** spend Apricot on Code Crack beyond the machine's next slot, the one primary action and a win (the cracking ticket's digits, the code in the result row); filled slots, keys, punches and counts stay Chalk and Seagrass.
