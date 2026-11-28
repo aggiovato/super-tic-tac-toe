@@ -11,9 +11,11 @@ new version and date.
 
 - Code Crack, a fifth game: bulls and cows as a train's code. One player sets a code of 3, 4 or 5
   different digits, the other cracks it with a few tickets, each punched with a round hole per digit
-  in its seat (ASIENTO) and a notch per digit on the train elsewhere (VAGÓN). Two people on one
+  in its seat (ASIENTO) and a V per digit on the train elsewhere (VAGÓN). Two people on one
   phone (the code typed behind a pass-the-phone curtain), against the computer at three levels, or
-  online, where the room never sends the breaker the code until the end.
+  online, where the room never sends the breaker the code until the end. Against the first level
+  each digit of a ticket is marked (in its seat, elsewhere, or off the train) and a ticket can be
+  taken back with Undo.
 - Ship Sink: ships can be dragged into place with a finger or the mouse; a ship dropped or turned where it does not fit settles in the nearest room.
 
 ### Changed

@@ -61,20 +61,30 @@ test.describe('code crack', () => {
     );
   });
 
-  test('against the computer: its code stays sealed, the tickets are saved and come back', async ({
+  test('against the beginner: the code stays sealed, each digit is marked, a ticket comes back', async ({
     page,
   }) => {
     await page.goto('/crack');
     await againstComputer(page);
     await expect(why(page)).toHaveText('Try a code: you have 10 tickets.');
     await expect(page.getByText('Sealed code')).toBeVisible();
-    // No undo to peek with: the code is hidden information.
-    await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 
     await key(page, '0123');
     await page.getByRole('button', { name: 'Try' }).click();
     await expect(roll(page).getByRole('listitem')).toHaveCount(1);
     await expect(why(page)).toHaveText(/^0123: \d seats?, \d coach(es)?\. 9 tickets left\.$/);
+    // The first level helps: each digit says whether it is in its seat, elsewhere or off the train.
+    await expect(roll(page).getByRole('listitem')).toHaveAccessibleName(
+      /^Ticket 1: 0 1 2 3, .*; 0 (in its seat|in another seat|off the train), 1 .*, 3 .*$/,
+    );
+
+    // And takes a ticket back, as every game does there; the code stays sealed.
+    await key(page, '4567');
+    await page.getByRole('button', { name: 'Try' }).click();
+    await expect(roll(page).getByRole('listitem')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(roll(page).getByRole('listitem')).toHaveCount(1);
+    await expect(page.getByText('Sealed code')).toBeVisible();
 
     // The setting and the guess are saved before the reload.
     await expect.poll(() => savedMoves(page, 'crack'), { timeout: 15_000 }).toBe(2);

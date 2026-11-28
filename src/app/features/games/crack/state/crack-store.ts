@@ -55,7 +55,15 @@ export const CrackStore = signalStore(
       setting: computed(() => me() === SETTER),
     };
   }),
-  withComputed(({ view, mode, setting, handedIn, id }) => ({
+  withComputed(({ view, mode, setting, handedIn, id, game, level }) => ({
+    /**
+     * The beginner's help: against the computer at its first level, while the person cracks its
+     * code, the screen may mark each digit of a ticket (in its seat, elsewhere, off the train). The
+     * match holds the whole game there; nowhere else does this screen know the code.
+     */
+    helpCode: computed((): string | null =>
+      mode() === 'computer' && level() === 'beginner' && !setting() ? game().code : null,
+    ),
     /**
      * The code this screen may show: the setter's own against the computer and online; on one
      * device only once the game is over, as the breaker holds the phone.

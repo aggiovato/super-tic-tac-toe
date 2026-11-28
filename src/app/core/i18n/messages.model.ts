@@ -320,6 +320,13 @@ export interface Messages {
     /** The roll of tickets tried, and one ticket in it. */
     readonly roll: string;
     readonly ticket: (number: number, code: string, clue: string) => string;
+    /**
+     * The beginner's help on a ticket, digit by digit: in its seat, on the train elsewhere, or off
+     * it ("0 en su asiento, 1 en otro asiento, 2 fuera").
+     */
+    readonly marks: (
+      marks: readonly { readonly digit: string; readonly mark: 'seat' | 'coach' | 'off' }[],
+    ) => string;
     readonly emptyRoll: (limit: number) => string;
     /** The code on its stub: this player's own, or sealed. */
     readonly yourCode: string;

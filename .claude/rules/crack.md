@@ -28,7 +28,9 @@ viewer)` sends every guess with its `clue`, and the setting with its code to the
   once over). A view keeps the clues it was given; a guess of its own without one is `pending`
   until the room answers. The whole game stores bare guesses.
 - The catalog declares `hidden` and, unlike Ship Sink, `modes: ['local', 'computer']`: on one device
-  only the setter's code is secret, typed before a pass-the-phone curtain. No undo (hidden).
+  only the setter's code is secret, typed before a pass-the-phone curtain. Its `hidden` says
+  `undo: true`: against the computer at its first level a guess may be taken back, as in every
+  game there (its clue was already read; Ship Sink keeps no undo).
 - Fixtures (`@crack/core/testing`): `play('0193', '0123 4567')` sets the code (its length is the
   game's) and makes the guesses, failing on the first refusal; `CODE`, `OPENING`, `MISSES`.
 
@@ -54,8 +56,10 @@ viewer)` sends every guess with its `clue`, and the setting with its code to the
 - `@crack/ui`: `/crack` and `/crack/online/:roomId`. `CrackPage`: the status row, the roll (or the
   curtain) in the arena, the machine and its one primary action (Fijar código / Probar) in the
   controls while this device has a code to type. Design: `.impeccable/surfaces/` (ticket roll);
-  punches drawn in SVG (a round hole ringed in Chalk per seat, a notch bitten from the stub's top
-  edge ringed in Seagrass per coach), never glyphs; Apricot only on the next slot, the primary
+  punches drawn in SVG by `CrackPunch` (a round hole ringed in Chalk per seat, a closed V ringed in
+  Seagrass per coach, both centred on one line and the same size), never glyphs; against the
+  computer at its first level, while the person cracks its code (`helpCode` in the store), each
+  digit of a ticket carries its own punch under it and a digit off the train dims (`marksOf`); Apricot only on the next slot, the primary
   action and a win (the cracking ticket's digits, the result flaps). Typing digits, Backspace and
   Enter work unless a field or dialog has the keyboard; Enter on a focused button stays that
   button's.

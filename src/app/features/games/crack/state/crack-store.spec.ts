@@ -25,7 +25,10 @@ class FakeComputer extends ComputerPlayer<Move> {
   }
 }
 
-function open(mode: 'local' | 'computer' = 'computer') {
+function open(
+  mode: 'local' | 'computer' = 'computer',
+  level: 'beginner' | 'advanced' = 'advanced',
+) {
   const computer = new FakeComputer();
   const injector = createEnvironmentInjector(
     [
@@ -37,7 +40,7 @@ function open(mode: 'local' | 'computer' = 'computer') {
   );
   const store = injector.get(CrackStore);
   TestBed.tick();
-  store.setMode(mode, 'advanced');
+  store.setMode(mode, level);
   return { store, computer };
 }
 
@@ -130,5 +133,38 @@ describe("Code Crack's store", () => {
     computer.answer({ kind: 'set', code: '4567' });
     await flush();
     expect(store.typed()).toBe('');
+  });
+
+  it("helps with each digit only at the computer's first level, while the person cracks its code", async () => {
+    const beginner = open('computer', 'beginner');
+    beginner.computer.answer({ kind: 'set', code: CODE });
+    await flush();
+    expect(beginner.store.helpCode()).toBe(CODE);
+    // Once the roles swap, the person sets the code: nothing to help with.
+    key(beginner.store, CODE);
+    beginner.store.rematch();
+    expect(beginner.store.helpCode()).toBeNull();
+
+    const advanced = open('computer', 'advanced');
+    advanced.computer.answer({ kind: 'set', code: CODE });
+    await flush();
+    expect(advanced.store.helpCode()).toBeNull();
+    // Between two people the code is the setter's secret.
+    expect(open('local').store.helpCode()).toBeNull();
+  });
+
+  it("takes a guess back at the computer's first level, as every game does there", async () => {
+    const { store, computer } = open('computer', 'beginner');
+    computer.answer({ kind: 'set', code: CODE });
+    await flush();
+    expect(store.canUndo()).toBe(false);
+    key(store, '4567');
+    key(store, '0128');
+    expect(store.canUndo()).toBe(true);
+    store.undo();
+    await flush();
+    expect(store.view().guesses.map((guess) => guess.code)).toEqual(['4567']);
+    // The computer's code stays as it was.
+    expect(store.game().code).toBe(CODE);
   });
 });

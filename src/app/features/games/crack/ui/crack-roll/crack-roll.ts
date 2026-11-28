@@ -25,7 +25,7 @@ export class CrackRoll {
   });
 
   protected readonly tickets = computed(() =>
-    ticketsOf(this.store.view(), this.t(), this.settled()),
+    ticketsOf(this.store.view(), this.t(), this.settled(), this.store.helpCode()),
   );
 
   /** The stub's digits: the code when this screen may show it, sealed slots otherwise. */

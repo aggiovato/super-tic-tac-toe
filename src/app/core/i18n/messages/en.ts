@@ -333,6 +333,16 @@ export const en: Messages = {
     set: 'Set code',
     roll: 'Tickets tried',
     ticket: (number, code, clue) => `Ticket ${number}: ${[...code].join(' ')}, ${clue}`,
+    marks: (marks) =>
+      marks
+        .map(({ digit, mark }) =>
+          mark === 'seat'
+            ? `${digit} in its seat`
+            : mark === 'coach'
+              ? `${digit} in another seat`
+              : `${digit} off the train`,
+        )
+        .join(', '),
     emptyRoll: (limit) => `No ticket punched yet. There are ${limit} to crack it.`,
     yourCode: 'Your code',
     sealed: 'Sealed code',

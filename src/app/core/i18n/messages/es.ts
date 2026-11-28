@@ -340,6 +340,16 @@ export const es: Messages = {
     set: 'Fijar código',
     roll: 'Billetes probados',
     ticket: (number, code, clue) => `Billete ${number}: ${[...code].join(' ')}, ${clue}`,
+    marks: (marks) =>
+      marks
+        .map(({ digit, mark }) =>
+          mark === 'seat'
+            ? `${digit} en su asiento`
+            : mark === 'coach'
+              ? `${digit} en otro asiento`
+              : `${digit} fuera`,
+        )
+        .join(', '),
     emptyRoll: (limit) => `Aún no hay billetes picados. Hay ${limit} para descifrarlo.`,
     yourCode: 'Tu código',
     sealed: 'Código precintado',
