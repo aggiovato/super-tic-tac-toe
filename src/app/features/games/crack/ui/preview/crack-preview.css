@@ -1,0 +1,48 @@
+/* The game drawn in the roll's own marks for the game library; scales with its card. */
+:host {
+  display: block;
+  height: 100%;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ticket {
+  fill: var(--color-surface-panel);
+}
+
+.digit {
+  fill: var(--color-surface-sunk);
+}
+
+.hole,
+.notch {
+  fill: var(--color-surface);
+  stroke-width: 1;
+}
+
+.hole {
+  stroke: var(--color-fg-strong);
+}
+
+.notch {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: var(--color-fg);
+}
+
+.slot {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 1.5;
+}
+
+.slot.next {
+  stroke: var(--color-target);
+  stroke-width: 1.2;
+  stroke-dasharray: none;
+}

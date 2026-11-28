@@ -1,4 +1,5 @@
 import * as classic from '@classic/core';
+import * as crack from '@crack/core';
 import * as dots from '@dots/core';
 import * as fleet from '@fleet/core';
 import * as super3t from '@super3t/core';
@@ -93,8 +94,36 @@ export const FLEET_GAME = {
   },
 } as const satisfies GameDefinition<'fleet', fleet.Move, fleet.GameState>;
 
+export const CRACK_GAME = {
+  id: 'crack',
+  rulesVersion: crack.RULES_VERSION,
+  // Code lengths; an empty or unknown length (older saves) is the default code.
+  variants: crack.VARIANTS,
+  variantOf: (raw: string | undefined) => crack.variantOf(crack.lengthOfVariant(raw ?? '')),
+  // A hidden code, yet playable on one device: the setter types it behind a pass-the-phone curtain
+  // and the breaker never sees it until the end.
+  modes: BOTH_MODES,
+  // The code is cracked within the tickets, or it is not.
+  draws: false,
+  online: true,
+  levels: COMPUTER_LEVELS,
+  featured: false,
+  rules: {
+    legalMoves: crack.legalMoves,
+    replay: crack.replay,
+    sameMove: crack.sameMove,
+    apply: crack.applyMove,
+    hidden: {
+      redact: crack.redactMoves,
+      replayView: crack.replayView,
+      // Taking a guess back shows nothing its clue had not shown already.
+      undo: true,
+    },
+  },
+} as const satisfies GameDefinition<'crack', crack.Move, crack.GameState>;
+
 /** The games of the app, in the order the library lists them. */
-export const GAMES = [SUPER3T_GAME, FLEET_GAME, DOTS_GAME, CLASSIC_GAME] as const;
+export const GAMES = [SUPER3T_GAME, FLEET_GAME, CRACK_GAME, DOTS_GAME, CLASSIC_GAME] as const;
 
 /** A game of the app; each has its own route and its own way of playing. */
 export type GameId = (typeof GAMES)[number]['id'];

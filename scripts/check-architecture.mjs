@@ -15,7 +15,13 @@ import { join } from 'node:path';
 const layer = (game, name) => `@${game}/${name}`;
 
 /** The family's games by alias prefix and folder; `check` below verifies it against the catalog. */
-const GAMES = { super3t: 'super3t', classic: 'classic', dots: 'dots', fleet: 'fleet' };
+const GAMES = {
+  super3t: 'super3t',
+  classic: 'classic',
+  dots: 'dots',
+  fleet: 'fleet',
+  crack: 'crack',
+};
 
 const GAME_CORES = Object.keys(GAMES).map((game) => layer(game, 'core'));
 

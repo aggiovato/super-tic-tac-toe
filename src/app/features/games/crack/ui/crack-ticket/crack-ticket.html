@@ -1,0 +1,26 @@
+<span class="number" aria-hidden="true">{{ number() }}</span>
+<span class="digits" aria-hidden="true">
+  @for (digit of ticket().digits; track $index) {
+    @let mark = ticket().marks?.[$index];
+    <span class="digit" [class]="mark ? 'digit ' + mark : 'digit'">
+      {{ digit }}
+      <!-- The beginner's help: under each digit, what it is. -->
+      @if (mark && mark !== 'off') {
+        <app-crack-punch class="under" [kind]="mark" [style.--i]="$index" />
+      }
+    </span>
+  }
+</span>
+<span class="stub" aria-hidden="true">
+  @if (ticket().seats === null) {
+    <span class="waiting"></span>
+  } @else {
+    <span class="punches">
+      <!-- A round hole through the stub per ASIENTO, then a V per VAGÓN. -->
+      @for (kind of punches(); track $index) {
+        <app-crack-punch [kind]="kind" [style.--i]="$index" />
+      }
+    </span>
+    <span class="count">{{ ticket().seats }} · {{ ticket().coaches }}</span>
+  }
+</span>

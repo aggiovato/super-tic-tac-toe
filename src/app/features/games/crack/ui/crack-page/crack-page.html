@@ -1,0 +1,31 @@
+<app-crack-how-to-play />
+<app-game-layout [arenaLabel]="t().crack.roll">
+  <app-brand-title masthead />
+  <div masthead class="flex items-center gap-1">
+    <app-games-menu />
+    <app-history-link />
+    <app-settings-sheet>
+      <app-crack-settings (howToPlay)="howToPlay().open()" />
+    </app-settings-sheet>
+  </div>
+  <app-crack-status status />
+  @if (store.curtain()) {
+    <app-crack-curtain arena />
+  } @else {
+    <app-crack-roll arena />
+  }
+  @if (machine()) {
+    <app-crack-machine controls />
+  }
+  <!-- One primary action where every game has its actions: the machine's while it shows, then
+       the shared rematch. -->
+  <app-game-actions controls [action]="machine()">
+    @if (machine()) {
+      <button app-button="primary" [disabled]="!store.complete()" (click)="store.submit()">
+        {{ action() }}
+      </button>
+    }
+  </app-game-actions>
+  <app-players controls marks="none" />
+  <app-save-notice controls />
+</app-game-layout>

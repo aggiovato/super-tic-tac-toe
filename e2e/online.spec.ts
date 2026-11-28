@@ -36,7 +36,7 @@ async function device(browser: Browser) {
   await context.addInitScript((key) => {
     localStorage.setItem(
       key,
-      JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet'] }),
+      JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet', 'crack'] }),
     );
   }, PREFERENCES);
   let down = false;
@@ -240,6 +240,54 @@ test('two browsers play ship sink online: both place at once and neither sees th
   if ((await a1.getAttribute('aria-label'))?.endsWith('hit')) {
     await expect(enemy(guest.page).getByRole('button', { name: /, (miss|hit)$/ })).toHaveCount(0);
   }
+
+  await host.context.close();
+  await guest.context.close();
+});
+
+test('two browsers play code crack online: the breaker never hears the code until the end', async ({
+  browser,
+}) => {
+  const host = await device(browser);
+  const guest = await device(browser);
+  const why = (page: Page) =>
+    page.getByRole('region', { name: 'Next turn' }).getByRole('paragraph');
+  const key = async (page: Page, code: string, action: string) => {
+    const machine = page.getByRole('region', { name: 'Ticket machine' });
+    for (const digit of code) {
+      await machine.getByRole('button', { name: digit, exact: true }).click();
+    }
+    await page.getByRole('button', { name: action }).click();
+  };
+
+  await host.page.goto('/crack');
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await host.page.getByRole('tab', { name: 'Players' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
+  await expect(host.page).toHaveURL(/\/crack\/online\/[0-9a-f]{64}$/);
+  const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
+  await guest.page.goto(link);
+  for (const { page } of [host, guest]) {
+    await expect(allWell(page)).toBeVisible();
+  }
+
+  // The guest plays O: it sets the code; the host (X) waits with no machine to type on.
+  await expect(why(host.page)).toHaveText('Rival sets their code…');
+  await key(guest.page, '0193', 'Set code');
+  await expect(guest.page.getByLabel('0193', { exact: true })).toBeVisible();
+  await expect(why(host.page)).toHaveText('Try a code: you have 10 tickets.');
+  await expect(host.page.getByText('Sealed code')).toBeVisible();
+  // Nothing the host's page holds names the code.
+  expect(await host.page.content()).not.toContain('0193');
+
+  await key(host.page, '0123', 'Try');
+  await expect(why(host.page)).toHaveText('0123: 3 seats, 0 coaches. 9 tickets left.');
+  await expect(why(guest.page)).toHaveText('Rival tries 0123: 3 seats, 0 coaches. 9 left.');
+
+  await key(host.page, '0193', 'Try');
+  await expect(why(host.page)).toHaveText('Cracked in 2 tickets!');
+  await expect(why(guest.page)).toHaveText('Rival cracked your code in 2 tickets.');
 
   await host.context.close();
   await guest.context.close();

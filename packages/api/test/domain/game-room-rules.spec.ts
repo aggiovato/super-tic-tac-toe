@@ -213,3 +213,46 @@ describe('a game of hidden information (Ship Sink)', () => {
     expect(host.revision).toBe(3);
   });
 });
+
+// Code Crack: the setter (O) sets the code first, and the breaker (X) never hears it until the end.
+describe('a Code Crack room', () => {
+  const crack = (moves: readonly unknown[] = []): MoveContext => ({
+    setup: { gameId: 'crack', variant: '4', rulesVersion: 1 },
+    game: { game: 1, xSeat: 0, result: null },
+    moves,
+    full: true,
+  });
+  const setO = { kind: 'set', code: '0193' };
+
+  it('takes the code from the setter only, then guesses from the breaker only', () => {
+    // Seat 0 plays X (the breaker): it may not set the code.
+    expect(judgeMove(crack(), 0, 0, setO)).toEqual({ ok: false, reason: 'not-your-turn' });
+    expect(judgeMove(crack(), 1, 0, setO).ok).toBe(true);
+    expect(judgeMove(crack([setO]), 1, 1, { kind: 'guess', code: '0123' })).toEqual({
+      ok: false,
+      reason: 'not-your-turn',
+    });
+    expect(judgeMove(crack([setO]), 0, 1, { kind: 'guess', code: '0123' }).ok).toBe(true);
+  });
+
+  it('sends the breaker every clue but not the code until the game is over', () => {
+    const room = (moves: readonly unknown[]) => ({
+      setup: { gameId: 'crack' as const, variant: '4', rulesVersion: 1 },
+      game: { game: 1, xSeat: 0 as const, result: null },
+      moves,
+      score: { wins: [0, 0] as const, draws: 0 },
+      taken: [0, 1] as const,
+      online: new Set<0 | 1>(),
+    });
+    const playing = room([setO, { kind: 'guess', code: '0123' }]);
+    const breaker = gameRoomView(playing, 0);
+    expect(breaker.moves).toEqual([
+      { kind: 'set' },
+      { kind: 'guess', code: '0123', clue: { seats: 3, coaches: 0 } },
+    ]);
+    expect(JSON.stringify(breaker)).not.toContain('0193');
+    expect(gameRoomView(playing, 1).moves[0]).toEqual(setO);
+    const over = gameRoomView(room([setO, { kind: 'guess', code: '0193' }]), 0);
+    expect(over.moves[0]).toEqual(setO);
+  });
+});

@@ -1,0 +1,174 @@
+/*
+ * A ticket: a Raven Deep strip with half-round cut-outs on both sides (the ground showing through),
+ * the guess on small flaps, a dashed tear line and the punched stub.
+ */
+:host {
+  --ticket-height: 3.125rem;
+  --ticket-cut: 0.4375rem;
+  --punch-size: 0.875rem;
+  --punch-gap: 0.375rem;
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  height: var(--ticket-height);
+  padding-inline: calc(var(--ticket-cut) + 0.375rem) calc(var(--ticket-cut) + 0.5rem);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  /* The side cut-outs, through to whatever is behind the roll. */
+  mask:
+    radial-gradient(
+        circle at 0 50%,
+        transparent var(--ticket-cut),
+        var(--color-fg) calc(var(--ticket-cut) + 0.5px)
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% 50%,
+        transparent var(--ticket-cut),
+        var(--color-fg) calc(var(--ticket-cut) + 0.5px)
+      )
+      right / 51% 100% no-repeat;
+}
+
+.number {
+  width: 1.5rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-fg-disabled);
+}
+
+.digits {
+  display: flex;
+  gap: 3px;
+}
+
+.digit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ticket-digit, 1.5rem);
+  height: 2rem;
+  border-radius: var(--radius-cell);
+  background: var(--color-surface-sunk);
+  font-size: min(var(--text-title), calc(var(--ticket-digit, 1.5rem) * 0.95));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-fg);
+}
+
+/* The flap's split, as on every tile of the family. */
+.digit::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--color-surface);
+}
+
+.stub {
+  /* The stub runs the ticket's full height: its tear line edge to edge, the punches on one line
+     through its middle. */
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  /* As wide as the most punches a ticket of this length can take (the roll sets --punches), so the
+     tear lines of every ticket line up down the roll. */
+  box-sizing: content-box;
+  width: calc(var(--punches, 4) * (var(--punch-size) + var(--punch-gap)) + 2.25rem);
+  margin-inline-start: auto;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px dashed var(--color-surface-raised);
+}
+
+.punches {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--punch-gap);
+  /* One size for both punches, on one line through the stub's middle. */
+  font-size: var(--punch-size);
+}
+
+.count {
+  margin-inline-start: auto;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-fg-disabled);
+  white-space: nowrap;
+}
+
+/* Waiting for the room to punch it: a quiet dashed slot where the punches will go. */
+.waiting {
+  width: 3rem;
+  height: 0.75rem;
+  border: 2px dashed var(--color-line);
+  border-radius: var(--radius-pill);
+}
+
+/*
+ * The beginner's help: each digit's punch just under its tile, in the strip below it, and a digit
+ * off the train dimmed, so where to keep, move or drop each digit reads at a glance.
+ */
+:host(.marked) {
+  /* Room under the digits for their punches; the digits ride a little higher to make it. */
+  --ticket-height: 3.625rem;
+}
+
+:host(.marked) .digits {
+  padding-bottom: 0.875rem;
+}
+
+.digit .under {
+  --punch-stroke: 2.25;
+
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.625rem;
+}
+
+.digit.off {
+  color: var(--color-fg-disabled);
+}
+
+/* The ticket that cracked the code: its digits in the win's accent. */
+:host(.cracked) .digit {
+  color: var(--color-win);
+}
+
+/* Printed while the roll was on screen: it slides out of the machine, then the conductor punches. */
+:host(.fresh) {
+  animation: print var(--duration-frame) var(--ease-out) both;
+}
+
+:host(.fresh) app-crack-punch {
+  animation: punch var(--duration-quick) var(--ease-out) both;
+  animation-delay: calc(var(--duration-frame) + var(--i, 0) * var(--duration-step) * 2);
+}
+
+@keyframes print {
+  from {
+    transform: translateY(0.75rem);
+    clip-path: inset(0 0 100% 0 round var(--radius-panel));
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0 round var(--radius-panel));
+  }
+}
+
+@keyframes punch {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}

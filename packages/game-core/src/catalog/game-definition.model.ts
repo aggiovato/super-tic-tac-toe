@@ -38,6 +38,13 @@ export interface HiddenInformation<S, M> {
     variant: string,
     viewer: Player,
   ): { readonly ok: boolean; readonly state?: S };
+  /**
+   * Whether a move may be taken back against the computer at its first level, as in every open
+   * game: true when doing so shows nothing the move had not shown already (Code Crack: a clue,
+   * once read). Without it there is no undo, since one would peek (Ship Sink: a miss taken back
+   * leaves the player knowing where the rival's ships are not).
+   */
+  readonly undo?: boolean;
 }
 
 /** How a game's engine plays: what a match, the history and, later, the server ask of it. */
@@ -62,7 +69,7 @@ export interface GameRules<S, M> {
    * player to move.
    */
   moverOf?(state: S, move: M): Player;
-  /** Present for a game of hidden information; such a game has no undo (it would peek). */
+  /** Present for a game of hidden information; it has no undo unless it says so (`undo`). */
   hidden?: HiddenInformation<S, M>;
 }
 
@@ -85,7 +92,9 @@ export interface GameDefinition<
   variantOf(raw: string | undefined): string;
   /**
    * How the game may be played on one device, the default first. A game of hidden information
-   * leaves out `local`: two people sharing a screen would see each other's secrets.
+   * leaves out `local` when two people sharing a screen would see each other's secrets (Ship
+   * Sink); Code Crack keeps it, as only the setter's code is secret and it is typed behind a
+   * curtain.
    */
   readonly modes: readonly PlayMode[];
   /** Whether a game can end in a draw: the series score counts draws only where it can. */

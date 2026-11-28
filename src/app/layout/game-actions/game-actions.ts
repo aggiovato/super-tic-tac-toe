@@ -24,13 +24,15 @@ export class GameActions {
   /**
    * Whether undo is offered: only against the computer at its first level, where it helps someone
    * learning the game; never between two people, online, at the stronger levels, or over hidden
-   * information (it would peek).
+   * information that would be peeked at (a game whose hidden part allows it says `undo`).
    */
-  protected readonly undoable = computed(
-    () =>
+  protected readonly undoable = computed(() => {
+    const hidden: { readonly undo?: boolean } | undefined = gameById(this.game.id).rules.hidden;
+    return (
       this.store.mode() === 'computer' &&
       this.store.level() === 'beginner' &&
-      !gameById(this.game.id).rules.hidden,
-  );
+      (!hidden || hidden.undo === true)
+    );
+  });
   protected readonly t = inject(Translator).t;
 }

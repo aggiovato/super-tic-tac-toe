@@ -2,6 +2,7 @@ import type { Type } from '@angular/core';
 import type { LoadChildrenCallback } from '@angular/router';
 import type { GameId } from '@catalog';
 import { ClassicPreview } from '@classic/ui/preview';
+import { CrackPreview } from '@crack/ui/preview';
 import { DotsPreview } from '@dots/ui/preview';
 import { FleetPreview } from '@fleet/ui/preview';
 import { Super3tPreview } from '@super3t/ui/preview';
@@ -34,6 +35,10 @@ export const GAME_UI: Readonly<Record<GameId, GameUi>> = {
   fleet: {
     routes: () => import('@fleet/ui').then((m) => m.FLEET_ROUTES),
     preview: FleetPreview,
+  },
+  crack: {
+    routes: () => import('@crack/ui').then((m) => m.CRACK_ROUTES),
+    preview: CrackPreview,
   },
 };
 

@@ -1,0 +1,38 @@
+<section class="machine" [attr.aria-label]="t().crack.machine">
+  <div class="slot-row">
+    <span class="heading">{{ heading() }}</span>
+    <span class="blank" role="group" [attr.aria-label]="heading()">
+      @for (slot of slots(); track $index) {
+        <span
+          class="slot"
+          [class.next]="slot.next"
+          [class.filled]="slot.digit !== null"
+          [attr.aria-label]="t().crack.slot($index + 1, slot.digit)"
+          role="img"
+          >{{ slot.digit ?? '' }}</span
+        >
+      }
+    </span>
+  </div>
+  <div class="keys">
+    @for (key of keys; track key) {
+      <button
+        type="button"
+        class="key"
+        [disabled]="!store.typing() || used(key) || store.complete()"
+        (click)="store.type(key)"
+      >
+        {{ key }}
+      </button>
+    }
+    <!-- Borrar closes the keypad, two keys tall: no row of its own taken from the roll. -->
+    <button
+      type="button"
+      class="key erase"
+      [disabled]="!store.typing() || store.typed().length === 0"
+      (click)="store.erase()"
+    >
+      {{ t().crack.erase }}
+    </button>
+  </div>
+</section>

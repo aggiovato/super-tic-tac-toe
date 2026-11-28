@@ -1,0 +1,105 @@
+/* The machine: a Raven Deep panel holding the blank ticket and the keypad, Borrar at its end. */
+.machine {
+  /* The slots scale with the machine's width, so five of them and the heading fit a narrow phone. */
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-stack-tight);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.slot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack-tight);
+}
+
+.heading {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-fg-disabled);
+  white-space: nowrap;
+}
+
+.blank {
+  display: flex;
+  gap: min(0.3125rem, 1.3cqi);
+}
+
+/* Empty slots dashed in the quiet line; the next one in the departure's accent, solid. */
+.slot {
+  display: grid;
+  place-items: center;
+  width: min(2.5rem, 10.5cqi);
+  height: min(3.25rem, 13.6cqi);
+  border: var(--border-line) dashed var(--color-line);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface);
+  font-size: min(var(--text-score), 8.5cqi);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-fg-strong);
+}
+
+.slot.filled {
+  border-style: solid;
+  border-color: var(--color-line-strong);
+}
+
+.slot.next {
+  border-style: solid;
+  border-color: var(--color-target);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  gap: 0.375rem;
+}
+
+.key {
+  height: 3rem;
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-title);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .key:not(:disabled):hover {
+    background: var(--color-surface-raised);
+  }
+}
+
+.key:active:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.key:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.key:disabled {
+  border-color: var(--color-surface-raised);
+  color: var(--color-fg-disabled);
+  cursor: default;
+}
+
+.key.erase {
+  grid-column: 6;
+  grid-row: 1 / span 2;
+  height: auto;
+  padding-inline: 0.75rem;
+  font-size: var(--text-body);
+  font-weight: 500;
+}

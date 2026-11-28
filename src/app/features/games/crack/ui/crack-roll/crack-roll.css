@@ -1,0 +1,79 @@
+/* The code's stub over the roll of tickets, which takes the rest and scrolls past what fits. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-tight);
+  height: 100%;
+  min-height: 0;
+}
+
+.stub {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack-tight);
+}
+
+.stub-label {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-fg-disabled);
+}
+
+.stub-code {
+  display: flex;
+  gap: 3px;
+}
+
+/* Sealed: blank flaps in the done tone; open, the code's digits in the strong ink. */
+.seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2rem;
+  border-radius: var(--radius-cell);
+  background: var(--color-surface-sunk);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-fg-strong);
+}
+
+.seal::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--color-surface);
+}
+
+.roll {
+  /* Tickets scale their flaps and punches with the roll's width: five digits fit a narrow phone. */
+  --punch: min(1.37rem, 5cqi);
+  --ticket-digit: min(1.5rem, 6cqi);
+
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+  /* The roll fades at its foot when it runs past what fits. */
+  mask-image: linear-gradient(var(--color-fg) calc(100% - 1.5rem), transparent);
+  padding-bottom: 1.5rem;
+}
+
+.empty {
+  max-width: 40ch;
+  margin-block: auto;
+  text-wrap: pretty;
+  text-align: center;
+  color: var(--color-fg-disabled);
+}

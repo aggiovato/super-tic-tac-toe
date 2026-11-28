@@ -1,0 +1,26 @@
+<!-- The code's stub while the game goes on; once over, the departure row shows the code itself. -->
+@if (store.view().phase !== 'over') {
+  <div class="stub" [class.open]="store.shownCode()">
+    <span class="stub-label">{{ stubLabel() }}</span>
+    <span class="stub-code" [attr.aria-label]="store.shownCode() ?? stubLabel()">
+      @for (digit of stub(); track $index) {
+        <span class="seal" aria-hidden="true">{{ digit ?? '' }}</span>
+      }
+    </span>
+  </div>
+}
+
+@if (tickets().length > 0) {
+  <div
+    class="roll"
+    role="list"
+    [attr.aria-label]="t().crack.roll"
+    [style.--punches]="store.view().length"
+  >
+    @for (ticket of tickets(); track ticket.number) {
+      <app-crack-ticket [ticket]="ticket" />
+    }
+  </div>
+} @else {
+  <p class="empty">{{ t().crack.emptyRoll(store.view().limit) }}</p>
+}
