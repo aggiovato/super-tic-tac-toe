@@ -371,7 +371,7 @@ export const es: Messages = {
     playerName: (index) => `Jugador ${index}`,
     language: 'Idioma',
     motion: 'Animaciones',
-    motionSystem: 'Como el sistema',
+    motionSystem: 'Sistema',
     motionFull: 'Completas',
     motionReduced: 'Reducidas',
     autoZoom: 'Abrir el tablero obligado',

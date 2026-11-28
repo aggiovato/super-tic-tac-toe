@@ -366,7 +366,7 @@ export const en: Messages = {
     playerName: (index) => `Player ${index}`,
     language: 'Language',
     motion: 'Animations',
-    motionSystem: 'Follow the system',
+    motionSystem: 'System',
     motionFull: 'Full',
     motionReduced: 'Reduced',
     autoZoom: 'Open the forced board',
