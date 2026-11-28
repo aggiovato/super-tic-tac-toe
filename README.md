@@ -1,7 +1,10 @@
 # Super 3T
 
 Ultimate Tic Tac Toe: a 3×3 board where every cell is another tic tac toe. The cell you play
-decides which board your opponent plays next.
+decides which board your opponent plays next. With it, Tic Tac Toe, Boxes and Ship Sink, against a
+three-level computer player or online with friends.
+
+Play it at https://super3t.aggiovato.dev.
 
 ## Requirements
 
