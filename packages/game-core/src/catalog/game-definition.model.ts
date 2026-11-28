@@ -85,7 +85,9 @@ export interface GameDefinition<
   variantOf(raw: string | undefined): string;
   /**
    * How the game may be played on one device, the default first. A game of hidden information
-   * leaves out `local`: two people sharing a screen would see each other's secrets.
+   * leaves out `local` when two people sharing a screen would see each other's secrets (Ship
+   * Sink); Code Crack keeps it, as only the setter's code is secret and it is typed behind a
+   * curtain.
    */
   readonly modes: readonly PlayMode[];
   /** Whether a game can end in a draw: the series score counts draws only where it can. */

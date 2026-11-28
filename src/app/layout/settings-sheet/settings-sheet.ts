@@ -99,7 +99,7 @@ export class SettingsSheet {
 
   protected readonly whoOptions = computed((): readonly ChoiceOption<Who>[] => {
     const s = this.t().settings;
-    // A game of hidden information is not offered to two people on one device.
+    // Only the modes the game offers: Ship Sink is never offered to two people on one device.
     const { modes, online } = gameById(this.game.id);
     return WHO.filter((who) => (who === 'online' ? online : modes.includes(who))).map((who) => ({
       value: who,

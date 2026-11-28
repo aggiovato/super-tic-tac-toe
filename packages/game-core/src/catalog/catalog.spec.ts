@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CLASSIC_GAME,
+  CRACK_GAME,
   DOTS_GAME,
+  FLEET_GAME,
   GAME_IDS,
   GAMES,
   gameById,
@@ -40,11 +42,16 @@ describe('the catalog', () => {
       if (!start.state) {
         throw new Error(`${game.id} did not start`);
       }
-      // A game that opens with both players placing at once lists no moves yet: it says who may move.
+      // A game that opens with a move too varied to list (a fleet, a code) lists none yet: both
+      // place at once in Ship Sink, and O alone sets the code in Code Crack.
       const [move] = rules.legalMoves(start.state);
       if (move === undefined) {
-        expect(rules.mayMove?.(start.state, 'X'), game.id).toBe(true);
-        expect(rules.mayMove?.(start.state, 'O'), game.id).toBe(true);
+        if (rules.mayMove) {
+          expect(rules.mayMove(start.state, 'X'), game.id).toBe(true);
+          expect(rules.mayMove(start.state, 'O'), game.id).toBe(true);
+        } else {
+          expect(start.state.turn, game.id).toBe('O');
+        }
         continue;
       }
       expect(rules.sameMove(move, move)).toBe(true);
@@ -52,12 +59,22 @@ describe('the catalog', () => {
     }
   });
 
-  it('offers each game in at least one mode, and never a hidden one to two people on a device', () => {
+  it('offers each game in at least one mode, and Ship Sink never to two people on a device', () => {
     for (const game of GAMES) {
-      const { modes, rules } = gameById(game.id);
+      const { modes } = gameById(game.id);
       expect(modes.length, game.id).toBeGreaterThan(0);
       expect(new Set(modes).size, game.id).toBe(modes.length);
-      if (rules.hidden) expect(modes, game.id).not.toContain('local');
     }
+    expect(FLEET_GAME.modes).not.toContain('local');
+    // Code Crack hides only the setter's code, typed behind a curtain: two people may share it.
+    expect(CRACK_GAME.rules.hidden).toBeDefined();
+    expect(CRACK_GAME.modes).toEqual(['local', 'computer']);
+  });
+
+  it('reads an empty or unknown Code Crack length as four digits', () => {
+    expect(CRACK_GAME.variants).toEqual(['4', '3', '5']);
+    expect(CRACK_GAME.variantOf(undefined)).toBe('4');
+    expect(CRACK_GAME.variantOf('9')).toBe('4');
+    expect(CRACK_GAME.variantOf('3')).toBe('3');
   });
 });
