@@ -5,6 +5,8 @@
 :host {
   --ticket-height: 3.125rem;
   --ticket-cut: 0.4375rem;
+  --punch-size: 0.875rem;
+  --punch-gap: 0.375rem;
 
   position: relative;
   display: flex;
@@ -68,8 +70,8 @@
 }
 
 .stub {
-  /* The stub runs the ticket's full height: its tear line edge to edge, and a notch bites the
-     ticket's real top edge. */
+  /* The stub runs the ticket's full height: its tear line edge to edge, the punches on one line
+     through its middle. */
   display: flex;
   align-self: stretch;
   align-items: center;
@@ -77,34 +79,19 @@
   /* As wide as the most punches a ticket of this length can take (the roll sets --punches), so the
      tear lines of every ticket line up down the roll. */
   box-sizing: content-box;
-  width: calc(var(--punches, 4) * var(--punch, 1.37rem) + 2.25rem);
+  width: calc(var(--punches, 4) * (var(--punch-size) + var(--punch-gap)) + 2.25rem);
   margin-inline-start: auto;
   padding-inline-start: 0.75rem;
   border-inline-start: 2px dashed var(--color-surface-raised);
 }
 
 .punches {
+  display: flex;
   flex: none;
-  width: calc(var(--n) * var(--punch, 1.37rem));
-  height: 100%;
-  overflow: visible;
-}
-
-/* Punched through: the ground shows, ringed so the hole reads on any surface. */
-.hole,
-.notch {
-  fill: var(--color-surface);
-  stroke-width: 2;
-}
-
-.hole {
-  stroke: var(--color-fg-strong);
-}
-
-.notch {
-  stroke: var(--color-fg);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  align-items: center;
+  gap: var(--punch-gap);
+  /* One size for both punches, on one line through the stub's middle. */
+  font-size: var(--punch-size);
 }
 
 .count {
@@ -124,6 +111,33 @@
   border-radius: var(--radius-pill);
 }
 
+/*
+ * The beginner's help: each digit's punch just under its tile, in the strip below it, and a digit
+ * off the train dimmed, so where to keep, move or drop each digit reads at a glance.
+ */
+:host(.marked) {
+  /* Room under the digits for their punches; the digits ride a little higher to make it. */
+  --ticket-height: 3.625rem;
+}
+
+:host(.marked) .digits {
+  padding-bottom: 0.875rem;
+}
+
+.digit .under {
+  --punch-stroke: 2.25;
+
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: 0.625rem;
+}
+
+.digit.off {
+  color: var(--color-fg-disabled);
+}
+
 /* The ticket that cracked the code: its digits in the win's accent. */
 :host(.cracked) .digit {
   color: var(--color-win);
@@ -134,12 +148,9 @@
   animation: print var(--duration-frame) var(--ease-out) both;
 }
 
-:host(.fresh) .hole,
-:host(.fresh) .notch {
+:host(.fresh) app-crack-punch {
   animation: punch var(--duration-quick) var(--ease-out) both;
   animation-delay: calc(var(--duration-frame) + var(--i, 0) * var(--duration-step) * 2);
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
 @keyframes print {

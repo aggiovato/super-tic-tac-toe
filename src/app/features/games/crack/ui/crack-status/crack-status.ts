@@ -5,6 +5,7 @@ import { Translator } from '@i18n';
 import { playerLabel } from '@layout';
 import { Preferences } from '@preferences';
 import { DepartureBoard, type FlapTile } from '@ui';
+import { CrackPunch } from '../crack-punch/crack-punch';
 
 /** The result cascades through more characters than an ordinary announcement. */
 const RESULT_STEPS = 14;
@@ -19,7 +20,7 @@ const word = (text: string, extra: Partial<FlapTile> = {}): FlapTile[] =>
  */
 @Component({
   selector: 'app-crack-status',
-  imports: [DepartureBoard],
+  imports: [CrackPunch, DepartureBoard],
   templateUrl: './crack-status.html',
   styleUrl: './crack-status.css',
 })

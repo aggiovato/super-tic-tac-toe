@@ -13,9 +13,10 @@ const tickets = TICKETS.map(({ seats, coaches }, i) => {
     y,
     digits: [0, 1, 2, 3].map((d) => ({ x: 52 + d * 9, y: y + 3 })),
     holes: Array.from({ length: seats }, (_, h) => ({ cx: 98 + h * 8, cy: y + 9 })),
+    // A V cut as a hole, centred on the holes' line (as `CrackPunch` draws it).
     notches: Array.from({ length: coaches }, (_, n) => {
-      const x = 98 + (seats + n) * 8 - 3;
-      return `M${x} ${y} l3 5 l3 -5`;
+      const cx = 98 + (seats + n) * 8;
+      return `M${cx - 2.5} ${y + 6.7} h5 l-2.5 4.3 z`;
     }),
   };
 });

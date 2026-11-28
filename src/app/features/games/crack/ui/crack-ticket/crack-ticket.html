@@ -1,29 +1,26 @@
 <span class="number" aria-hidden="true">{{ number() }}</span>
 <span class="digits" aria-hidden="true">
   @for (digit of ticket().digits; track $index) {
-    <span class="digit">{{ digit }}</span>
+    @let mark = ticket().marks?.[$index];
+    <span class="digit" [class]="mark ? 'digit ' + mark : 'digit'">
+      {{ digit }}
+      <!-- The beginner's help: under each digit, what it is. -->
+      @if (mark && mark !== 'off') {
+        <app-crack-punch class="under" [kind]="mark" [style.--i]="$index" />
+      }
+    </span>
   }
 </span>
 <span class="stub" aria-hidden="true">
   @if (ticket().seats === null) {
     <span class="waiting"></span>
   } @else {
-    @if (punches() > 0) {
-      <svg class="punches" [attr.viewBox]="'0 0 ' + punches() * 14 + ' 32'" [style.--n]="punches()">
-        <!-- A round hole through the stub: ASIENTO. -->
-        @for (hole of holes(); track hole) {
-          <circle class="hole" [style.--i]="hole" [attr.cx]="hole * 14 + 7" cy="16" r="4" />
-        }
-        <!-- A V bitten from the stub's top edge: VAGÓN. Only its two flanks are stroked. -->
-        @for (notch of notches(); track notch) {
-          <path
-            class="notch"
-            [style.--i]="holes().length + notch"
-            [attr.d]="'M' + ((holes().length + notch) * 14 + 1) + ' 0 l6 10 l6 -10'"
-          />
-        }
-      </svg>
-    }
+    <span class="punches">
+      <!-- A round hole through the stub per ASIENTO, then a V per VAGÓN. -->
+      @for (kind of punches(); track $index) {
+        <app-crack-punch [kind]="kind" [style.--i]="$index" />
+      }
+    </span>
     <span class="count">{{ ticket().seats }} · {{ ticket().coaches }}</span>
   }
 </span>

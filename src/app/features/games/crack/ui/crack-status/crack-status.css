@@ -33,9 +33,9 @@ app-departure-board {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.08em;
+  gap: 0.12em;
   height: 1.18em;
-  padding-inline: 0.12em 0.08em;
+  padding-inline: 0.14em;
   border-radius: var(--radius-tile);
   background: var(--color-surface-panel);
 }
@@ -57,25 +57,10 @@ app-departure-board {
 }
 
 .punch {
-  width: 0.5em;
-  height: 1.18em;
-  overflow: visible;
-}
+  /* About the digit's x-height, centred on the count beside it, as on the stub. */
+  --punch-stroke: 2.25;
 
-.hole,
-.notch {
-  fill: var(--color-surface);
-  stroke-width: 2.5;
-}
-
-.hole {
-  stroke: var(--color-fg-strong);
-}
-
-.notch {
-  stroke: var(--color-fg);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  font-size: 0.55em;
 }
 
 .departures {

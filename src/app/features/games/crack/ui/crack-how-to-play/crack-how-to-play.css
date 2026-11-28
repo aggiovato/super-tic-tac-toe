@@ -71,7 +71,6 @@ h2 {
   fill: var(--color-surface);
   stroke: var(--color-fg);
   stroke-width: 2;
-  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
