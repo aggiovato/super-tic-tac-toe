@@ -115,11 +115,13 @@ describe('the computer guessing', () => {
     }
   });
 
+  // 120 whole games (40 codes at each level): about a second here, past Vitest's 5 s default under
+  // coverage on a CI runner.
   it('needs more guesses the weaker it plays', () => {
     const [beginner, intermediate, advanced] = LEVELS.map(mean);
     expect(beginner).toBeGreaterThan((intermediate ?? 0) + 1);
     expect(intermediate).toBeGreaterThan(advanced ?? 0);
-  });
+  }, 30_000);
 
   it('keeps a turn on five digits within the advanced budget', () => {
     const view = viewOf(play('01234', '56789'), 'X');
