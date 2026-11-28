@@ -116,6 +116,8 @@ export const CRACK_GAME = {
     hidden: {
       redact: crack.redactMoves,
       replayView: crack.replayView,
+      // Taking a guess back shows nothing its clue had not shown already.
+      undo: true,
     },
   },
 } as const satisfies GameDefinition<'crack', crack.Move, crack.GameState>;

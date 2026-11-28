@@ -165,9 +165,14 @@ function withMatchPlay<S extends MatchGame<M>, M, R>(rules: GameRules<S, M>) {
           lastMove: computed((): M | null => game().moves.at(-1) ?? null),
           undoSteps,
           // Online, a move sent is the other player's to see: it is not taken back. Hidden
-          // information has no undo either: taking back a miss would peek at the rival's waters.
+          // information has no undo either unless the game says it peeks at nothing (`undo`):
+          // taking back a miss would peek at the rival's waters.
           canUndo: computed(
-            () => mode() !== 'online' && !rules.hidden && !isOver() && undoSteps() > 0,
+            () =>
+              mode() !== 'online' &&
+              (!rules.hidden || rules.hidden.undo === true) &&
+              !isOver() &&
+              undoSteps() > 0,
           ),
           /** Something a mode change would throw away: a score or a game under way. */
           seriesStarted: computed(
