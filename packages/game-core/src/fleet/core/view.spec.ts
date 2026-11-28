@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { applyMove, initialState, legalMoves, mayMove, other } from './engine';
 import { cellIndex, randomFleet, shipCells } from './fleet';
-import type { GameState, Move } from './models';
+import type { GameState, Move, ShipPlacement } from './models';
 import { FLEET_A, FLEET_B, play, SINK_B } from './testing';
 import { redactMoves, replayView, viewOf } from './view';
 
@@ -52,6 +52,21 @@ function floatingRivalCells(state: GameState, viewer: Player): Set<number> {
       .flatMap(shipCells)
       .map(cellIndex),
   );
+}
+
+/**
+ * The ships `shooter` sank, as a redacted log tells them: X fires first, water passes the turn, a
+ * hit or a sinking fires again.
+ */
+function sunkBy(moves: readonly Move[], shooter: Player): ShipPlacement[] {
+  let turn: Player = 'X';
+  const sunk: ShipPlacement[] = [];
+  for (const move of moves) {
+    if (move.kind !== 'shot') continue;
+    if (turn === shooter && move.sunk) sunk.push(move.sunk);
+    if (move.outcome === 'water') turn = other(turn);
+  }
+  return sunk;
 }
 
 const game = fc.tuple(fc.nat(), fc.array(fc.integer({ min: -3, max: 200 }), { maxLength: 220 }));
@@ -120,13 +135,19 @@ describe('what each player sees', () => {
             ...sent.flatMap((move) =>
               move.kind === 'place' && move.player !== viewer ? (move.fleet ?? []) : [],
             ),
-            ...sent.flatMap((move) => (move.kind === 'shot' && move.sunk ? [move.sunk] : [])),
+            // Only the viewer's own sinkings: the rival's show the viewer's ships, which may lie
+            // where a rival ship still floats.
+            ...sunkBy(sent, viewer),
             ...(viewOf(state, viewer).fleets[other(viewer)] ?? []),
           ].flatMap(shipCells);
           expect(shown.filter((cell) => floating.has(cellIndex(cell)))).toEqual([]);
         }
       }),
-      { numRuns: 100 },
+      {
+        numRuns: 100,
+        // O's destroyer, sunk by X on A1–A2, lies where X's carrier still floats.
+        examples: [[[112600087, [0, 0]]]],
+      },
     );
   });
 });
