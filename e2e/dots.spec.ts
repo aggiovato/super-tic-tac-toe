@@ -78,7 +78,7 @@ test.describe('dots and boxes', () => {
 
   test('the board size is a setting: 5×5 boxes', async ({ page }) => {
     await page.goto('/dots');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('radio', { name: '5×5' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
     await expect(page.getByRole('button', { name: /, free$/ })).toHaveCount(60);
@@ -86,7 +86,7 @@ test.describe('dots and boxes', () => {
 
   test('the opponent answers, and a box it closes lets it play again', async ({ page }) => {
     await page.goto('/dots');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
     await page.getByRole('radio', { name: 'Computer' }).check();
     await page.getByRole('radio', { name: 'Master' }).check();

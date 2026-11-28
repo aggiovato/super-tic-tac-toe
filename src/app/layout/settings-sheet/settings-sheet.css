@@ -6,9 +6,6 @@
 }
 
 :host {
-  /* The sheet slides in from the right on wide screens and from the bottom on phones. */
-  --sheet-from: 100% 0;
-  --sheet-duration: var(--duration-frame);
   /* Height of the fade that says the section goes on below. */
   --section-fade: 2.5rem;
 }
@@ -26,41 +23,39 @@
   background: var(--color-surface-panel);
   color: var(--color-fg);
   overflow: hidden;
-  translate: var(--sheet-from);
-  transition:
-    translate var(--sheet-duration) var(--ease-out),
-    display var(--sheet-duration) allow-discrete,
-    overlay var(--sheet-duration) allow-discrete;
 }
 
 .sheet:popover-open {
   display: flex;
   flex-direction: column;
-  translate: 0 0;
 }
 
-@starting-style {
-  .sheet:popover-open {
-    translate: var(--sheet-from);
+/*
+ * Wider screens: a side sheet that slides in from the right over a light veil. Phones: a ticket,
+ * which comes and goes as every ticket (`ticket-motion`, src/styles/ticket-motion.css).
+ */
+@media (min-width: 35rem) {
+  .sheet {
+    opacity: 1;
+    translate: 100% 0;
+    transition:
+      translate var(--duration-frame) var(--ease-out),
+      display var(--duration-frame) allow-discrete,
+      overlay var(--duration-frame) allow-discrete;
   }
-}
 
-.sheet::backdrop {
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  opacity: 0;
-  transition:
-    opacity var(--sheet-duration) var(--ease-out),
-    display var(--sheet-duration) allow-discrete,
-    overlay var(--sheet-duration) allow-discrete;
-}
+  .sheet:popover-open {
+    translate: 0 0;
+  }
 
-.sheet:popover-open::backdrop {
-  opacity: 1;
-}
+  @starting-style {
+    .sheet:popover-open {
+      translate: 100% 0;
+    }
+  }
 
-@starting-style {
-  .sheet:popover-open::backdrop {
-    opacity: 0;
+  .sheet::backdrop {
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
   }
 }
 
@@ -202,11 +197,6 @@ input[type='text']::placeholder {
 
 /* Phones: a bottom sheet of steady height, so switching tabs does not make it jump. */
 @media (max-width: 34.99rem) {
-  :host {
-    --sheet-from: 0 calc(100% + 2rem);
-    --sheet-duration: var(--duration-zoom);
-  }
-
   .sheet {
     height: min(85dvh, 44rem);
   }
@@ -267,16 +257,10 @@ input[type='text']::placeholder {
   .sheet-head {
     border-bottom: var(--border-line) dashed var(--color-surface-raised);
   }
-
-  /* The ticket's own veil (Ink at 70%), so the card and its notches stand out from the page. */
-  .sheet::backdrop {
-    background: var(--color-shade);
-  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :host-context(:root:not([data-motion='full'])) .sheet,
-  :host-context(:root:not([data-motion='full'])) .sheet::backdrop {
+@media (min-width: 35rem) and (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .sheet {
     transition: none;
   }
 }

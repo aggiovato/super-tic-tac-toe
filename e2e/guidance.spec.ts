@@ -42,10 +42,10 @@ test.describe('how to play', () => {
     await page.keyboard.press('Escape');
     await expect(ticket).toBeHidden();
 
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: 'How to play' }).click();
     await expect(ticket).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeHidden();
     await ticket.getByRole('button', { name: 'Skip' }).click();
     await expect(ticket).toBeHidden();
   });
@@ -56,7 +56,7 @@ test('on phones the settings sheet closes when dragged down by its head', async 
   isMobile,
 }) => {
   test.skip(!isMobile, 'The bottom sheet and its drag exist on narrow screens only');
-  const sheet = page.getByRole('heading', { name: 'Settings' });
+  const sheet = page.getByRole('heading', { name: 'Settings', exact: true });
   /** Drags the head down by `distance` px with touch input, in small steps, then lifts. */
   async function dragHead(distance: number): Promise<void> {
     const head = await page.locator('#settings-panel .sheet-head').boundingBox();
@@ -76,7 +76,7 @@ test('on phones the settings sheet closes when dragged down by its head', async 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await expect(sheet).toBeVisible();
   // A short drag springs back.
   await dragHead(40);
@@ -119,7 +119,7 @@ test.describe('tactical challenges', () => {
     page,
   }) => {
     await play(page, 4, 2);
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: 'Tactical challenges' }).click();
     await expect(page).toHaveURL(/\/super3t\/challenge\//);
     await page.getByRole('button', { name: 'Back' }).click();
@@ -132,7 +132,7 @@ test('Players groups who plays and their names; a room opens only from its invit
   page,
 }) => {
   await page.goto('/classic');
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   // Game holds the game's own settings and a new series, nothing about who plays.
   await expect(page.getByRole('tabpanel', { name: 'Game' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Two players' })).toHaveCount(0);

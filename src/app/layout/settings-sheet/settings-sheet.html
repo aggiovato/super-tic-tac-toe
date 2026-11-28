@@ -3,7 +3,13 @@
   <span class="max-[30rem]:sr-only">{{ t().settings.open }}</span>
 </button>
 
-<div #sheet id="settings-panel" class="sheet" popover aria-labelledby="settings-title">
+<div
+  #sheet
+  id="settings-panel"
+  class="sheet ticket-motion"
+  popover
+  aria-labelledby="settings-title"
+>
   <!-- On phones a ticket: the head is its stub, torn off along a notched perforation. -->
   <div #card class="card">
     <header #handle class="sheet-head">
