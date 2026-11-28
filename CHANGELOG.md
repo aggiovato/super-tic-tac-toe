@@ -7,6 +7,10 @@ new version and date.
 
 ## [Unreleased]
 
+### Removed
+
+- The old `super-3t.aggiovato.workers.dev` address: the app answers only on https://super3t.aggiovato.dev.
+
 ## [0.8.2] - 2026-11-28
 
 ### Changed

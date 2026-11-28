@@ -92,7 +92,9 @@ it to the API through the service binding `API` (free: everything else is served
 Worker). The API (`packages/api/wrangler.jsonc`, rule `api`) has no public address: each domain
 reaches it under `/api`. Cloudflare keeps bindings in each version, so each environment binds its
 own API. The domain `aggiovato.dev` is registered with Cloudflare; `wrangler deploy` attaches each
-custom domain (DNS record and certificate) from `routes` in `wrangler.jsonc`:
+custom domain (DNS record and certificate) from `routes` in `wrangler.jsonc`. Neither production nor pre
+answers on `workers.dev` (`workers_dev: false`); each uploaded version keeps its preview URL
+(`preview_urls`), which is where PR previews live:
 
 | Environment | When                          | API Worker                                   | App                                                                                         |
 | ----------- | ----------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
