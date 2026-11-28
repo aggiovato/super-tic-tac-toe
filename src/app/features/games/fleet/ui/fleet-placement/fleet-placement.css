@@ -1,8 +1,7 @@
 /* Placement: this player's waters at full width, a line for the chosen ship, the three actions. */
 :host {
-  /* Room the note and the actions take under the board. */
-  --below: 5.5rem;
-  --board: min(100cqw, 100cqh - var(--below), 40rem);
+  /* Room the note and the actions take under the board (FleetPage's --fleet-around). */
+  --board: min(100cqw, 100cqh - var(--fleet-around, 5.5rem), 40rem);
   container-type: size;
   display: grid;
   align-content: center;

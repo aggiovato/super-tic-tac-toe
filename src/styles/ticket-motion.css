@@ -1,0 +1,65 @@
+/*
+ * How every departure ticket comes and goes, in one place for the whole app: the how-to-play
+ * tickets, the chat, the history, and on phones the settings and the games menu. Put
+ * `ticket-motion` on the modal dialog or popover that holds the card.
+ *
+ * It rises into place over the shade veil as it fades in (`--duration-zoom`, `--ease-zoom`), and
+ * closing lowers it and fades it quicker (`--duration-frame`), as every exit in the app.
+ * `allow-discrete` keeps it drawn, in the top layer, until its exit has run. Under reduced motion
+ * it only fades; the player's `data-motion='reduced'` drops even that (styles.css).
+ *
+ * In the components layer, so a component's own (unlayered) styles win where it is not a ticket:
+ * the side sheets of settings and the games menu on wider screens slide in from the edge.
+ */
+@layer components {
+  .ticket-motion {
+    --ticket-shift: 2rem;
+
+    translate: 0 var(--ticket-shift);
+    opacity: 0;
+    transition:
+      translate var(--duration-frame) var(--ease-zoom),
+      opacity var(--duration-frame) var(--ease-out),
+      display var(--duration-frame) allow-discrete,
+      overlay var(--duration-frame) allow-discrete;
+  }
+
+  .ticket-motion:is([open], :popover-open) {
+    translate: 0 0;
+    opacity: 1;
+    transition-duration: var(--duration-zoom), var(--duration-zoom), 0s, 0s;
+  }
+
+  @starting-style {
+    .ticket-motion:is([open], :popover-open) {
+      translate: 0 var(--ticket-shift);
+      opacity: 0;
+    }
+  }
+
+  .ticket-motion::backdrop {
+    background: var(--color-shade);
+    opacity: 0;
+    transition:
+      opacity var(--duration-frame) var(--ease-out),
+      display var(--duration-frame) allow-discrete,
+      overlay var(--duration-frame) allow-discrete;
+  }
+
+  .ticket-motion:is([open], :popover-open)::backdrop {
+    opacity: 1;
+    transition-duration: var(--duration-zoom), 0s, 0s;
+  }
+
+  @starting-style {
+    .ticket-motion:is([open], :popover-open)::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion='full']) .ticket-motion {
+      --ticket-shift: 0;
+    }
+  }
+}

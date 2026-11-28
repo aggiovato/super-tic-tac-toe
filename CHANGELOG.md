@@ -14,6 +14,13 @@ new version and date.
   in its seat (ASIENTO) and a notch per digit on the train elsewhere (VAGÓN). Two people on one
   phone (the code typed behind a pass-the-phone curtain), against the computer at three levels, or
   online, where the room never sends the breaker the code until the end.
+- Ship Sink: ships can be dragged into place with a finger or the mouse; a ship dropped or turned where it does not fit settles in the nearest room.
+
+### Changed
+
+- Ship Sink on phones: the waters keep their size when the battle starts, and Fire sits right under the board; the rematch stays with every game's actions.
+- Every ticket (how to play, chat, history, settings and games on phones) opens and closes with the same motion.
+- The floating games and chat buttons show a larger icon.
 
 ## [0.8.3] - 2026-11-28
 

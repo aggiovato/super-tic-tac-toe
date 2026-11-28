@@ -118,7 +118,7 @@ test('with full motion the forced board opens by itself after a move', async ({
 test('settings switch language, rename players and need a second press to reset', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('tab', { name: 'Players' }).click();
   // A real click in the field, then typing: a window listener once cancelled every press.
   await page.getByLabel('Player 1', { exact: true }).click();
@@ -283,7 +283,7 @@ test.describe('against the opponent', () => {
   }) => {
     await play(page, 4, 2);
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
     await page.getByRole('radio', { name: 'Computer' }).check();
     const confirm = page.getByRole('button', { name: 'Switch and clear' });
@@ -303,7 +303,7 @@ test.describe('against the opponent', () => {
   ]) {
     test(`the ${level.toLowerCase()} level answers too, and is remembered`, async ({ page }) => {
       await againstComputer(page);
-      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await page.getByRole('tab', { name: 'Players' }).click();
       await page.getByRole('radio', { name: train }).check();
       await page.getByRole('button', { name: 'Close settings' }).click();
@@ -313,7 +313,7 @@ test.describe('against the opponent', () => {
         await expect(status(page)).toHaveText(/^X to move/);
       }
       await page.reload();
-      await page.getByRole('button', { name: 'Settings' }).click();
+      await page.getByRole('button', { name: 'Settings', exact: true }).click();
       await page.getByRole('tab', { name: 'Players' }).click();
       await expect(page.getByRole('radio', { name: train })).toBeChecked();
     });
@@ -323,7 +323,7 @@ test.describe('against the opponent', () => {
     await againstComputer(page);
     await page.reload();
     await expect(page.locator('app-players dt').last()).toHaveText('Rookie, Beginner');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
     await expect(page.getByRole('radio', { name: 'Computer' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Rookie' })).toBeChecked();

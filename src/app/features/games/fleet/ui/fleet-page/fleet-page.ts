@@ -13,7 +13,7 @@ import {
 } from '@layout';
 import { GamesMenu } from '@library';
 import { Preferences } from '@preferences';
-import { Button } from '@ui';
+import { Button, injectMediaQuery, WIDE_LAYOUT } from '@ui';
 import { FleetBattle } from '../fleet-battle/fleet-battle';
 import { FleetHowToPlay } from '../fleet-how-to-play/fleet-how-to-play';
 import { FleetPlacement } from '../fleet-placement/fleet-placement';
@@ -53,6 +53,8 @@ export class FleetPage {
   protected readonly howToPlay = viewChild.required(FleetHowToPlay);
   protected readonly store = inject(FleetStore);
   protected readonly placing = computed(() => this.store.view().phase === 'placing');
+  /** The side column's layout, where Fire joins the game's actions; phones fire from the quay. */
+  protected readonly wide = injectMediaQuery(WIDE_LAYOUT);
 
   constructor() {
     const preferences = inject(Preferences);

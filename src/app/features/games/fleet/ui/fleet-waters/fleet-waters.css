@@ -73,6 +73,19 @@ button.cell {
   touch-action: manipulation;
 }
 
+/*
+ * While placing, a ship is dragged by any of its cells: the browser must not take the pan there
+ * (the rest of the board still scrolls the page), and the pointer says it can be held.
+ */
+:host(.draggable) button.cell:is(.ship) {
+  cursor: grab;
+  touch-action: none;
+}
+
+:host(.dragging) button.cell {
+  cursor: grabbing;
+}
+
 /* Hover lifts an empty cell; never one over a ship, which would draw a dark disc through it. */
 button.cell:hover:not(.water, .hit, .sunk, .pending, .ship, .shipHit) {
   background: var(--color-surface-raised);

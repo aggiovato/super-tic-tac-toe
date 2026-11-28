@@ -1,17 +1,23 @@
 /*
- * On an upright phone the arena keeps room for the board at full width plus what stands around
- * it: the rival's trains and the quay in battle, the note and the actions while placing.
+ * On an upright phone the board is the same size while placing the fleet and in battle, so the
+ * waters do not shrink when the game starts: as wide as the page, unless the screen is too short
+ * for the rest of the battle's first view (masthead, departure row, the rival's trains, the quay
+ * with Fire and the floating buttons, about 23rem); never below 17rem (cells of about 27px). The
+ * arena keeps that board plus what stands around it in each phase (`--fleet-around`, read by
+ * FleetPlacement and FleetBattle): the note and the actions while placing, the rival's trains
+ * and the quay in battle. The player cards may then fall below the fold on a short phone.
  */
 :host {
-  /* The rival's row (one line, about 1.5rem), the quay (about 5.5rem) and their gaps, with room
-     for a phone's larger text: what FleetBattle keeps around its board (--around). */
-  /* On a short phone the board also fits the height left by everything else on the page (about
-     21rem), so the page does not scroll; never below a 16.5rem board (cells of about 26px). */
-  --game-arena-min: max(25rem, min(100vw - 2 * var(--spacing-gutter) + 8.5rem, 100dvh - 21rem));
+  --fleet-board: min(100vw - 2 * var(--spacing-gutter), 40rem, max(17rem, 100dvh - 23rem));
+  /* The rival's row (one line, about 1.5rem), the quay (the 5.5rem thumbnail and its badge's
+     overhang) and their gaps, with room for a phone's larger text. */
+  --fleet-around: 9rem;
+  --game-arena-min: calc(var(--fleet-board) + var(--fleet-around));
 }
 
 :host(.placing) {
-  --game-arena-min: max(23.5rem, min(100vw - 2 * var(--spacing-gutter) + 5.5rem, 100dvh - 21rem));
+  /* The note under the board and the actions' row. */
+  --fleet-around: 5.5rem;
 }
 
 /* The quay in the side column only on wide screens; phones stack it around the board. */

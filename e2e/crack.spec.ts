@@ -85,7 +85,7 @@ test.describe('code crack', () => {
 
   test('plays a shorter code chosen in settings, with its own tickets', async ({ page }) => {
     await page.goto('/crack');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByRole('radio', { name: '3 digits' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
     await expect(why(page)).toHaveText(

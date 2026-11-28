@@ -70,7 +70,7 @@ test('two browsers play online, lose the connection, retry and converge on one r
 
   // The host creates a room from the settings and gets its link.
   await host.page.goto('/classic');
-  await host.page.getByRole('button', { name: 'Settings' }).click();
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
@@ -154,7 +154,7 @@ test('the history opens over a room; coming back to a room left asks first, leav
   const host = await device(browser);
   const guest = await device(browser);
   await host.page.goto('/classic');
-  await host.page.getByRole('button', { name: 'Settings' }).click();
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
@@ -204,7 +204,7 @@ test('two browsers play ship sink online: both place at once and neither sees th
     page.getByRole('region', { name: 'Next turn' }).getByRole('paragraph');
 
   await host.page.goto('/fleet');
-  await host.page.getByRole('button', { name: 'Settings' }).click();
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
@@ -261,7 +261,7 @@ test('two browsers play code crack online: the breaker never hears the code unti
   };
 
   await host.page.goto('/crack');
-  await host.page.getByRole('button', { name: 'Settings' }).click();
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
@@ -306,7 +306,7 @@ test('two browsers chat in a room: unread on the button, the talk kept across a 
   };
 
   await host.page.goto('/classic');
-  await host.page.getByRole('button', { name: 'Settings' }).click();
+  await host.page.getByRole('button', { name: 'Settings', exact: true }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();

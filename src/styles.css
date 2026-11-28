@@ -9,6 +9,9 @@
 @import './styles/tokens/semantic.css';
 @import './styles/themes/departures-contrast.css';
 
+/* The one way every departure ticket opens and closes. */
+@import './styles/ticket-motion.css';
+
 @layer base {
   :root {
     color-scheme: dark;

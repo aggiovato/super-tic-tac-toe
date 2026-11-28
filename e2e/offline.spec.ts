@@ -83,7 +83,7 @@ async function savedMoves(page: Page, gameId: string): Promise<number> {
 
 /** Switches the game on screen to the computer at a level (named after its train). */
 async function againstComputer(page: Page, train: string): Promise<void> {
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('tab', { name: 'Players' }).click();
   await page.getByRole('radio', { name: 'Computer' }).check();
   await page.getByRole('radio', { name: train }).check();

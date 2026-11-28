@@ -13,7 +13,7 @@ import { GameLibrary } from '../game-library/game-library';
 /**
  * The way to the other games where the page has no room for the library aside: a masthead button
  * on tablets and narrow windows, opening a sheet from the right; on phones a floating button at the
- * bottom left (the chat's twin), whose ticket grows out of it and goes back into it.
+ * bottom left (the chat's twin), whose ticket rises and leaves as every ticket does.
  * Hidden where the aside shows. The native dialog traps focus and closes on Escape; a click on the
  * backdrop or on a game closes it too.
  */
