@@ -94,7 +94,7 @@ test.describe('classic tic tac toe', () => {
     await expect(status(page)).toHaveText('X to move.');
     // A taken cell is aria-disabled; pressing it anyway is refused with a reason.
     await classicCell(page, 0).click({ force: true });
-    await expect(page.getByText('That cell is already taken.')).toBeVisible();
+    await expect(page.getByText('Cell taken.')).toBeVisible();
     await classicCell(page, 2).click();
     await expect(status(page)).toHaveText('Game over. X wins.');
     await expect(page.locator('app-players dd .sr-only').first()).toHaveText('01');
@@ -113,7 +113,7 @@ test.describe('classic tic tac toe', () => {
       await page.goto('/classic');
       await page.getByRole('button', { name: 'Settings' }).click();
       await page.getByRole('tab', { name: 'Players' }).click();
-      await page.getByRole('radio', { name: 'Against the opponent' }).check();
+      await page.getByRole('radio', { name: 'Computer' }).check();
       await page.getByRole('radio', { name: train }).check();
       await page.getByRole('button', { name: 'Close settings' }).click();
       for (let round = 1; round <= 2; round++) {
@@ -189,7 +189,7 @@ test.describe('saving and resuming', () => {
     await expect.poll(() => savedMoves(page, 'super-3t')).toBe(2);
     await page.reload();
     await expect(status(page)).toHaveText('X to move. Must play on board 5.');
-    await expect(page.getByText('O played cell 5, so X plays on board 5.')).toBeVisible();
+    await expect(page.getByText('O played 5: X goes to board 5.')).toBeVisible();
   });
 
   test("a reload on the opponent's turn asks it once, and the game goes on", async ({
@@ -234,7 +234,7 @@ test.describe('saving and resuming', () => {
       await latest.click();
     }
     await expect(page.getByText('Player 1 wins')).toBeVisible();
-    await page.getByRole('button', { name: 'Back to the game' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(page).toHaveURL(/\/classic$/);
     await expect(status(page)).toHaveText('Game over. X wins.');
   });

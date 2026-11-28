@@ -11,7 +11,7 @@
 .dock {
   position: fixed;
   right: var(--spacing-gutter);
-  bottom: calc(var(--spacing-stack) + env(safe-area-inset-bottom));
+  bottom: calc(var(--spacing-stack-tight) + env(safe-area-inset-bottom));
   z-index: 10;
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-panel);
   color: var(--color-fg-strong);
-  font-size: var(--text-title);
+  font-size: var(--text-body);
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -118,16 +118,34 @@
 }
 
 /* The conversation. */
+/* The stub: grip, title and the close cross, torn off along a dashed perforation, as every ticket. */
 .head {
   position: sticky;
   top: calc(-1 * var(--spacing-stack-loose));
   z-index: 1;
   display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--spacing-stack-loose)) calc(-1 * var(--ticket-pad)) 0;
+  padding: var(--spacing-stack-tight) var(--ticket-pad) var(--spacing-stack);
+  border-bottom: var(--border-line) dashed var(--color-surface-raised);
+  background: var(--color-surface-panel);
+}
+
+.grip {
+  align-self: center;
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-bottom: var(--spacing-stack-tight);
+  border-radius: var(--radius-pill);
+  background: var(--color-line);
+}
+
+.title-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: calc(-1 * var(--spacing-stack-loose));
-  padding: var(--spacing-stack) 0 var(--spacing-stack-tight);
-  background: var(--color-surface-panel);
+  gap: var(--spacing-stack);
+  margin-inline-end: calc(-1 * var(--spacing-stack-tight));
 }
 
 h2 {

@@ -31,10 +31,16 @@
     [dismissable]="true"
     (closed)="onClosed()"
   >
-    <div class="head">
-      <h2 id="online-chat-title" tabindex="-1">{{ t().chat.title }}</h2>
-      <button app-button="quiet" size="small" (click)="close()">{{ t().chat.close }}</button>
-    </div>
+    <!-- The stub, as on the settings, games and history tickets: grip, title, the close cross. -->
+    <header class="head">
+      <span class="grip" aria-hidden="true"></span>
+      <div class="title-row">
+        <h2 id="online-chat-title" tabindex="-1">{{ t().chat.title }}</h2>
+        <button app-button="quiet" [attr.aria-label]="t().chat.close" (click)="close()">
+          <app-icon name="close" />
+        </button>
+      </div>
+    </header>
     <ol #list class="messages" [attr.aria-label]="t().chat.title">
       @for (message of rows(); track message.key) {
         <li

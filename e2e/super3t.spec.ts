@@ -17,18 +17,20 @@ import {
 test.beforeEach(asReturningVisitor);
 
 test('opening, forced target and free choice', async ({ page }) => {
-  await expect(page.getByText('Close three boards in a row to win.')).toBeVisible();
+  await expect(
+    page.getByText('Close three boards in a row. Your cell picks the rival’s board.'),
+  ).toBeVisible();
   await expect(status(page)).toHaveText('X to move. May pick any open board.');
 
   await play(page, 4, 2);
   await expect(status(page)).toHaveText('O to move. Must play on board 3.');
-  await expect(page.getByText('X played cell 3, so O plays on board 3.')).toBeVisible();
+  await expect(page.getByText('X played 3: O goes to board 3.')).toBeVisible();
 
   // The game is saved: a new series, not a reload, starts from the opening.
   await newSeries(page);
   await playAll(page, CLOSES_OWN_TARGET);
   await expect(status(page)).toHaveText('O to move. May pick any open board.');
-  await expect(page.getByText('but board 3 is closed')).toBeVisible();
+  await expect(page.getByText('board closed')).toBeVisible();
 });
 
 test('explains a refused move; two people on one device have no undo', async ({
@@ -39,7 +41,7 @@ test('explains a refused move; two people on one device have no undo', async ({
   await play(page, 4, 2);
   // Unavailable cells are aria-disabled but still reachable by a tap, which explains the refusal.
   await cell(page, 5, 0).click({ force: true });
-  await expect(page.getByText('This turn is played on board 3.')).toBeVisible();
+  await expect(page.getByText('Play on board 3.', { exact: true })).toBeVisible();
 
   // Undo is offered only against the computer at its first level.
   await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
@@ -119,9 +121,9 @@ test('settings switch language, rename players and need a second press to reset'
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('tab', { name: 'Players' }).click();
   // A real click in the field, then typing: a window listener once cancelled every press.
-  await page.getByLabel('Player 1 name').click();
+  await page.getByLabel('Player 1', { exact: true }).click();
   await page.keyboard.type('Ana');
-  await expect(page.getByLabel('Player 1 name')).toHaveValue('Ana');
+  await expect(page.getByLabel('Player 1', { exact: true })).toHaveValue('Ana');
   await page.getByRole('tab', { name: 'App' }).click();
   await expect(page.getByRole('tab', { name: 'App' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('radio', { name: 'Español' }).check();
@@ -135,7 +137,7 @@ test('settings switch language, rename players and need a second press to reset'
   await expect(page.getByRole('tab', { name: 'Partida' })).toBeFocused();
   await expect(page.getByRole('tabpanel', { name: 'Partida' })).toBeVisible();
   await page.getByRole('button', { name: 'Nueva serie' }).click();
-  await expect(page.getByRole('button', { name: 'Borrar marcador y empezar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Borrar y empezar' })).toBeVisible();
 });
 
 test('every board grid is square, whole and open', async ({ page, isMobile }) => {
@@ -283,8 +285,8 @@ test.describe('against the opponent', () => {
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
-    await page.getByRole('radio', { name: 'Against the opponent' }).check();
-    const confirm = page.getByRole('button', { name: 'Switch and clear the score' });
+    await page.getByRole('radio', { name: 'Computer' }).check();
+    const confirm = page.getByRole('button', { name: 'Switch and clear' });
     await expect(confirm).toBeVisible();
     // Nothing changed yet: the game in progress is still there.
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
@@ -323,8 +325,8 @@ test.describe('against the opponent', () => {
     await expect(page.locator('app-players dt').last()).toHaveText('Rookie, Beginner');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
-    await expect(page.getByRole('radio', { name: 'Against the opponent' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Computer' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Rookie' })).toBeChecked();
-    await expect(page.getByLabel('Player 2 name')).toHaveCount(0);
+    await expect(page.getByLabel('Player 2', { exact: true })).toHaveCount(0);
   });
 });

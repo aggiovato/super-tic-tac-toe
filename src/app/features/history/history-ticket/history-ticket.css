@@ -325,3 +325,24 @@
     --ticket-shift: 0;
   }
 }
+
+/* The grip at the top of the stub, as on the settings and games tickets (phones only). */
+.grip {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .grip {
+    display: block;
+    align-self: center;
+    width: 2.5rem;
+    height: 0.3rem;
+    margin-bottom: calc(-1 * var(--spacing-stack-tight));
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+  }
+
+  .stub:has(.grip) {
+    padding-top: var(--spacing-stack-tight);
+  }
+}

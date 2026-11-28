@@ -75,7 +75,7 @@ describe('UpdateNotice', () => {
     saveStatus.set('quota');
     ready();
     await fixture.whenStable();
-    expect(element.textContent).toContain('updating now loses its last moves');
+    expect(element.textContent).toContain('updating loses unsaved moves');
     expect(button()?.textContent).toContain('Update anyway');
     button()?.click();
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));

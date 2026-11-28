@@ -14,7 +14,7 @@ export const status = (page: Page) => page.getByRole('status');
 export async function newSeries(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'New series' }).click();
-  await page.getByRole('button', { name: 'Clear the score and start' }).click();
+  await page.getByRole('button', { name: 'Clear and start' }).click();
   await page.getByRole('button', { name: 'Close settings' }).click();
 }
 
@@ -66,7 +66,7 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
 export async function againstComputer(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('tab', { name: 'Players' }).click();
-  await page.getByRole('radio', { name: 'Against the opponent' }).check();
+  await page.getByRole('radio', { name: 'Computer' }).check();
   await page.getByRole('button', { name: 'Close settings' }).click();
 }
 

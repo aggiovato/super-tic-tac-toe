@@ -24,15 +24,12 @@ const digits = (value: number): string[] => [...String(Math.min(value, 99)).padS
   imports: [SplitFlap, LevelBars],
   templateUrl: './players.html',
   styleUrl: './players.css',
-  host: { '[class.compact]': 'compact() || !!stat()' },
 })
 export class Players {
   /** How the game marks its players: its symbol, the symbol in each player's ink, or nothing. */
   readonly marks = input<PlayerMarks>('symbol');
   /** The game's live figure per player, shown above the series; null when it has none. */
   readonly stat = input<PlayerStat | null>(null);
-  /** A quieter series, where the game keeps its live figures elsewhere (Ship Sink's trains). */
-  readonly compact = input(false);
 
   private readonly game = inject(ACTIVE_GAME);
   private readonly store = this.game.match;

@@ -5,31 +5,27 @@ export const en: Messages = {
   langName: 'English',
   flap: { free: 'FREE', wins: 'WINS', draw: 'DRAW' },
   departureLabel: 'Next turn',
-  opening:
-    'Close three boards in a row to win. The cell you play decides which board your opponent plays next. Start anywhere.',
-  forced: (mover, cell, next) => `${mover} played cell ${cell}, so ${next} plays on board ${cell}.`,
-  freeChoice: (mover, cell, next) =>
-    `${mover} played cell ${cell}, but board ${cell} is closed: ${next} picks a board.`,
+  opening: 'Close three boards in a row. Your cell picks the rival’s board.',
+  forced: (mover, cell, next) => `${mover} played ${cell}: ${next} goes to board ${cell}.`,
+  freeChoice: (mover, cell, next) => `${mover} played ${cell}, board closed: ${next} picks.`,
   preview: (next, board) =>
-    board === null
-      ? `If you play here, ${next} picks a board.`
-      : `If you play here, ${next} goes to board ${board}.`,
+    board === null ? `Here, ${next} picks a board.` : `Here, ${next} goes to board ${board}.`,
   rejected: (reason, board) => {
     switch (reason) {
       case 'wrong-board':
-        return `This turn is played on board ${board ?? ''}.`;
+        return `Play on board ${board ?? ''}.`;
       case 'board-closed':
-        return 'That board is already closed: pick an open one.';
+        return 'Board closed: pick another.';
       case 'cell-occupied':
-        return 'That cell is already taken.';
+        return 'Cell taken.';
       case 'game-over':
-        return 'The game is over: press Rematch to play again.';
+        return 'The game is over.';
       case 'invalid-coordinates':
-        return 'That move is not on the board.';
+        return 'Not a valid move.';
     }
   },
-  won: (winner) => `${winner} wins with three boards in a row.`,
-  drawn: 'Draw: every board is closed and nobody made a line.',
+  won: (winner) => `${winner} wins: three boards in a row.`,
+  drawn: 'Draw: nobody made a line.',
   status: {
     forced: (next, board) => `${next} to move. Must play on board ${board}.`,
     free: (next) => `${next} to move. May pick any open board.`,
@@ -53,16 +49,13 @@ export const en: Messages = {
   undo: 'Undo',
   howToPlay: {
     title: 'How to play',
-    intro: 'A tic tac toe made of nine tic tac toes.',
-    board:
-      'Get three in a row inside a small board and it is yours. If it fills up with no line, it is a draw and belongs to nobody.',
-    destination:
-      'Your cell picks the board your opponent plays next: the top-right cell sends them to the top-right board.',
-    target:
-      'Always play on the board marked in orange. If you are sent to a board that is already closed, pick any open board.',
-    win: 'Whoever gets three boards in a line wins the game.',
-    guide: 'The flap row at the top always tells you whose turn it is and where.',
-    practise: 'Practise with a tactical challenge',
+    intro: 'Nine tic tac toes in one.',
+    board: 'Three in a row on a small board makes it yours. Full with no line, it is nobody’s.',
+    destination: 'Your cell picks the rival’s board: a corner cell sends them to that corner.',
+    target: 'Play on the orange board. Sent to a closed one, you pick.',
+    win: 'Close three boards in a row to win.',
+    guide: 'The board at the top says whose turn it is and where.',
+    practise: 'Try a challenge',
     play: 'Play',
     skip: 'Skip',
   },
@@ -71,30 +64,29 @@ export const en: Messages = {
     picker: 'Challenge',
     levels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
     solvedMark: ' ✓',
-    goal: 'You play X against the opponent (O). Send them to a board where any move of theirs hands you the game: you win in two moves.',
+    goal: 'You play X. Send the rival where any move hands you the game: win in two.',
     findKey: 'Find the key move.',
-    defending: 'The opponent looks for a way out…',
-    finish: 'That was it! The opponent has no way out: close the game.',
-    saved: (board, cell) =>
-      `The opponent would hold out on board ${board}, cell ${cell}. Try another move.`,
-    missed: 'The game was yours and it got away: one move won it. Try again.',
+    defending: 'The rival looks for a way out…',
+    finish: 'That was it! Finish the game.',
+    saved: (board, cell) => `The rival holds out on board ${board}, cell ${cell}. Try another.`,
+    missed: 'One move won it. Try again.',
     solved: 'Challenge solved!',
     retry: 'Try again',
     next: 'Next challenge',
-    exit: 'Back to the game',
+    exit: 'Back',
   },
   classic: {
     flapTurn: 'PLAYS',
-    opening: 'Tic tac toe: the first to get three in a line wins. X starts.',
-    played: (mover, cell, next) => `${mover} played cell ${cell}. ${next} to move.`,
-    won: (winner) => `${winner} wins with three in a line.`,
-    drawn: 'Draw: the board is full and nobody made a line.',
+    opening: 'Three in a line wins. X starts.',
+    played: (mover, cell) => `${mover} played ${cell}.`,
+    won: (winner) => `${winner} wins: three in a line.`,
+    drawn: 'Draw: the board is full.',
     rejected: (reason) =>
       reason === 'cell-occupied'
-        ? 'That cell is already taken.'
+        ? 'Cell taken.'
         : reason === 'game-over'
-          ? 'The game is over: press Rematch to play another.'
-          : 'That move is not on the board.',
+          ? 'The game is over.'
+          : 'Not a valid move.',
     status: {
       turn: (next) => `${next} to move.`,
       won: (winner) => `Game over. ${winner} wins.`,
@@ -104,28 +96,27 @@ export const en: Messages = {
     cell: (cell, mark) => `Cell ${cell}, ${mark ?? 'empty'}`,
   },
   save: {
-    quota: 'There is no room left on this device to save the game.',
-    failed: 'The game could not be saved.',
-    unavailable: 'This browser does not keep games: this one will be lost when you close it.',
-    conflict: 'This game went on in another tab.',
+    quota: 'No room left to save.',
+    failed: 'Could not save.',
+    unavailable: 'This browser does not keep games.',
+    conflict: 'Game open in another tab.',
     retry: 'Try again',
     reload: 'Reload',
   },
   update: {
-    available: 'A new version of the app is ready.',
+    available: 'A new version is ready.',
     apply: 'Update',
-    unsaved:
-      'A new version is ready, but this game is not saved: updating now loses its last moves.',
+    unsaved: 'New version: updating loses unsaved moves.',
     applyAnyway: 'Update anyway',
     applying: 'Updating…',
   },
   history: {
     open: 'History',
     title: (game) => `${game} history`,
-    back: 'Back to the game',
+    back: 'Back',
     sections: 'History sections',
     results: 'Results',
-    byLevel: 'Against the opponent',
+    byLevel: 'Against the computer',
     level: 'Level',
     wins: 'Wins',
     draws: 'Draws',
@@ -140,7 +131,7 @@ export const en: Messages = {
     moves: (count) => `${count} moves`,
     board: (variant) => `${variant}×${variant}`,
     totals: (wins, draws, losses) =>
-      `Against the opponent: ${wins} wins, ${draws} draws and ${losses} losses.`,
+      `Against the computer: ${wins} wins, ${draws} draws and ${losses} losses.`,
     flapResult: { won: 'W', drawn: 'D', lost: 'L' },
     strip: (count) =>
       count === 1 ? "The latest game's result" : `The latest ${count} games' results`,
@@ -158,20 +149,20 @@ export const en: Messages = {
   },
   dots: {
     flapTurn: 'PLAYS',
-    opening: 'Draw a line between two neighbouring dots. Close a box to keep it and play again.',
-    drew: (mover, next) => `${mover} drew a line. ${next} to move.`,
+    opening: 'Join two dots. Close a box to play again.',
+    drew: (mover) => `${mover} drew a line.`,
     closed: (mover, boxes) =>
       boxes === 1
-        ? `${mover} closed a box and plays again.`
-        : `${mover} closed ${boxes} boxes and plays again.`,
-    won: (winner, theirs, others) => `${winner} wins ${theirs} boxes to ${others}.`,
-    drawn: 'Draw: the same number of boxes each.',
+        ? `${mover} closes a box and goes again.`
+        : `${mover} closes ${boxes} boxes and goes again.`,
+    won: (winner, theirs, others) => `${winner} wins ${theirs} to ${others}.`,
+    drawn: 'Draw.',
     rejected: (reason) =>
       reason === 'line-taken'
-        ? 'That line is already drawn.'
+        ? 'Line already drawn.'
         : reason === 'game-over'
-          ? 'The game is over: press Rematch to play another.'
-          : 'That line is not on the board.',
+          ? 'The game is over.'
+          : 'Not a valid line.',
     status: {
       turn: (next) => `${next} to move.`,
       won: (winner) => `Game over. ${winner} wins.`,
@@ -185,15 +176,15 @@ export const en: Messages = {
         : `Vertical line, column ${col}, dots ${row} and ${row + 1}`) +
       (owner ? `, ${owner}'s` : ', free'),
     size: 'Board',
-    sizeName: (boxes) => `${boxes}×${boxes} boxes`,
-    confirmSize: 'Switch and clear the score',
+    sizeName: (boxes) => `${boxes}×${boxes}`,
+    confirmSize: 'Switch and clear',
     howToPlay: {
       title: 'How to play',
-      intro: 'Dots and Boxes: whoever closes more boxes wins.',
-      draw: 'On your turn, draw a line between two neighbouring dots, across or down.',
-      close: 'If your line closes the fourth side of a box, it is yours and you play again.',
-      careful: 'Mind the third side: it hands the box to your opponent.',
-      win: 'Once every line is drawn, whoever holds more boxes wins.',
+      intro: 'Whoever closes more boxes wins.',
+      draw: 'On your turn, join two neighbouring dots.',
+      close: 'Close a box’s fourth side: it is yours and you go again.',
+      careful: 'Mind the third side: it gives the box away.',
+      win: 'With no lines left, more boxes wins.',
     },
   },
   fleet: {
@@ -206,49 +197,48 @@ export const en: Messages = {
       won: 'VICTORY',
       lost: 'DEFEAT',
     },
-    placing: 'Tap a ship, then its new spot; turn it or press Shuffle, then confirm.',
-    waitingFleet: (rival) => `Waiting for ${rival} to place their fleet.`,
-    yourTurn: 'Your turn: pick a cell in the enemy waters.',
-    rivalTurn: (rival) => `${rival} fires: wait for your turn.`,
+    placing: 'Tap a ship, then its spot. Turn, shuffle, confirm.',
+    waitingFleet: (rival) => `${rival} places their fleet…`,
+    yourTurn: 'Your turn: fire.',
+    rivalTurn: (rival) => `${rival} fires…`,
     yourMiss: (cell) => `${cell}: miss.`,
-    aiming: (cell) => `Aiming at ${cell}. Tap again or press Fire.`,
-    aimingAfterMiss: (rival, missed, cell) =>
-      `${rival} missed at ${missed}. Aiming at ${cell}: tap again or press Fire.`,
-    pending: (cell) => `Shot at ${cell} on its way…`,
+    aiming: (cell) => `Aiming at ${cell}: tap again.`,
+    aimingAfterMiss: (rival, missed, cell) => `${rival} missed at ${missed}. Aiming at ${cell}.`,
+    pending: (cell) => `Shot at ${cell}…`,
     yourShot: (cell, outcome, ship) =>
       outcome === 'water'
-        ? `${cell}: miss. The rival's turn.`
+        ? `${cell}: miss.`
         : outcome === 'hit'
-          ? `${cell}: hit. Fire again.`
-          : `${cell}: sunk! It was their ${ship}. Fire again.`,
+          ? `${cell}: hit. Go again.`
+          : `${cell}: ${ship} sunk! Go again.`,
     rivalShot: (rival, cell, outcome, ship) =>
       outcome === 'water'
-        ? `${rival} fires at ${cell}: miss. Your turn.`
+        ? `${rival} misses at ${cell}. Your turn.`
         : outcome === 'hit'
-          ? `${rival} hits you at ${cell} and fires again.`
-          : `${rival} sinks your ${ship} at ${cell} and fires again.`,
-    won: (rival) => `You sank ${rival}'s whole fleet.`,
-    lost: (rival) => `${rival} sank your whole fleet.`,
+          ? `${rival} hits you at ${cell}.`
+          : `${rival} sinks your ${ship}.`,
+    won: (rival) => `You sank ${rival}'s fleet!`,
+    lost: (rival) => `${rival} sank your fleet.`,
     rejected: (reason) =>
       reason === 'already-shot'
-        ? 'You already fired at that cell.'
+        ? 'Already fired there.'
         : reason === 'game-over'
-          ? 'The game is over: press Rematch to play another.'
+          ? 'The game is over.'
           : reason === 'invalid-fleet'
-            ? 'That fleet will not do: check that no ship touches another.'
+            ? 'Invalid fleet: ships touch.'
             : reason === 'pending'
-              ? 'Wait to learn what your last shot did.'
+              ? 'Wait for your last shot.'
               : reason === 'placing'
-                ? 'A fleet is still to be placed.'
-                : 'That move is not possible now.',
+                ? 'A fleet is not placed yet.'
+                : 'Not now.',
     problem: (problem) =>
       problem === 'touching'
-        ? 'Ships may not touch, not even corner to corner.'
+        ? 'Ships never touch, not even corners.'
         : problem === 'overlap'
-          ? 'Two ships cannot share a cell.'
+          ? 'Two ships on one cell.'
           : problem === 'out-of-bounds'
-            ? 'The ship runs off the board.'
-            : 'Ships are missing from the fleet.',
+            ? 'Off the board.'
+            : 'Ships are missing.',
     ships: {
       carrier: 'carrier',
       battleship: 'battleship',
@@ -279,21 +269,21 @@ export const en: Messages = {
         ? `${ship}, ${length} cells, sunk`
         : `${ship}, ${length} cells${hits > 0 ? `, ${hits} hit` : ''}`,
     fire: 'Fire',
-    lookAtOwn: 'Show your waters full size',
-    lookAtRival: 'Back to the enemy waters',
+    lookAtOwn: 'Show your waters',
+    lookAtRival: 'Show enemy waters',
     shuffle: 'Shuffle',
     rotate: 'Turn',
-    confirmFleet: 'Confirm fleet',
-    awaitingRival: 'Arrange your fleet: you can confirm it once your rival is in.',
+    confirmFleet: 'Confirm',
+    awaitingRival: 'Confirm once your rival is in.',
     selected: (ship) => `${ship[0]?.toUpperCase() ?? ''}${ship.slice(1)} selected`,
     howToPlay: {
       title: 'How to play',
-      intro: 'Sink the fleet: the first to sink all five rival ships wins.',
+      intro: 'First to sink the rival fleet wins.',
       place:
-        'Place your fleet of 5, 4, 3, 3 and 2 cells. Ships never touch, not even corner to corner: the hatch shows where no other fits.',
-      fire: 'On your turn, tap a cell of the enemy waters to aim and again to fire: a miss, a hit or a sinking.',
-      again: 'Hit or sink a ship and you fire again. A miss passes the turn.',
-      win: "Sink the rival's five ships before they sink yours.",
+        'Place ships of 5, 4, 3, 3 and 2. They never touch, not even corners: hatched water is off limits.',
+      fire: 'Tap an enemy cell to aim, again to fire.',
+      again: 'A hit goes again. A miss passes the turn.',
+      win: 'Sink their five ships before they sink yours.',
     },
   },
   games: { 'super-3t': 'Super 3T', classic: 'Classic', dots: 'Boxes', fleet: 'Ship Sink' },
@@ -302,15 +292,12 @@ export const en: Messages = {
     open: (unread) => (unread > 0 ? `Chat, ${unread} unread` : 'Chat'),
     title: 'Chat',
     close: 'Close',
-    empty: 'No messages yet. Write to your rival.',
-    placeholder: 'Write a message',
+    empty: 'No messages yet.',
+    placeholder: 'Message',
     send: 'Send',
     left: (count) => (count === 1 ? '1 character left' : `${count} characters left`),
     sending: 'Sending…',
-    refused: (reason) =>
-      reason === 'too-fast'
-        ? 'Not sent: too many in a row.'
-        : 'Not sent: that message will not do.',
+    refused: (reason) => (reason === 'too-fast' ? 'Not sent: too fast.' : 'Not sent.'),
     retry: 'Retry',
     discard: 'Discard',
     you: 'You',
@@ -321,35 +308,35 @@ export const en: Messages = {
     title: 'Online',
     room: 'Room',
     roomState: (note) => (note === null ? 'Room: all well' : `Room: ${note}`),
-    invite: 'Invite someone online',
-    inviteHint: 'Create a private room and share its link: the game is played on two devices.',
+    invite: 'Invite online',
+    inviteHint: 'A private room: share its link.',
     creating: 'Creating the room…',
-    createFailed: 'The room could not be created. Check the connection and try again.',
+    createFailed: 'Could not create the room.',
     you: 'You',
     rival: 'Rival',
-    waitingHint: 'Share this link so they can join:',
+    waitingHint: 'Share the link:',
     link: 'Room link',
-    share: 'Share link',
-    copy: 'Copy link',
-    copied: 'Link copied',
+    share: 'Share',
+    copy: 'Copy',
+    copied: 'Copied',
     shareText: (game) => `A game of ${game}?`,
     connecting: 'Connecting…',
     reconnecting: 'Offline. Trying again…',
-    rivalAway: 'Your rival lost the connection. Waiting for them.',
-    leave: 'Leave the room',
+    rivalAway: 'Rival offline. Waiting…',
+    leave: 'Leave',
     retry: 'Try again',
-    playHere: 'Play on this device',
-    left: 'You left this room.',
-    leftHint: 'Your seat is kept while the room exists. Back in, your rival sees you connected.',
-    rejoin: 'Back to the room',
+    playHere: 'Play here',
+    left: 'You left the room.',
+    leftHint: 'Your seat is kept.',
+    rejoin: 'Back',
     here: 'connected',
     away: 'offline',
     notYet: 'not in yet',
     problems: {
-      missing: 'This room does not exist. The link may be incomplete.',
-      full: 'This room already has two players.',
-      expired: 'The room expired after a week without play.',
-      unreachable: 'The server cannot be reached.',
+      missing: 'This room does not exist.',
+      full: 'The room is full.',
+      expired: 'The room expired.',
+      unreachable: 'No connection to the server.',
     },
   },
   library: {
@@ -360,10 +347,10 @@ export const en: Messages = {
     show: 'Show games',
     playing: 'Playing',
     blurbs: {
-      'super-3t': 'Nine boards in one: every move decides where your opponent plays.',
-      classic: 'The tic tac toe you know, against a friend or the computer.',
-      dots: 'Join the dots, close boxes and play again.',
-      fleet: 'Sink the rival fleet before it sinks yours.',
+      'super-3t': 'Nine boards: your move picks the rival’s.',
+      classic: 'The tic tac toe you know.',
+      dots: 'Join dots, close boxes.',
+      fleet: 'Sink the rival fleet.',
     },
   },
   settings: {
@@ -371,29 +358,29 @@ export const en: Messages = {
     title: 'Settings',
     close: 'Close settings',
     mode: 'Who plays?',
-    modes: { local: 'Two players', computer: 'Against the opponent' },
-    onlineMode: 'Online room',
-    level: 'Opponent level',
+    modes: { local: 'Two players', computer: 'Computer' },
+    onlineMode: 'Online',
+    level: 'Level',
     levels: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
     players: 'Names',
-    playerName: (index) => `Player ${index} name`,
+    playerName: (index) => `Player ${index}`,
     language: 'Language',
     motion: 'Animations',
-    motionSystem: 'Follow the system',
+    motionSystem: 'System',
     motionFull: 'Full',
     motionReduced: 'Reduced',
     autoZoom: 'Open the forced board',
-    autoZoomHint: 'On narrow screens, after each move.',
+    autoZoomHint: 'On phones, after each move.',
     hints: 'Hints',
-    hintsHint: 'Cell numbers and where you would send your opponent.',
+    hintsHint: 'Cell numbers and where your move sends.',
     design: 'Design',
-    designs: { departures: 'Departures', 'departures-contrast': 'Departures · high contrast' },
+    designs: { departures: 'Departures', 'departures-contrast': 'High contrast' },
     newSeries: 'New series',
-    confirmModeChange: 'Switch and clear the score',
+    confirmModeChange: 'Switch and clear',
     howToPlay: 'How to play',
     challenges: 'Tactical challenges',
     sections: 'Settings sections',
     sectionNames: { game: 'Game', players: 'Players', app: 'App' },
-    confirmNewSeries: 'Clear the score and start',
+    confirmNewSeries: 'Clear and start',
   },
 };
