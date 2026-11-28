@@ -30,7 +30,7 @@ test.describe('how to play', () => {
 
   test('links to the challenges before any game is under way', async ({ page }) => {
     await firstVisit(page);
-    await page.getByRole('link', { name: /Practise with a tactical challenge/ }).click();
+    await page.getByRole('link', { name: /Try a challenge/ }).click();
     await expect(page).toHaveURL(/\/super-3t\/challenge\/diagonal-2026-11$/);
     await expect(page.getByRole('dialog', { name: 'How to play' })).toBeHidden();
   });
@@ -96,9 +96,7 @@ test.describe('tactical challenges', () => {
     await expect(status(page)).toHaveText('X to move. Must play on board 3.');
 
     await play(page, 2, 0);
-    await expect(progress(page)).toHaveText(
-      'The opponent would hold out on board 1, cell 9. Try another move.',
-    );
+    await expect(progress(page)).toHaveText('The rival holds out on board 1, cell 9. Try another.');
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(progress(page)).toHaveText('Find the key move.');
 
@@ -124,7 +122,7 @@ test.describe('tactical challenges', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('button', { name: 'Tactical challenges' }).click();
     await expect(page).toHaveURL(/\/super-3t\/challenge\//);
-    await page.getByRole('button', { name: 'Back to the game' }).click();
+    await page.getByRole('button', { name: 'Back' }).click();
     await expect(page).toHaveURL(/\/super-3t$/);
     await expect(status(page)).toHaveText('O to move. Must play on board 3.');
   });
@@ -144,13 +142,13 @@ test('Players groups who plays and their names; a room opens only from its invit
   await expect(panel.getByRole('radio', { name: 'Two players' })).toBeChecked();
   await expect(panel.getByRole('textbox')).toHaveCount(2);
 
-  await panel.getByRole('radio', { name: 'Against the computer' }).check();
+  await panel.getByRole('radio', { name: 'Computer' }).check();
   await expect(panel.getByRole('radio', { name: 'Rookie' })).toBeChecked();
   await expect(panel.getByRole('textbox')).toHaveCount(1);
 
   // Choosing a room only offers the invitation: the game and its mode stay as they are.
-  await panel.getByRole('radio', { name: 'Online room' }).check();
-  await expect(panel.getByRole('button', { name: 'Invite someone online' })).toBeVisible();
+  await panel.getByRole('radio', { name: 'Online' }).check();
+  await expect(panel.getByRole('button', { name: 'Invite online' })).toBeVisible();
   await expect(panel.getByRole('radio', { name: 'Rookie' })).toHaveCount(0);
   await expect(page).toHaveURL(/\/classic$/);
   await page.getByRole('button', { name: 'Close settings' }).click();

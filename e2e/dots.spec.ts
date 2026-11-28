@@ -59,12 +59,12 @@ test.describe('dots and boxes', () => {
       'Vertical line, column 2, dots 1 and 2',
       'Horizontal line, row 2, dots 1 and 2',
     );
-    await expect(page.getByText('O closed a box and plays again.', { exact: true })).toBeVisible();
+    await expect(page.getByText('O closes a box and goes again.', { exact: true })).toBeVisible();
     // The boxes are on the players' cards; screen readers hear the count.
-    await expect(status(page)).toHaveText('O closed a box and plays again. Boxes: X 0, O 1.');
+    await expect(status(page)).toHaveText('O closes a box and goes again. Boxes: X 0, O 1.');
 
     await page.reload();
-    await expect(status(page)).toHaveText(/^O closed a box/);
+    await expect(status(page)).toHaveText(/^O closes a box/);
     await expect(page.getByRole('button', { name: /, free$/ })).toHaveCount(20);
 
     // The keyboard plays too: the free line in the tab order, then Enter.
@@ -79,7 +79,7 @@ test.describe('dots and boxes', () => {
   test('the board size is a setting: 5×5 boxes', async ({ page }) => {
     await page.goto('/dots');
     await page.getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: '5×5 boxes' }).check();
+    await page.getByRole('radio', { name: '5×5' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
     await expect(page.getByRole('button', { name: /, free$/ })).toHaveCount(60);
   });
@@ -88,7 +88,7 @@ test.describe('dots and boxes', () => {
     await page.goto('/dots');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('tab', { name: 'Players' }).click();
-    await page.getByRole('radio', { name: 'Against the computer' }).check();
+    await page.getByRole('radio', { name: 'Computer' }).check();
     await page.getByRole('radio', { name: 'Master' }).check();
     await page.getByRole('button', { name: 'Close settings' }).click();
     const theirs = page.getByRole('button', { name: /, Master's$/ });

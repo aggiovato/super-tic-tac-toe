@@ -4,8 +4,8 @@
  * and the board takes the arena's whole height.
  */
 :host {
-  /* Room the rival's trains and the quay take around the board. */
-  --around: 7.5rem;
+  /* Room the rival's trains and the quay take around the board (FleetPage keeps the same). */
+  --around: 8.5rem;
   --board: min(100cqw, 100cqh - var(--around), 40rem);
   container-type: size;
   display: grid;

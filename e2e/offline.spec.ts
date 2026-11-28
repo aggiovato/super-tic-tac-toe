@@ -85,7 +85,7 @@ async function savedMoves(page: Page, gameId: string): Promise<number> {
 async function againstComputer(page: Page, train: string): Promise<void> {
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('tab', { name: 'Players' }).click();
-  await page.getByRole('radio', { name: 'Against the computer' }).check();
+  await page.getByRole('radio', { name: 'Computer' }).check();
   await page.getByRole('radio', { name: train }).check();
   await page.getByRole('button', { name: 'Close settings' }).click();
 }
@@ -107,7 +107,7 @@ test('the app reopens offline and every game plays against the computer', async 
     await open.click();
   }
   await center.click();
-  await expect(page.getByText(/^Master played cell \d/)).toBeVisible();
+  await expect(page.getByText(/^Master played \d/)).toBeVisible();
 
   // The classic game at the intermediate level.
   await page.goto('/classic');
@@ -116,7 +116,7 @@ test('the app reopens offline and every game plays against the computer', async 
     .getByRole('button', { name: /^Cell \d, empty$/ })
     .first()
     .click();
-  await expect(page.getByText(/^Veteran played cell \d/)).toBeVisible();
+  await expect(page.getByText(/^Veteran played \d/)).toBeVisible();
 
   // Dots and Boxes at the beginner level.
   await page.goto('/dots');

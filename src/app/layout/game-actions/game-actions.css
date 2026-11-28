@@ -1,16 +1,27 @@
+/* Every action at the right, in every game (Ship Sink's Fire slot too), in the thumb's reach. */
 :host {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--spacing-stack-tight);
-}
-
-/* The next game always at the right, in every game (Ship Sink's Fire slot too): Undo, when there
-   is one, stays at the left. */
-.rematch {
-  margin-inline-start: auto;
 }
 
 :host([hidden]) {
   display: none;
+}
+
+/*
+ * Phones: the actions join the bottom bar, at the right of the floating games button (and left of
+ * the chat button online, `--dock-right`), so they never take room from the board.
+ */
+@media (max-width: 47.99rem) {
+  :host {
+    position: fixed;
+    right: calc(var(--spacing-gutter) + var(--dock-right, 0px));
+    bottom: calc(var(--spacing-stack-tight) + env(safe-area-inset-bottom));
+    z-index: 10;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-height: var(--spacing-fab);
+  }
 }

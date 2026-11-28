@@ -26,10 +26,10 @@ app-departure-board {
 }
 
 .why {
-  /* Fixed at two lines (Ship Sink's sentences are short): a change never moves the board below. */
   max-width: 60ch;
-  height: calc(2 * var(--text-body) * var(--text-body--line-height));
-  overflow: hidden;
+  /* Two lines kept in every game, in the text's own line height (so a phone's larger text
+     keeps them too); a longer sentence grows instead of running under what follows. */
+  min-height: 2lh;
   text-wrap: pretty;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
@@ -37,12 +37,4 @@ app-departure-board {
 
 .why.refused {
   color: var(--color-fg-strong);
-}
-
-/* The narrowest phones: a step smaller, so the longest sentence keeps to its two lines. */
-@media (max-width: 22.5rem) {
-  .why {
-    font-size: var(--text-caption);
-    height: calc(2 * var(--text-caption) * var(--text-body--line-height));
-  }
 }

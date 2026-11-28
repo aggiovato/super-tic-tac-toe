@@ -3,11 +3,15 @@
  * it: the rival's trains and the quay in battle, the note and the actions while placing.
  */
 :host {
-  --game-arena-min: calc(100vw - 2 * var(--spacing-gutter) + 7.5rem);
+  /* The rival's row (one line, about 1.5rem), the quay (about 5.5rem) and their gaps, with room
+     for a phone's larger text: what FleetBattle keeps around its board (--around). */
+  /* On a short phone the board also fits the height left by everything else on the page (about
+     21rem), so the page does not scroll; never below a 16.5rem board (cells of about 26px). */
+  --game-arena-min: max(25rem, min(100vw - 2 * var(--spacing-gutter) + 8.5rem, 100dvh - 21rem));
 }
 
 :host(.placing) {
-  --game-arena-min: calc(100vw - 2 * var(--spacing-gutter) + 5.5rem);
+  --game-arena-min: max(23.5rem, min(100vw - 2 * var(--spacing-gutter) + 5.5rem, 100dvh - 21rem));
 }
 
 /* The quay in the side column only on wide screens; phones stack it around the board. */

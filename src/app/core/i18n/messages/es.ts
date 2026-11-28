@@ -5,32 +5,27 @@ export const es: Messages = {
   langName: 'Español',
   flap: { free: 'LIBRE', wins: 'GANA', draw: 'TABLAS' },
   departureLabel: 'Siguiente turno',
-  opening:
-    'Gana quien cierre tres tableros en línea. La casilla que juegues decide en qué tablero juega tu rival. Empieza donde quieras.',
-  forced: (mover, cell, next) =>
-    `${mover} jugó la casilla ${cell}, así que ${next} juega en el tablero ${cell}.`,
-  freeChoice: (mover, cell, next) =>
-    `${mover} jugó la casilla ${cell}, pero el tablero ${cell} está cerrado: ${next} elige tablero.`,
+  opening: 'Cierra tres tableros en línea. Tu casilla elige el tablero del rival.',
+  forced: (mover, cell, next) => `${mover} jugó la ${cell}: ${next} va al tablero ${cell}.`,
+  freeChoice: (mover, cell, next) => `${mover} jugó la ${cell}, tablero cerrado: ${next} elige.`,
   preview: (next, board) =>
-    board === null
-      ? `Si juegas aquí, ${next} elegirá tablero.`
-      : `Si juegas aquí, ${next} irá al tablero ${board}.`,
+    board === null ? `Aquí, ${next} elige tablero.` : `Aquí, ${next} va al tablero ${board}.`,
   rejected: (reason, board) => {
     switch (reason) {
       case 'wrong-board':
-        return `Ahora toca jugar en el tablero ${board ?? ''}.`;
+        return `Juega en el tablero ${board ?? ''}.`;
       case 'board-closed':
-        return 'Ese tablero ya está cerrado: elige uno abierto.';
+        return 'Tablero cerrado: elige otro.';
       case 'cell-occupied':
-        return 'Esa casilla ya está ocupada.';
+        return 'Casilla ocupada.';
       case 'game-over':
-        return 'La partida ha terminado: pulsa Otra partida para seguir.';
+        return 'La partida terminó.';
       case 'invalid-coordinates':
-        return 'Esa jugada no existe en el tablero.';
+        return 'Jugada no válida.';
     }
   },
-  won: (winner) => `${winner} gana con tres tableros en línea.`,
-  drawn: 'Tablas: todos los tableros están cerrados y nadie hizo línea.',
+  won: (winner) => `${winner} gana: tres tableros en línea.`,
+  drawn: 'Tablas: nadie hizo línea.',
   status: {
     forced: (next, board) => `Turno de ${next}. Debe jugar en el tablero ${board}.`,
     free: (next) => `Turno de ${next}. Puede elegir cualquier tablero abierto.`,
@@ -55,16 +50,13 @@ export const es: Messages = {
   undo: 'Deshacer',
   howToPlay: {
     title: 'Cómo se juega',
-    intro: 'Un tres en raya hecho de nueve tres en raya.',
-    board:
-      'Haz tres en raya dentro de un tablero pequeño y es tuyo. Si se llena sin línea, queda en tablas y no es de nadie.',
-    destination:
-      'Tu casilla elige el tablero de tu rival: la de arriba a la derecha le manda al de arriba a la derecha.',
-    target:
-      'Juega siempre en el tablero marcado en naranja. Si te mandan a uno ya cerrado, eliges tú cualquier tablero abierto.',
-    win: 'Gana la partida quien consiga tres tableros en línea.',
-    guide: 'El letrero de arriba te dice en todo momento a quién le toca y dónde.',
-    practise: 'Practica con un reto táctico',
+    intro: 'Nueve tres en raya en uno.',
+    board: 'Haz tres en raya en un tablero pequeño y es tuyo. Lleno sin línea, no es de nadie.',
+    destination: 'Tu casilla elige el tablero del rival: la de la esquina, a la misma esquina.',
+    target: 'Juega en el tablero naranja. Si te mandan a uno cerrado, eliges tú.',
+    win: 'Gana quien cierre tres tableros en línea.',
+    guide: 'El letrero de arriba dice a quién le toca y dónde.',
+    practise: 'Practicar un reto',
     play: 'Jugar',
     skip: 'Saltar',
   },
@@ -73,30 +65,30 @@ export const es: Messages = {
     picker: 'Reto',
     levels: { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' },
     solvedMark: ' ✓',
-    goal: 'Juegas con X contra el rival (O). Mándalo a un tablero donde cualquier jugada suya te regale la partida: ganas en dos jugadas.',
+    goal: 'Juegas con X. Manda al rival donde cualquier jugada te dé la partida: ganas en dos.',
     findKey: 'Busca la jugada clave.',
-    defending: 'El rival busca una salida…',
-    finish: '¡Esa era! El rival no tiene salida: cierra la partida.',
+    defending: 'El rival busca salida…',
+    finish: '¡Esa era! Remata la partida.',
     saved: (board, cell) =>
-      `El rival se salvaría jugando en el tablero ${board}, casilla ${cell}. Prueba otra jugada.`,
-    missed: 'Tenías la partida y se escapó: había una jugada que ganaba. Reinténtalo.',
+      `El rival se salva en el tablero ${board}, casilla ${cell}. Prueba otra.`,
+    missed: 'Había una jugada ganadora. Reinténtalo.',
     solved: '¡Reto resuelto!',
     retry: 'Reintentar',
     next: 'Siguiente reto',
-    exit: 'Volver a la partida',
+    exit: 'Volver',
   },
   classic: {
     flapTurn: 'JUEGA',
-    opening: 'Tres en raya: el primero que consiga tres en línea gana. Empieza X.',
-    played: (mover, cell) => `${mover} jugó la casilla ${cell}.`,
-    won: (winner) => `${winner} gana con tres en línea.`,
-    drawn: 'Tablas: el tablero está lleno y nadie hizo línea.',
+    opening: 'Tres en línea gana. Empieza X.',
+    played: (mover, cell) => `${mover} jugó la ${cell}.`,
+    won: (winner) => `${winner} gana: tres en línea.`,
+    drawn: 'Tablas: tablero lleno.',
     rejected: (reason) =>
       reason === 'cell-occupied'
-        ? 'Esa casilla ya está ocupada.'
+        ? 'Casilla ocupada.'
         : reason === 'game-over'
-          ? 'La partida ha terminado: pulsa Otra partida para seguir.'
-          : 'Esa jugada no existe en el tablero.',
+          ? 'La partida terminó.'
+          : 'Jugada no válida.',
     status: {
       turn: (next) => `Turno de ${next}.`,
       won: (winner) => `Partida terminada. Gana ${winner}.`,
@@ -106,25 +98,24 @@ export const es: Messages = {
     cell: (cell, mark) => `Casilla ${cell}, ${mark ?? 'vacía'}`,
   },
   save: {
-    quota: 'No queda espacio en este dispositivo para guardar la partida.',
-    failed: 'No se pudo guardar la partida.',
-    unavailable: 'Este navegador no guarda partidas: esta se perderá al cerrar.',
-    conflict: 'Esta partida siguió en otra pestaña.',
+    quota: 'Sin espacio para guardar.',
+    failed: 'No se pudo guardar.',
+    unavailable: 'Este navegador no guarda partidas.',
+    conflict: 'Partida abierta en otra pestaña.',
     retry: 'Reintentar',
     reload: 'Recargar',
   },
   update: {
-    available: 'Hay una versión nueva de la app.',
+    available: 'Hay una versión nueva.',
     apply: 'Actualizar',
-    unsaved:
-      'Hay una versión nueva, pero la partida no está guardada: si actualizas, se perderán las últimas jugadas.',
-    applyAnyway: 'Actualizar igualmente',
+    unsaved: 'Versión nueva: si actualizas, pierdes las jugadas sin guardar.',
+    applyAnyway: 'Actualizar igual',
     applying: 'Actualizando…',
   },
   history: {
     open: 'Historial',
     title: (game) => `Historial de ${game}`,
-    back: 'Volver a la partida',
+    back: 'Volver',
     sections: 'Partes del historial',
     results: 'Resultados',
     byLevel: 'Contra la máquina',
@@ -163,21 +154,20 @@ export const es: Messages = {
   },
   dots: {
     flapTurn: 'JUEGA',
-    opening:
-      'Traza una línea entre dos puntos vecinos. Quien cierra una caja se la queda y vuelve a jugar.',
+    opening: 'Une dos puntos. Quien cierra una caja repite.',
     drew: (mover) => `${mover} trazó una línea.`,
     closed: (mover, boxes) =>
       boxes === 1
-        ? `${mover} cerró una caja y vuelve a jugar.`
-        : `${mover} cerró ${boxes} cajas y vuelve a jugar.`,
-    won: (winner, theirs, others) => `${winner} gana por ${theirs} cajas a ${others}.`,
-    drawn: 'Tablas: las mismas cajas para cada uno.',
+        ? `${mover} cierra una caja y repite.`
+        : `${mover} cierra ${boxes} cajas y repite.`,
+    won: (winner, theirs, others) => `${winner} gana ${theirs} a ${others}.`,
+    drawn: 'Tablas.',
     rejected: (reason) =>
       reason === 'line-taken'
-        ? 'Esa línea ya está trazada.'
+        ? 'Línea ya trazada.'
         : reason === 'game-over'
-          ? 'La partida ha terminado: pulsa Otra partida para seguir.'
-          : 'Esa línea no existe en el tablero.',
+          ? 'La partida terminó.'
+          : 'Línea no válida.',
     status: {
       turn: (next) => `Turno de ${next}.`,
       won: (winner) => `Partida terminada. Gana ${winner}.`,
@@ -191,15 +181,15 @@ export const es: Messages = {
         : `Línea vertical, columna ${col}, puntos ${row} y ${row + 1}`) +
       (owner ? `, de ${owner}` : ', libre'),
     size: 'Tablero',
-    sizeName: (boxes) => `${boxes}×${boxes} cajas`,
-    confirmSize: 'Cambiar y borrar marcador',
+    sizeName: (boxes) => `${boxes}×${boxes}`,
+    confirmSize: 'Cambiar y borrar',
     howToPlay: {
       title: 'Cómo se juega',
-      intro: 'Puntos y cajas: gana quien cierre más cajas.',
-      draw: 'En tu turno, traza una línea entre dos puntos vecinos, en horizontal o en vertical.',
-      close: 'Si tu línea cierra el cuarto lado de una caja, es tuya y vuelves a jugar.',
-      careful: 'Ojo con el tercer lado: le dejas la caja a tu rival.',
-      win: 'Cuando se trazan todas las líneas, gana quien tenga más cajas.',
+      intro: 'Gana quien cierre más cajas.',
+      draw: 'En tu turno, une dos puntos vecinos.',
+      close: 'Si cierras el cuarto lado de una caja, es tuya y repites.',
+      careful: 'Ojo con el tercer lado: regalas la caja.',
+      win: 'Sin líneas libres, gana quien tenga más cajas.',
     },
   },
   fleet: {
@@ -212,49 +202,48 @@ export const es: Messages = {
       won: 'VICTORIA',
       lost: 'DERROTA',
     },
-    placing: 'Toca un barco y después su nuevo sitio; gíralo o pulsa Al azar, y confirma.',
-    waitingFleet: (rival) => `Esperando a que ${rival} coloque su flota.`,
-    yourTurn: 'Tu turno: elige una casilla de las aguas enemigas.',
-    rivalTurn: (rival) => `Dispara ${rival}: espera tu turno.`,
+    placing: 'Toca un barco y su nuevo sitio. Gira, baraja y confirma.',
+    waitingFleet: (rival) => `${rival} coloca su flota…`,
+    yourTurn: 'Tu turno: dispara.',
+    rivalTurn: (rival) => `Dispara ${rival}…`,
     yourMiss: (cell) => `${cell}: agua.`,
-    aiming: (cell) => `Apuntas a ${cell}. Toca otra vez o pulsa Disparar.`,
-    aimingAfterMiss: (rival, missed, cell) =>
-      `${rival} falló en ${missed}. Apuntas a ${cell}: toca otra vez o pulsa Disparar.`,
-    pending: (cell) => `Disparo a ${cell} en camino…`,
+    aiming: (cell) => `Apuntas a ${cell}: toca otra vez.`,
+    aimingAfterMiss: (rival, missed, cell) => `${rival}: agua en ${missed}. Apuntas a ${cell}.`,
+    pending: (cell) => `Disparo a ${cell}…`,
     yourShot: (cell, outcome, ship) =>
       outcome === 'water'
-        ? `${cell}: agua. Turno del rival.`
+        ? `${cell}: agua.`
         : outcome === 'hit'
-          ? `${cell}: tocado. Vuelves a disparar.`
-          : `${cell}: ¡hundido! Era su ${ship}. Vuelves a disparar.`,
+          ? `${cell}: tocado. Repites.`
+          : `${cell}: ¡${ship} hundido! Repites.`,
     rivalShot: (rival, cell, outcome, ship) =>
       outcome === 'water'
-        ? `${rival} dispara a ${cell}: agua. Tu turno.`
+        ? `${rival}: agua en ${cell}. Tu turno.`
         : outcome === 'hit'
-          ? `${rival} te toca en ${cell} y vuelve a disparar.`
-          : `${rival} hunde tu ${ship} en ${cell} y vuelve a disparar.`,
-    won: (rival) => `Has hundido toda la flota de ${rival}.`,
-    lost: (rival) => `${rival} ha hundido toda tu flota.`,
+          ? `${rival} te toca en ${cell}.`
+          : `${rival} hunde tu ${ship}.`,
+    won: (rival) => `¡Hundiste la flota de ${rival}!`,
+    lost: (rival) => `${rival} hundió tu flota.`,
     rejected: (reason) =>
       reason === 'already-shot'
-        ? 'Ya disparaste a esa casilla.'
+        ? 'Ya disparaste ahí.'
         : reason === 'game-over'
-          ? 'La partida ha terminado: pulsa Otra partida para seguir.'
+          ? 'La partida terminó.'
           : reason === 'invalid-fleet'
-            ? 'Esa flota no vale: revisa que ningún barco toque a otro.'
+            ? 'Flota no válida: hay barcos que se tocan.'
             : reason === 'pending'
-              ? 'Espera a saber qué hizo tu último disparo.'
+              ? 'Espera tu último disparo.'
               : reason === 'placing'
-                ? 'Aún falta colocar alguna flota.'
-                : 'Esa jugada no vale ahora.',
+                ? 'Falta colocar una flota.'
+                : 'Ahora no.',
     problem: (problem) =>
       problem === 'touching'
-        ? 'Los barcos no pueden tocarse, ni en diagonal.'
+        ? 'Los barcos no se tocan, ni en diagonal.'
         : problem === 'overlap'
-          ? 'Dos barcos no caben en la misma casilla.'
+          ? 'Dos barcos en una casilla.'
           : problem === 'out-of-bounds'
-            ? 'El barco se sale del tablero.'
-            : 'Faltan barcos en la flota.',
+            ? 'Se sale del tablero.'
+            : 'Faltan barcos.',
     ships: {
       carrier: 'portaaviones',
       battleship: 'acorazado',
@@ -285,21 +274,21 @@ export const es: Messages = {
         ? `${ship}, ${length} casillas, hundido`
         : `${ship}, ${length} casillas${hits > 0 ? `, ${hits} tocadas` : ''}`,
     fire: 'Disparar',
-    lookAtOwn: 'Ver tus aguas en grande',
-    lookAtRival: 'Volver a las aguas enemigas',
+    lookAtOwn: 'Ver tus aguas',
+    lookAtRival: 'Ver aguas enemigas',
     shuffle: 'Al azar',
     rotate: 'Girar',
-    confirmFleet: 'Confirmar flota',
-    awaitingRival: 'Ordena tu flota: podrás confirmarla cuando entre el rival.',
+    confirmFleet: 'Confirmar',
+    awaitingRival: 'Confirma cuando entre el rival.',
     selected: (ship) => `${ship[0]?.toUpperCase() ?? ''}${ship.slice(1)} seleccionado`,
     howToPlay: {
       title: 'Cómo se juega',
-      intro: 'Hundir la flota: gana quien hunda primero los cinco barcos del rival.',
+      intro: 'Gana quien hunda primero la flota rival.',
       place:
-        'Coloca tu flota de 5, 4, 3, 3 y 2 casillas. Los barcos no se tocan, ni en diagonal: la zona rayada marca dónde no cabe otro.',
-      fire: 'En tu turno, toca una casilla de las aguas enemigas para apuntar y otra vez para disparar: agua, tocado o hundido.',
-      again: 'Si tocas o hundes un barco, vuelves a disparar. Con agua, pasa el turno.',
-      win: 'Hunde los cinco barcos del rival antes de que hunda los tuyos.',
+        'Coloca barcos de 5, 4, 3, 3 y 2. No se tocan, ni en diagonal: lo rayado está prohibido.',
+      fire: 'Toca una casilla enemiga para apuntar y otra vez para disparar.',
+      again: 'Si tocas, repites. Con agua, pasa el turno.',
+      win: 'Hunde sus cinco barcos antes que él los tuyos.',
     },
   },
   games: { 'super-3t': 'Super 3T', classic: 'Clásico', dots: 'Cajas', fleet: 'Ship Sink' },
@@ -308,15 +297,12 @@ export const es: Messages = {
     open: (unread) => (unread > 0 ? `Chat, ${unread} sin leer` : 'Chat'),
     title: 'Chat',
     close: 'Cerrar',
-    empty: 'Aún no hay mensajes. Escribe al rival.',
-    placeholder: 'Escribe un mensaje',
+    empty: 'Aún no hay mensajes.',
+    placeholder: 'Mensaje',
     send: 'Enviar',
     left: (count) => (count === 1 ? 'Queda 1 carácter' : `Quedan ${count} caracteres`),
     sending: 'Enviando…',
-    refused: (reason) =>
-      reason === 'too-fast'
-        ? 'No enviado: demasiados seguidos.'
-        : 'No enviado: el mensaje no vale.',
+    refused: (reason) => (reason === 'too-fast' ? 'No enviado: muy seguidos.' : 'No enviado.'),
     retry: 'Reintentar',
     discard: 'Descartar',
     you: 'Tú',
@@ -327,37 +313,35 @@ export const es: Messages = {
     title: 'Online',
     room: 'Sala',
     roomState: (note) => (note === null ? 'Sala: todo en orden' : `Sala: ${note}`),
-    invite: 'Invitar a alguien online',
-    inviteHint:
-      'Crea una sala privada y comparte su enlace: la partida se juega en dos dispositivos.',
+    invite: 'Invitar online',
+    inviteHint: 'Una sala privada: comparte su enlace.',
     creating: 'Creando sala…',
-    createFailed: 'No se pudo crear la sala. Comprueba la conexión y prueba otra vez.',
+    createFailed: 'No se pudo crear la sala.',
     you: 'Tú',
     rival: 'Rival',
-    waitingHint: 'Comparte este enlace para que se una:',
+    waitingHint: 'Comparte el enlace:',
     link: 'Enlace de la sala',
-    share: 'Compartir enlace',
-    copy: 'Copiar enlace',
-    copied: 'Enlace copiado',
+    share: 'Compartir',
+    copy: 'Copiar',
+    copied: 'Copiado',
     shareText: (game) => `¿Una partida de ${game}?`,
     connecting: 'Conectando…',
     reconnecting: 'Sin conexión. Reintentando…',
-    rivalAway: 'Tu rival se ha desconectado. Le esperamos.',
-    leave: 'Salir de la sala',
+    rivalAway: 'Rival desconectado. Esperando…',
+    leave: 'Salir',
     retry: 'Reintentar',
-    playHere: 'Jugar en este dispositivo',
-    left: 'Saliste de esta sala.',
-    leftHint:
-      'Tu asiento sigue guardado mientras la sala exista. Al volver, tu rival te verá conectado.',
-    rejoin: 'Volver a la sala',
+    playHere: 'Jugar aquí',
+    left: 'Saliste de la sala.',
+    leftHint: 'Tu asiento sigue guardado.',
+    rejoin: 'Volver',
     here: 'conectado',
     away: 'sin conexión',
-    notYet: 'aún no ha entrado',
+    notYet: 'sin entrar',
     problems: {
-      missing: 'Esta sala no existe. Puede que el enlace esté incompleto.',
-      full: 'Esta sala ya tiene dos jugadores.',
-      expired: 'La sala caducó tras una semana sin jugar.',
-      unreachable: 'No hay conexión con el servidor.',
+      missing: 'Esta sala no existe.',
+      full: 'La sala está llena.',
+      expired: 'La sala caducó.',
+      unreachable: 'Sin conexión con el servidor.',
     },
   },
   library: {
@@ -368,10 +352,10 @@ export const es: Messages = {
     show: 'Mostrar juegos',
     playing: 'En juego',
     blurbs: {
-      'super-3t': 'Nueve tableros en uno: cada jugada decide dónde juega el rival.',
-      classic: 'El tres en raya de siempre, contra otra persona o la máquina.',
-      dots: 'Une puntos, cierra cajas y vuelve a jugar.',
-      fleet: 'Hunde la flota rival antes de que hunda la tuya.',
+      'super-3t': 'Nueve tableros: tu jugada elige el del rival.',
+      classic: 'El tres en raya de siempre.',
+      dots: 'Une puntos y cierra cajas.',
+      fleet: 'Hunde la flota rival.',
     },
   },
   settings: {
@@ -379,26 +363,26 @@ export const es: Messages = {
     title: 'Ajustes',
     close: 'Cerrar ajustes',
     mode: '¿Contra quién?',
-    modes: { local: 'Dos personas', computer: 'Contra la máquina' },
-    onlineMode: 'Sala online',
-    level: 'Nivel del rival',
+    modes: { local: 'A dos', computer: 'Máquina' },
+    onlineMode: 'Online',
+    level: 'Nivel',
     levels: { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' },
     players: 'Nombres',
-    playerName: (index) => `Nombre del jugador ${index}`,
+    playerName: (index) => `Jugador ${index}`,
     language: 'Idioma',
     motion: 'Animaciones',
     motionSystem: 'Como el sistema',
     motionFull: 'Completas',
     motionReduced: 'Reducidas',
-    autoZoom: 'Abrir el tablero obligatorio',
-    autoZoomHint: 'En pantallas estrechas, tras cada jugada.',
+    autoZoom: 'Abrir el tablero obligado',
+    autoZoomHint: 'En móvil, tras cada jugada.',
     hints: 'Ayudas',
-    hintsHint: 'Números de casilla y adónde enviarías al rival.',
+    hintsHint: 'Números y destino de tu jugada.',
     design: 'Diseño',
-    designs: { departures: 'Salidas', 'departures-contrast': 'Salidas · alto contraste' },
+    designs: { departures: 'Salidas', 'departures-contrast': 'Alto contraste' },
     newSeries: 'Nueva serie',
-    confirmNewSeries: 'Borrar marcador y empezar',
-    confirmModeChange: 'Cambiar y borrar marcador',
+    confirmNewSeries: 'Borrar y empezar',
+    confirmModeChange: 'Cambiar y borrar',
     howToPlay: 'Cómo se juega',
     challenges: 'Retos tácticos',
     sections: 'Secciones de ajustes',

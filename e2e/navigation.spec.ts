@@ -61,7 +61,7 @@ test('a game comes back from its history with its moves already on the first ren
       }
     }).observe(document.body, { subtree: true, childList: true, attributes: true });
   });
-  await page.getByRole('button', { name: 'Back to the game' }).click();
+  await page.getByRole('button', { name: 'Back' }).click();
   await expect(cell).toHaveAccessibleName(/^Cell 5, X/);
   const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
   expect(seen.length).toBeGreaterThan(0);

@@ -15,6 +15,10 @@ new version and date.
 - The button after a game reads "Otra partida" (not "Revancha", the loser's word) and sits at the
   right in every game.
 - A closed box in Cajas is a hatch in its player's ink instead of a dark tile.
+- On phones every game ends in the same bottom bar (games at the left, Undo and "Otra partida"
+  at the right), the player cards use one figure size, and pages fit the screen without scrolling
+  down to about 745px tall, even with the phone's text enlarged.
+- Shorter texts everywhere, in both languages ("Máquina" instead of "Contra la máquina").
 - Classic and Cajas no longer repeat whose turn it is in the sentence: the departure row and the
   turn tag already say it.
 

@@ -80,9 +80,14 @@
  */
 @media (max-width: 47.99rem) and (orientation: portrait) and (max-height: 53.75rem) {
   .game {
-    --text-flap: clamp(1.75rem, 9vw, 2.25rem);
+    --text-flap: clamp(1.5rem, 8vw, 2rem);
     gap: var(--spacing-stack-tight);
     padding-block: var(--spacing-stack-tight);
+  }
+
+  /* The sentence a step smaller, still two lines kept (every game's status reads it). */
+  .departures {
+    --text-body: 1rem;
   }
 }
 
@@ -126,12 +131,17 @@
   display: none;
 }
 
-/* Phones tall enough for the floating buttons (games; the chat online): the end of the page is
-   kept clear for them. Shorter phones keep the games in the masthead and the chat in the flow. */
-@media (max-width: 47.99rem) and (min-height: 47.5rem) {
+/* Online, the chat button holds the bottom bar's right end: the actions sit to its left. */
+.game.with-chat {
+  --dock-right: calc(var(--spacing-fab) + var(--spacing-stack-tight));
+}
+
+/* Phones: the end of the page is kept clear for the bottom bar (games at the left; the game's
+   actions, and the chat online, at the right). */
+@media (max-width: 47.99rem) {
   .game {
     padding-bottom: calc(
-      var(--spacing-fab) + 2 * var(--spacing-stack-tight) + env(safe-area-inset-bottom)
+      var(--spacing-fab) + 1.5 * var(--spacing-stack-tight) + env(safe-area-inset-bottom)
     );
   }
 }

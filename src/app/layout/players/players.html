@@ -21,7 +21,7 @@
           <!-- The game's own figure leads, in the player's ink; the series steps back beside it. -->
           <span class="series">
             <span class="series-label" aria-hidden="true">{{ stat()?.label }}</span>
-            <span class="stat text-score">
+            <span class="stat">
               <span class="sr-only">{{
                 stat()?.label + ': ' + figure.digits.join('') + ', '
               }}</span>
@@ -45,7 +45,7 @@
             </span>
           </span>
         } @else {
-          <span class="digits text-score">
+          <span class="digits">
             <span class="sr-only">{{ card.digits.join('') }}</span>
             @for (digit of card.digits; track $index) {
               <app-split-flap [char]="digit" [index]="$index" [maxSteps]="10" />

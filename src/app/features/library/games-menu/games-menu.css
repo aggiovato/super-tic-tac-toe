@@ -98,12 +98,11 @@
 }
 
 /*
- * Phones tall enough for it: the way to the games is a floating pill at the bottom left, "Juegos"
- * with its icon, in the chat button's material (Charcoal, hairline edge, panel lift), in the thumb's
- * reach; the page keeps room for it at its end. Shorter phones keep it in the masthead, where it
- * never covers the players.
+ * Phones: the way to the games is a floating pill at the bottom left, "Juegos" with its icon, in
+ * the chat button's material (Charcoal, hairline edge, panel lift), in the thumb's reach; the page
+ * keeps room for it at its end, so it never covers the players.
  */
-@media (max-width: 47.99rem) and (min-height: 47.5rem) {
+@media (max-width: 47.99rem) {
   .toggle {
     position: fixed;
     left: var(--spacing-gutter);
@@ -118,13 +117,6 @@
     box-shadow: var(--shadow-panel);
     color: var(--color-fg-strong);
     font-size: var(--text-caption);
-  }
-}
-
-/* The masthead button names itself where there is room (above 30rem), as before. */
-@media (max-width: 30rem) and (max-height: 47.49rem) {
-  .label {
-    display: none;
   }
 }
 

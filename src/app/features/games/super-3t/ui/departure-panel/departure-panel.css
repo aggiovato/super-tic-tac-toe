@@ -9,10 +9,10 @@
 }
 
 .why {
-  /* Fixed height: a preview or refusal replacing the sentence never moves anything below. */
   max-width: 60ch;
-  height: calc(3 * var(--text-body) * var(--text-body--line-height));
-  overflow: hidden;
+  /* Two lines kept in every game, in the text's own line height (so a phone's larger text
+     keeps them too); a longer sentence grows instead of running under what follows. */
+  min-height: 2lh;
   text-wrap: pretty;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);

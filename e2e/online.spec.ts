@@ -72,8 +72,8 @@ test('two browsers play online, lose the connection, retry and converge on one r
   await host.page.goto('/classic');
   await host.page.getByRole('button', { name: 'Settings' }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
-  await host.page.getByRole('radio', { name: 'Online room' }).check();
-  await host.page.getByRole('button', { name: 'Invite someone online' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/classic\/online\/[0-9a-f]{64}$/);
   await expect(online(host.page)).toContainText(/Rival\s*not in yet/);
   // Nobody plays before the rival is in: the board takes no move meanwhile.
@@ -119,7 +119,7 @@ test('two browsers play online, lose the connection, retry and converge on one r
   // The guest leaves (the tab closes) and the host sees it; the link brings them back to their
   // own seat, with the result counted once.
   await guest.page.close();
-  await roomSays(host.page, 'Your rival lost the connection. Waiting for them.');
+  await roomSays(host.page, 'Rival offline. Waiting…');
   guest.page = await guest.context.newPage();
   await guest.page.goto(link);
   await expect(status(guest.page)).toHaveText('Game over. X wins.');
@@ -144,7 +144,7 @@ test('an invitation to a room that does not exist says so and offers local play'
 }) => {
   await page.goto(`/classic/online/${'0'.repeat(64)}`);
   await expect(online(page)).toContainText('This room does not exist.');
-  await online(page).getByRole('link', { name: 'Play on this device' }).click();
+  await online(page).getByRole('link', { name: 'Play here' }).click();
   await expect(page).toHaveURL(/\/classic$/);
 });
 
@@ -156,8 +156,8 @@ test('the history opens over a room; coming back to a room left asks first, leav
   await host.page.goto('/classic');
   await host.page.getByRole('button', { name: 'Settings' }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
-  await host.page.getByRole('radio', { name: 'Online room' }).check();
-  await host.page.getByRole('button', { name: 'Invite someone online' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/classic\/online\//);
   const link = host.page.url();
   await guest.page.goto(link);
@@ -174,18 +174,18 @@ test('the history opens over a room; coming back to a room left asks first, leav
   await host.page.getByRole('button', { name: 'Games' }).click();
   await host.page.getByRole('link', { name: /^Boxes/ }).click();
   await expect(host.page).toHaveURL(/\/dots$/);
-  await roomSays(guest.page, 'Your rival lost the connection. Waiting for them.');
+  await roomSays(guest.page, 'Rival offline. Waiting…');
   await host.page.goBack();
-  await expect(online(host.page)).toContainText('You left this room.');
+  await expect(online(host.page)).toContainText('You left the room.');
   await expect(cell(host.page, 0)).toBeDisabled();
-  await online(host.page).getByRole('button', { name: 'Back to the room' }).click();
+  await online(host.page).getByRole('button', { name: 'Back' }).click();
   await expect(allWell(guest.page)).toBeVisible();
   await cell(host.page, 4).click();
   await expect(cell(guest.page, 4)).toHaveAccessibleName(/^Cell 5, X/);
 
   // "Leave the room" replaces its entry: the back button does not reopen it.
   await openRoom(host.page);
-  await online(host.page).getByRole('link', { name: 'Leave the room' }).click();
+  await online(host.page).getByRole('link', { name: 'Leave' }).click();
   await expect(host.page).toHaveURL(/\/classic$/);
   await host.page.goBack();
   await expect(host.page).not.toHaveURL(/online/);
@@ -206,11 +206,11 @@ test('two browsers play ship sink online: both place at once and neither sees th
   await host.page.goto('/fleet');
   await host.page.getByRole('button', { name: 'Settings' }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
-  await host.page.getByRole('radio', { name: 'Online room' }).check();
-  await host.page.getByRole('button', { name: 'Invite someone online' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/fleet\/online\/[0-9a-f]{64}$/);
   // The fleet can be arranged while the rival is on the way, but not confirmed.
-  await expect(host.page.getByRole('button', { name: 'Confirm fleet' })).toBeDisabled();
+  await expect(host.page.getByRole('button', { name: 'Confirm' })).toBeDisabled();
   const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
   await guest.page.goto(link);
   for (const { page } of [host, guest]) {
@@ -220,10 +220,10 @@ test('two browsers play ship sink online: both place at once and neither sees th
   // Both confirm their fleets, one right after the other: neither has to wait for the other.
   // Both place at once: no one's turn to tag. Once the host has placed, only the guest may move,
   // and the score says so on each device.
-  await host.page.getByRole('button', { name: 'Confirm fleet' }).click();
+  await host.page.getByRole('button', { name: 'Confirm' }).click();
   await expect(host.page.locator('app-players .turn.on')).toHaveText('THEIR TURN');
   await expect(guest.page.locator('app-players .turn.on')).toHaveText('YOUR TURN');
-  await guest.page.getByRole('button', { name: 'Confirm fleet' }).click();
+  await guest.page.getByRole('button', { name: 'Confirm' }).click();
   for (const { page } of [host, guest]) {
     await expect(enemy(page)).toBeVisible();
     // The rival's fleet is nowhere on the page: no cell of the enemy waters shows a ship.
@@ -235,7 +235,7 @@ test('two browsers play ship sink online: both place at once and neither sees th
   await a1.click();
   await a1.click();
   await expect(a1).toHaveAccessibleName(/^A1, (miss|hit)$/);
-  await expect(why(guest.page)).toHaveText(/^Rival (fires at|hits you at) A1/);
+  await expect(why(guest.page)).toHaveText(/^Rival (misses at|hits you at) A1/);
   // The guest cannot fire out of turn when the host hit: its waters stay untouched.
   if ((await a1.getAttribute('aria-label'))?.endsWith('hit')) {
     await expect(enemy(guest.page).getByRole('button', { name: /, (miss|hit)$/ })).toHaveCount(0);
@@ -253,15 +253,15 @@ test('two browsers chat in a room: unread on the button, the talk kept across a 
   const fab = (page: Page) => page.getByRole('button', { name: /^Chat/ });
   const chat = (page: Page) => page.getByRole('dialog', { name: 'Chat' });
   const write = async (page: Page, text: string) => {
-    await chat(page).getByRole('textbox', { name: 'Write a message' }).fill(text);
-    await chat(page).getByRole('textbox', { name: 'Write a message' }).press('Enter');
+    await chat(page).getByRole('textbox', { name: 'Message' }).fill(text);
+    await chat(page).getByRole('textbox', { name: 'Message' }).press('Enter');
   };
 
   await host.page.goto('/classic');
   await host.page.getByRole('button', { name: 'Settings' }).click();
   await host.page.getByRole('tab', { name: 'Players' }).click();
-  await host.page.getByRole('radio', { name: 'Online room' }).check();
-  await host.page.getByRole('button', { name: 'Invite someone online' }).click();
+  await host.page.getByRole('radio', { name: 'Online' }).check();
+  await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/classic\/online\/[0-9a-f]{64}$/);
   const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
   await guest.page.goto(link);
@@ -282,7 +282,7 @@ test('two browsers chat in a room: unread on the button, the talk kept across a 
   await write(host.page, 'Deal');
   await expect(chat(guest.page).getByText('Deal')).toBeVisible();
   // The Send button sends too; a tap outside the ticket closes it, as Close does.
-  await chat(host.page).getByRole('textbox', { name: 'Write a message' }).fill('My move first');
+  await chat(host.page).getByRole('textbox', { name: 'Message' }).fill('My move first');
   await chat(host.page).getByRole('button', { name: 'Send' }).click();
   await expect(chat(guest.page).getByText('My move first')).toBeVisible();
   await host.page.mouse.click(4, 4);
