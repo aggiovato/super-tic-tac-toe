@@ -120,5 +120,7 @@ jobs:
           if [ ! -s "$RUNNER_TEMP/database-url" ]; then
             exit 0
           fi
-          npx wrangler secret put DATABASE_URL --env preview --name "$WORKER" < "$RUNNER_TEMP/database-url"
+          # By name alone: with --env, wrangler would add the environment's suffix to it
+          # (super-3t-api-pr-N-preview) and make a Worker of that name.
+          npx wrangler secret put DATABASE_URL --name "$WORKER" < "$RUNNER_TEMP/database-url"
           rm "$RUNNER_TEMP/database-url"
