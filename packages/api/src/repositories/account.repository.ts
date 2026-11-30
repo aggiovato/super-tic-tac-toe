@@ -1,4 +1,13 @@
-import type { CreateUserOutcome, NewSession, SessionUser, User } from '../models';
+import type {
+  AliasOutcome,
+  AuthChallenge,
+  CreateUserOutcome,
+  EmailLink,
+  NewSession,
+  Passkey,
+  SessionUser,
+  User,
+} from '../models';
 
 /**
  * Where accounts are kept: users (unique by alias, without regard to case, and by email) and their
@@ -20,4 +29,17 @@ export interface AccountRepository {
   deleteSession(tokenHash: string): Promise<void>;
   /** Deletes the sessions expired at `now`; how many went. */
   deleteExpiredSessions(now: number): Promise<number>;
+  markEmailVerified(userId: string, now: number): Promise<void>;
+  /** Gives a user another alias unless someone else has it (the same one, recased, is theirs). */
+  setAlias(userId: string, alias: string): Promise<AliasOutcome>;
+  addPasskey(passkey: Passkey): Promise<void>;
+  passkeyById(id: string): Promise<Passkey | null>;
+  /** Records a sign-in with a passkey: its authenticator's new counter and when. */
+  usePasskey(id: string, counter: number, now: number): Promise<void>;
+  saveChallenge(challenge: AuthChallenge): Promise<void>;
+  /** Removes and returns a challenge still valid at `now`; null if gone, taken or expired. */
+  takeChallenge(id: string, now: number): Promise<AuthChallenge | null>;
+  saveEmailLink(link: EmailLink): Promise<void>;
+  /** Uses a link once: returns it if it was unused and valid at `now`, null otherwise. */
+  takeEmailLink(tokenHash: string, now: number): Promise<EmailLink | null>;
 }

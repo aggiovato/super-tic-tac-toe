@@ -122,6 +122,42 @@ Rooms stay in their Durable Objects; a finished online game will be written here
 - **Locally**: `task db:dev` starts Postgres 17 in Podman on port 54329 (clear of a system one) and
   migrates it; `task db:stop` removes it.
 
+## Accounts' API (phase 9)
+
+`accountRoutes` (`src/controllers/accounts.controller.ts`) mounts `/api/auth` and `/api/me`;
+`AccountService` (`src/services/account.service.ts`) holds the use cases on `AccountRepository`,
+`PasskeyCeremonies` (`src/security/passkeys.ts`, the only file that knows `@simplewebauthn/server`)
+and a `Mailer` (`src/email/`: `BrevoMailer`, or `ConsoleMailer` without `BREVO_API_KEY`). Types and
+the alias and email rules both ends keep live in `@protocol` (`account.model.ts`, `isAlias`,
+`isEmailAddress`).
+
+| Route                                                  | Does                                                                                                                         |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/register/options` `{alias, email}`     | Checks both are valid and free (400, 409), then WebAuthn creation options and a `challengeId`                                |
+| `POST /api/auth/register` `{challengeId, response}`    | Verifies the new passkey, creates the account, opens a session                                                               |
+| `POST /api/auth/sign-in/options`                       | Request options for any passkey of the site (discoverable)                                                                   |
+| `POST /api/auth/sign-in` `{challengeId, response}`     | Verifies the passkey (401 if unknown or not verified), opens a session                                                       |
+| `POST /api/auth/link` `{email, purpose, alias?, lang}` | Emails a link (`sign-up` needs a free alias and email; `sign-in` answers 202 either way, sending only to an account's email) |
+| `POST /api/auth/link/open` `{token}`                   | Uses the link once (410 if used or expired): creates the account or signs in; the email is verified                          |
+| `POST /api/auth/sign-out`                              | Ends the session, clears the cookie                                                                                          |
+| `GET /api/me`                                          | The account (`Me`), or 401; renews the cookie once half its 30 days are gone                                                 |
+| `PATCH /api/me` `{alias}` / `DELETE /api/me`           | Renames / deletes the account (sessions and passkeys go; results keep the game)                                              |
+
+- **Session**: the cookie `__Host-session` (HttpOnly, Secure, SameSite=Lax, Path=/), a random
+  token whose SHA-256 is what `sessions` keeps; 30 days, renewed when under 15.
+- **Challenges** (`auth_challenges`) last 5 minutes and are taken once; **links** 15 minutes, once
+  (`takeEmailLink` is one `UPDATE … RETURNING`), to `<origin>/account/link?token=…`.
+- **Origin**: every `/api/auth` request and every change to `/api/me` must come from the app
+  (`relyingPartyOf`, `src/security/origins.ts`): `APP_ORIGIN` (production, pre),
+  `APP_ORIGIN_PATTERN` (PR previews, `pr-N-super-3t.*.workers.dev`) or localhost; 403 otherwise.
+  The origin is what passkeys are verified against and its host their RP ID.
+- **Limits**: `AUTH_REQUESTS`, 10 requests per client address and minute on `/api/auth` (429).
+- **No database** (no Hyperdrive or `DATABASE_URL`): 503. Locally, `task db:dev` and `task api:dev`;
+  links print in the Worker's log.
+- **Errors** are `{ error: AccountError }` with 400, 401, 403, 409, 410, 429 or 503.
+- CD gives each Worker `BREVO_API_KEY` as a secret (`deploy-api.yml`). The sender is
+  `Super 3T <no-reply@aggiovato.dev>`, authenticated in Brevo.
+
 ## Limits and heartbeat
 
 - `ROOM_REQUESTS` (a rate-limit binding): 20 `POST`s (create or join) per client address
@@ -147,6 +183,10 @@ Rooms stay in their Durable Objects; a finished online game will be written here
 - `test/domain/game-room-rules.spec.ts`: the pure rules for every game of the catalog, Ship Sink's
   placements at once, moves in the other's name, stored moves and each seat's view;
 - `test/protocol.spec.ts`: what a client may send.
+- `test/services/account.service.spec.ts`: the accounts' use cases on memory, faked passkey answers,
+  a mailbox and a test clock (`test/support/accounts.ts`);
+- `test/accounts.spec.ts`: the accounts' routes (cookie, origin, limits, 503) and their mount in
+  the Worker.
 
 `test/node/` runs in Node (`npm run test:node`, part of `npm run test`; `vitest.node.config.mts`,
 its own `tsconfig.json` with Node's types): `account-repository.contract.spec.ts` runs the accounts'

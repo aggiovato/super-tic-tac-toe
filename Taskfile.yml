@@ -36,8 +36,9 @@ tasks:
     desc: Stop the local Postgres (its data goes with it)
     cmds: [podman stop super3t-db]
   db:generate:
-    desc: A new migration from the accounts' schema (packages/api/src/db/schema.ts)
-    cmds: [npm run db:generate --workspace super3t-api]
+    desc: "A new migration from the accounts' schema (packages/api/src/db/schema.ts); name it: task db:generate -- --name <name>"
+    cmds:
+      - npm run db:generate --workspace super3t-api -- {{.CLI_ARGS}}
   api:dev:
     desc: The API Worker locally on port 8787 (wrangler dev); `task dev` proxies /api to it
     cmds:
