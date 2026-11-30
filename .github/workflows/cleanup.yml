@@ -1,7 +1,8 @@
 name: Cleanup
 
-# A closed (or merged) PR's own API Worker, super-3t-api-pr-N, is deleted with its rooms. Its app
-# version stays in Cloudflare's history but nothing serves it.
+# A closed (or merged) PR's own API Worker, super-3t-api-pr-N, is deleted with its rooms, and its
+# Neon branch pr-N with its accounts. Its app version stays in Cloudflare's history but nothing
+# serves it.
 on:
   pull_request:
     types: [closed]
@@ -33,3 +34,25 @@ jobs:
           else
             exit 1
           fi
+
+  database:
+    name: Delete the PR's database branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      BRANCH: pr-${{ github.event.pull_request.number }}
+    steps:
+      - name: Delete
+        run: |
+          if [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then
+            echo "::notice::Neon credentials not available; nothing to delete."; exit 0
+          fi
+          neon=(npx -y neonctl@9.10.1 --project-id "$NEON_PROJECT_ID")
+          # A PR that never deployed has no branch: that is not a failure.
+          if ! "${neon[@]}" branches get "$BRANCH" > /dev/null 2>&1; then
+            echo "::notice::$BRANCH does not exist."; exit 0
+          fi
+          "${neon[@]}" branches delete "$BRANCH"
+          echo "Deleted the database branch $BRANCH" >> "$GITHUB_STEP_SUMMARY"

@@ -35,7 +35,7 @@ three-level opponent. Later deliveries: offline PWA, private online rooms and ac
 
 ## Current phase
 
-**Phase 9 · Accounts: in progress.** First delivery: the launcher (`@launcher`, `/`), the screen every start lands on (the next trip and every game; links into a game or room skip it). Next: Neon Postgres, accounts with passkeys and an email link, identity in rooms, verified results and stats. Phase 8 shipped as v0.8.0: a chat between the two
+**Phase 9 · Accounts: in progress.** First delivery: the launcher (`@launcher`, `/`), the screen every start lands on (the next trip and every game; links into a game or room skip it). Second: the accounts' database (Drizzle schema and migrations, `AccountRepository` on Postgres and memory, tested on PGlite, `task db:dev`); Neon and Hyperdrive are wired next. Then accounts with passkeys and an email link, identity in rooms, verified results and stats. Phase 8 shipped as v0.8.0: a chat between the two
 players of an online room (free text, unmoderated, plain text only): `say`/`said`/`unsaid`/`chat` in
 `@protocol` with one text rule for both ends (`cleanChatText`), the room's `chat` table and a chat
 budget per socket in the API (`GameRoomService.say` decides a retry, a new message or a refusal in
@@ -75,6 +75,8 @@ Update this table when a phase closes.
 | `task e2e:ui`                      | Build + Playwright UI mode: run and replay each flow step by step                   |
 | `task e2e:headed`                  | Build + flows in a visible browser, one at a time, 300 ms per action (`SLOW_MO`)    |
 | `task api:dev`                     | The API Worker locally (`wrangler dev`) with its `GameRoom` Durable Object          |
+| `task db:dev` / `task db:stop`     | A local Postgres 17 (Podman, port 54329), migrated / removed                        |
+| `task db:generate`                 | A new SQL migration from the accounts' schema (`packages/api/src/db/schema.ts`)     |
 | `task e2e:webkit`                  | Build + the flows in WebKit inside Playwright's container (Podman)                  |
 | `task check`                       | `fmt-check`, `lint`, `unit` and `e2e`, in CI order                                  |
 | `task release:patch\|minor\|major` | Open a release PR (`release/vX.Y.Z`: bump and CHANGELOG); also Actions → Release    |
@@ -105,6 +107,14 @@ answers on `workers.dev` (`workers_dev: false`); each uploaded version keeps its
 A preview version is uploaded with a config bound to its API (`scripts/wrangler-config.mjs`,
 written next to `wrangler.jsonc` as the ignored `wrangler.generated.json`). `cleanup.yml` deletes a
 PR's API when the PR closes.
+
+The accounts' database is Neon Postgres (project `raspy-cake-05206809`, database `super3t`, role
+`super3t_owner`, Frankfurt): branch `production`, branch `pre`, and one branch `pr-N` per PR, made
+from `pre` by CD and deleted by `cleanup.yml`. The API reaches production's and pre's through
+Hyperdrive (`super3t-db`, `super3t-db-pre`, the `HYPERDRIVE` binding in `packages/api/wrangler.jsonc`),
+a PR's through the Worker secret `DATABASE_URL`. `deploy-api.yml` applies the migrations
+(`db:migrate`) before deploying the Worker. Secrets: `DATABASE_URL_PRODUCTION`, `DATABASE_URL_PRE`
+(direct connection strings, no pooler) and `NEON_API_KEY`; variable `NEON_PROJECT_ID`.
 
 CI and CD are separate workflows in one run: `.github/workflows/ci.yml` (no deploy secrets) runs
 quality → build → e2e and calls `cd.yml`. CD deploys the API first (`deploy-api.yml`; a failure
