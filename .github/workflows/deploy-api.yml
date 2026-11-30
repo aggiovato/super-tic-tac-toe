@@ -6,6 +6,9 @@ name: Deploy the API
 #   preview    → super-3t-api-pr-N (`--env preview --name`), deleted when the PR closes
 #   pre        → super-3t-api-pre (`--env pre`)
 #   production → super-3t-api (the top level)
+# First the accounts' database (Neon) gets the migrations the Worker expects: production's and
+# pre's branches (their Hyperdrive in wrangler.jsonc), or for a PR its own branch pr-N, made from
+# pre and handed to the Worker as the secret DATABASE_URL (deleted with the PR, cleanup.yml).
 on:
   workflow_call:
     inputs:
@@ -39,6 +42,10 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       WRANGLER_SEND_METRICS: 'false'
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+      DATABASE_URL_PRODUCTION: ${{ secrets.DATABASE_URL_PRODUCTION }}
+      DATABASE_URL_PRE: ${{ secrets.DATABASE_URL_PRE }}
       ENVIRONMENT: ${{ inputs.environment }}
       WORKER: ${{ inputs.worker }}
       MESSAGE: ${{ inputs.message }}
@@ -62,6 +69,38 @@ jobs:
       # dependencies, with wrangler at the version the API pins.
       - run: npm ci
         if: steps.creds.outputs.ok == 'true'
+      - name: Database
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          neon=(npx -y neonctl@9.10.1 --project-id "$NEON_PROJECT_ID")
+          case "$ENVIRONMENT" in
+            production) url="$DATABASE_URL_PRODUCTION" ;;
+            pre) url="$DATABASE_URL_PRE" ;;
+            preview)
+              if [ -z "$NEON_API_KEY" ] || [ -z "$NEON_PROJECT_ID" ]; then
+                echo "::notice::No Neon credentials for this run; the preview has no database."
+                exit 0
+              fi
+              branch="pr-${WORKER##*-}"
+              # The PR's own branch, made from pre once and kept across its pushes.
+              if ! "${neon[@]}" branches get "$branch" > /dev/null 2>&1; then
+                "${neon[@]}" branches create --name "$branch" --parent pre > /dev/null
+              fi
+              url=$("${neon[@]}" connection-string "$branch" --database-name super3t \
+                --role-name super3t_owner)
+              ;;
+          esac
+          if [ -z "$url" ]; then
+            echo "::error::No database URL for $ENVIRONMENT."; exit 1
+          fi
+          # postgres.js (the migrations, the Worker) speaks TLS; it does not need Neon's channel binding.
+          url="${url/&channel_binding=require/}"
+          echo "::add-mask::$url"
+          DATABASE_URL="$url" npm run db:migrate --workspace super3t-api
+          # Kept for the PR's Worker in the runner's temporary folder, never in an output or a log.
+          if [ "$ENVIRONMENT" = preview ]; then
+            printf '%s' "$url" > "$RUNNER_TEMP/database-url"
+          fi
       - name: Deploy
         if: steps.creds.outputs.ok == 'true'
         working-directory: packages/api
@@ -74,3 +113,14 @@ jobs:
           esac || { echo "::error::$WORKER is not the API of $ENVIRONMENT."; exit 1; }
           npx wrangler deploy "${target[@]}" --message "$MESSAGE"
           echo "Deployed $WORKER" >> "$GITHUB_STEP_SUMMARY"
+      - name: Hand the PR's database to its Worker
+        if: steps.creds.outputs.ok == 'true' && inputs.environment == 'preview'
+        working-directory: packages/api
+        run: |
+          if [ ! -s "$RUNNER_TEMP/database-url" ]; then
+            exit 0
+          fi
+          # By name alone: with --env, wrangler would add the environment's suffix to it
+          # (super-3t-api-pr-N-preview) and make a Worker of that name.
+          npx wrangler secret put DATABASE_URL --name "$WORKER" < "$RUNNER_TEMP/database-url"
+          rm "$RUNNER_TEMP/database-url"

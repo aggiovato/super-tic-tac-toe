@@ -38,7 +38,7 @@ paths:
   two layouts reads as `WIDE_LAYOUT` / `NARROW_LAYOUT` in `@ui`'s `layout-queries.ts`) and
   `scripts/check-architecture.mjs` (the blocks' dependencies against `DEPENDS`, no cycles, and a
   consistent structure: aliases, index files, `SHARED` and `GAMES` in ESLint, the catalog's games).
-  `scripts/*.spec.mjs` (in `test:core`) prove both checks and ESLint's boundary rules still bite.
+  Last, `scripts/check-migrations.mjs`: the accounts' schema has no change a migration in `packages/api/drizzle/` does not carry (it asks drizzle-kit for the migration it would write, into a scratch copy). `scripts/*.spec.mjs` (in `test:core`) prove the three checks and ESLint's boundary rules still bite.
 - Size limits (`SIZE_LIMITS` in `eslint.config.js`): **500 lines per `.ts` or `.html` file, every
   line counted** (comments and blank lines too), specs and e2e included; 80 effective lines per
   function (no blanks or comments), complexity 15, depth 4, 4 parameters, 3 nested callbacks.
@@ -71,7 +71,7 @@ API under `wrangler dev`; report and traces uploaded on failure) and cd, which c
 (delivery, reusable and also manual): the API first (`deploy-api.yml`), then the app per host
 (`deploy-app.yml`, checking `/api/health`); a PR gets its own API and a `pr-N` preview, `main` goes to
 pre and runs `e2e/online.spec.ts` against it, and a new version in `package.json` is promoted to
-production and tagged. `cleanup.yml` deletes a closed PR's API. The e2e jobs (CI's and the smoke on pre) run in
+production and tagged. `deploy-api.yml` migrates the accounts' database first (Neon: production's and pre's branches, or a PR's own `pr-N` branch made from pre, handed to its Worker as `DATABASE_URL`). `cleanup.yml` deletes a closed PR's API and its Neon branch. The e2e jobs (CI's and the smoke on pre) run in
 Playwright's image (`mcr.microsoft.com/playwright:v1.65.1-noble`, browsers and system libraries
 installed): bump its tag with `@playwright/test`, here, in `cd.yml` and in `task e2e:webkit`. A PR
 stacked on another branch (base not `main`) runs quality only; build, e2e and its preview run once

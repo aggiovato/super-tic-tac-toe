@@ -1,0 +1,10 @@
+/* The API's Node tests (PGlite): Node's types instead of the Workers runtime's. */
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "lib": ["ES2022"]
+  },
+  "files": [],
+  "include": ["./**/*.ts"]
+}

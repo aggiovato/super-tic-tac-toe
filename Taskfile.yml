@@ -18,11 +18,26 @@ tasks:
     desc: Check formatting
     cmds: [npm run format:check]
   unit:
-    desc: Engine (Node), app (Angular) and API (Workers runtime) tests
+    desc: Engine (Node), app (Angular) and API (Workers runtime, and its Postgres repository on PGlite) tests
     cmds:
       - npm run test:core
       - npm run test:app
       - npm run test:api
+  db:dev:
+    desc: A local Postgres for the API (Podman, port 54329, clear of a system one) with every migration applied
+    vars:
+      URL: postgres://postgres:super3t@localhost:54329/super3t
+    cmds:
+      - podman run --rm -d --name super3t-db -p 54329:5432 -e POSTGRES_PASSWORD=super3t -e POSTGRES_DB=super3t docker.io/library/postgres:17-alpine
+      - until podman exec super3t-db pg_isready -U postgres -d super3t >/dev/null; do sleep 1; done
+      - DATABASE_URL={{.URL}} npm run db:migrate --workspace super3t-api
+      - 'echo "DATABASE_URL={{.URL}}"'
+  db:stop:
+    desc: Stop the local Postgres (its data goes with it)
+    cmds: [podman stop super3t-db]
+  db:generate:
+    desc: A new migration from the accounts' schema (packages/api/src/db/schema.ts)
+    cmds: [npm run db:generate --workspace super3t-api]
   api:dev:
     desc: The API Worker locally on port 8787 (wrangler dev); `task dev` proxies /api to it
     cmds:

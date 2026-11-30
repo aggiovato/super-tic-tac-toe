@@ -6,5 +6,7 @@
     "lib": ["ES2022"]
   },
   "files": [],
-  "include": ["src/**/*.ts", "test/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "drizzle.config.ts"],
+  /* Node tests compile on their own (test/node/tsconfig.json). */
+  "exclude": ["test/node"]
 }

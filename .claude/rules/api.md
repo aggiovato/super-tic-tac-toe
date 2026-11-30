@@ -85,6 +85,43 @@ Its types live in `@protocol` (`packages/game-core/src/protocol/`), shared with 
 - **TTL**: any join, move, rematch or chat message pushes an alarm a week ahead; a room left alone
   deletes itself.
 
+## Accounts' database (phase 9)
+
+Accounts live in Neon Postgres, reached through Drizzle (`drizzle-orm`) with postgres.js
+(`connect(url)` in `src/db/`; Hyperdrive's connection string in production and pre, once wired).
+Rooms stay in their Durable Objects; a finished online game will be written here as a result.
+
+- **Schema** (`src/db/schema.ts`): `users` (unique `alias_key`, NFKC and lowercase, and lowercased
+  `email`), `passkeys`, `email_links` (token hash, purpose, expiry, used once), `sessions` (token
+  hash, renewable expiry) and `game_results` (immutable: game, variant, `source` `online` or
+  `import`, `origin` unique per source, each side's user or null, side 1's kind when not a user,
+  winner, moves, time). Deleting a user cascades to passkeys and sessions and sets their results'
+  side to null.
+- **Migrations**: SQL in `drizzle/`, generated from the schema (`task db:generate`, never written
+  by hand) and applied in order by `npm run db:migrate --workspace super3t-api` against
+  `DATABASE_URL` (CD per environment, once wired). A schema change is a new migration.
+- **Repository**: `AccountRepository` (users and sessions; times in ms as everywhere), with
+  `PostgresAccountRepository` (Drizzle; a unique violation, 23505, read whichever driver raised it)
+  and `MemoryAccountRepository` for service tests. Uniqueness keys come from `domain/alias.ts`.
+- **Changing it**, one migration per change:
+  1. Edit `src/db/schema.ts`, then `task db:generate` writes `drizzle/NNNN_<name>.sql` and its
+     snapshot (`drizzle/meta/`). A rename is asked about (rename, or drop and add, which loses data).
+     Review the SQL in the PR; never write or edit a generated file by hand.
+  2. A change to the data, not the shape (filling a new column…):
+     `npx drizzle-kit generate --custom --name <name>` in `packages/api` makes an empty numbered
+     SQL file to write it in.
+  3. `npm run lint` fails while the schema has a change no migration carries
+     (`scripts/check-migrations.mjs`); `task check` applies every migration to PGlite (the contract
+     spec); `task db:dev` to a real Postgres.
+  4. CD applies the pending ones in order before deploying the Worker (a PR's branch, pre on merge,
+     production on release). Drizzle records each in `drizzle.__drizzle_migrations`, so it runs
+     once. There are no down migrations: a wrong one is fixed by the next.
+  5. The previous Worker runs on the new shape for a moment: every migration keeps it working. Add
+     columns nullable or with a default; remove or rename in two releases (the code stops using it,
+     then a migration drops it).
+- **Locally**: `task db:dev` starts Postgres 17 in Podman on port 54329 (clear of a system one) and
+  migrates it; `task db:stop` removes it.
+
 ## Limits and heartbeat
 
 - `ROOM_REQUESTS` (a rate-limit binding): 20 `POST`s (create or join) per client address
@@ -110,5 +147,12 @@ Its types live in `@protocol` (`packages/game-core/src/protocol/`), shared with 
 - `test/domain/game-room-rules.spec.ts`: the pure rules for every game of the catalog, Ship Sink's
   placements at once, moves in the other's name, stored moves and each seat's view;
 - `test/protocol.spec.ts`: what a client may send.
+
+`test/node/` runs in Node (`npm run test:node`, part of `npm run test`; `vitest.node.config.mts`,
+its own `tsconfig.json` with Node's types): `account-repository.contract.spec.ts` runs the accounts'
+contract on memory and on Postgres, PGlite (Postgres in WebAssembly, in memory) with every
+migration applied (`test/node/pglite.ts`), so the memory repository behaves like Neon. The Workers
+runtime cannot host PGlite. Node tests import the repositories from their files, not the index (it
+brings the SQLite one, which needs the Workers types).
 
 `task api:dev` runs the Worker locally with `wrangler dev`.

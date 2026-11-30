@@ -40,6 +40,8 @@
   --flap-radius: 0.258em;
 
   display: inline-flex;
+  /* Never squeezed by a narrow row: unfolded, the two tiles keep their width. */
+  flex: none;
   gap: 0.06em;
   max-width: 0;
   margin-inline-start: 0;
@@ -74,7 +76,10 @@
 
 /* The launcher's title: display size, one line, the mark and flaps scaling with it. */
 :host(.display) .brand {
-  /* A page may set --brand-size on the title (the launcher's wide layout). */
-  font-size: var(--brand-size, clamp(2.75rem, 13vw, 4.5rem));
+  /*
+   * The name with its two flaps unfolded is about 6.5 times this size wide: it fits the column
+   * it sits in (a page may set --brand-size, the launcher's wide layout).
+   */
+  font-size: var(--brand-size, clamp(2.5rem, 12vw, 4.25rem));
   line-height: 1;
 }
