@@ -19,9 +19,10 @@ test.describe('how to play', () => {
     await expect(ticket.getByRole('heading', { name: 'How to play' })).toBeFocused();
     await ticket.getByRole('button', { name: 'Play' }).click();
     await expect(ticket).toBeHidden();
-    // The game behind is the real one, ready for the first move.
+    // The game behind is the real one, against the computer (a new player's default): it
+    // answers on board 3, and the turn is X's again.
     await play(page, 4, 2);
-    await expect(status(page)).toHaveText('O to move. Must play on board 3.');
+    await expect(status(page)).toHaveText(/^X to move\./);
 
     await page.reload();
     await expect(page.locator('.board')).toBeVisible();

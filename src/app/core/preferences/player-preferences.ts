@@ -25,6 +25,7 @@ const isDesign = (value: unknown): value is Design => DESIGNS.some((design) => d
 const isMode = (value: unknown): value is PlayMode => PLAY_MODES.some((mode) => mode === value);
 const isLevel = (value: unknown): value is ComputerLevel =>
   COMPUTER_LEVELS.some((level) => level === value);
+/** Two people on one device: the fallback for a game the computer does not play. */
 const TWO_PEOPLE: PlaySetup = { mode: 'local', level: 'beginner' };
 /** Modes as stored before schema 2, read as today's. */
 const LEGACY_MODES: Readonly<Record<string, PlayMode>> = { humans: 'local', opponent: 'computer' };
@@ -32,10 +33,13 @@ const LEGACY_MODES: Readonly<Record<string, PlayMode>> = { humans: 'local', oppo
 /** The modes `game` may be played in on one device, its default first. */
 const modesOf = (game: GameId): readonly PlayMode[] => gameById(game).modes;
 
-/** A new player's setup of `game`: its default mode, at the weakest level. */
+/** The level a new player meets: the middle one (Veterano), not the weakest. */
+const DEFAULT_LEVEL: ComputerLevel = 'intermediate';
+
+/** A new player's setup of `game`: against the computer where it plays, at the middle level. */
 const defaultSetup = (game: GameId): PlaySetup => ({
-  mode: modesOf(game)[0] ?? TWO_PEOPLE.mode,
-  level: TWO_PEOPLE.level,
+  mode: modesOf(game).includes('computer') ? 'computer' : (modesOf(game)[0] ?? TWO_PEOPLE.mode),
+  level: DEFAULT_LEVEL,
 });
 
 /** A saved setup of `game`, or its default for what is missing, unknown or not offered. */
@@ -45,7 +49,7 @@ function readSetup(game: GameId, saved: Partial<PlaySetup> | undefined): PlaySet
   const offered = isMode(read) && modesOf(game).includes(read);
   return {
     mode: offered ? read : defaultSetup(game).mode,
-    level: isLevel(saved?.level) ? saved.level : TWO_PEOPLE.level,
+    level: isLevel(saved?.level) ? saved.level : DEFAULT_LEVEL,
     ...(typeof saved?.variant === 'string' ? { variant: saved.variant } : {}),
   };
 }

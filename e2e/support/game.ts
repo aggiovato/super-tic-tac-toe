@@ -46,7 +46,9 @@ export const PREFERENCES = 'super3t.preferences';
 
 /**
  * Every flow but the tutorial's own starts as a returning visitor: the how-to-play ticket was
- * already seen; it opens on Super 3T. Navigations with `?e2e-tour` keep the real first visit.
+ * already seen, and every game is set for two people on this device at the first level (a new
+ * player meets the computer at Veterano: `launcher.spec.ts` proves it); it opens on Super 3T.
+ * Navigations with `?e2e-tour` keep the real first visit.
  */
 export async function asReturningVisitor({ page }: { page: Page }): Promise<void> {
   await page.addInitScript((key) => {
@@ -56,7 +58,9 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
     if (saved['seenTutorials'] === undefined) {
       const seenTutorials = ['super3t', 'classic', 'dots', 'fleet', 'crack'];
-      localStorage.setItem(key, JSON.stringify({ ...saved, seenTutorials }));
+      const people = { mode: 'local', level: 'beginner' };
+      const play = { super3t: people, classic: people, dots: people, crack: people };
+      localStorage.setItem(key, JSON.stringify({ ...saved, seenTutorials, play }));
     }
   }, PREFERENCES);
   await page.goto('/super3t');

@@ -44,6 +44,8 @@ describe('WorkerComputer', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // The quickest thinking time of its pace: the least a reply waits (COMPUTER_PACE_MS).
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     vi.stubGlobal('Worker', FakeWorker);
     FakeWorker.created.length = 0;
     TestBed.configureTestingModule({ providers: [WorkerComputer] });

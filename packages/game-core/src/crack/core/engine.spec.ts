@@ -4,9 +4,12 @@ import { describe, expect, it } from 'vitest';
 import {
   allCodes,
   clueOf,
+  computerLimitOf,
+  computerVariantOf,
   isCode,
   lengthOfVariant,
   limitOf,
+  limitOfVariant,
   randomCode,
   VARIANTS,
   variantOf,
@@ -14,7 +17,7 @@ import {
 import { applyMove, guessesLeft, initialState, legalMoves, sameMove, startOf } from './engine';
 import { LENGTHS, type GameState, type Move } from './models';
 import { CODE, MISSES, OPENING, play } from './testing';
-import { replay } from './view';
+import { replay, viewOf } from './view';
 
 describe('codes and clues', () => {
   it('counts a digit in its seat and a digit on the train in another seat', () => {
@@ -60,6 +63,45 @@ describe('codes and clues', () => {
     expect(lengthOfVariant('9')).toBe(4);
     expect(variantOf(5)).toBe('5');
     expect(LENGTHS.map(limitOf)).toEqual([8, 10, 12]);
+  });
+
+  it('gives the computer’s breaker 5–7, 7–9 or 9–11 guesses by level, carried in the variant', () => {
+    expect(
+      LENGTHS.map((length) => [0, 1, 2].map((level) => computerLimitOf(length, level))),
+    ).toEqual([
+      [5, 6, 7],
+      [7, 8, 9],
+      [9, 10, 11],
+    ]);
+    expect(computerVariantOf('4', 1)).toBe('4/8');
+    expect(computerVariantOf('3/5', 2)).toBe('3/7');
+    expect(lengthOfVariant('3/5')).toBe(3);
+    expect(limitOfVariant('3/5')).toBe(5);
+    // A variant without its own limit, as every game saved before, keeps the usual one.
+    expect(limitOfVariant('4')).toBe(10);
+    expect(limitOfVariant('')).toBe(10);
+    expect(startOf('5/9').limit).toBe(9);
+  });
+
+  it('ends a game against the computer when its own limit runs out', () => {
+    const guesses = ['345', '346', '347', '348', '349'].map((code) => ({
+      kind: 'guess' as const,
+      code,
+    }));
+    const moves: Move[] = [{ kind: 'set', code: '012' }, ...guesses];
+    expect(replay(moves, 1, '3/5')).toMatchObject({
+      ok: true,
+      state: { limit: 5, status: { kind: 'won', winner: 'O' } },
+    });
+    // The same guesses leave room in a game between people, which has eight.
+    expect(replay(moves, 1, '3')).toMatchObject({
+      ok: true,
+      state: { status: { kind: 'in-progress' } },
+    });
+    // Each player's view keeps the game's own limit.
+    const game = replay(moves.slice(0, 2), 1, '3/5');
+    if (!game.ok) throw new Error(game.reason);
+    expect(viewOf(game.state, 'X').limit).toBe(5);
   });
 });
 

@@ -48,6 +48,20 @@ export interface HiddenInformation<S, M> {
 }
 
 /** How a game's engine plays: what a match, the history and, later, the server ask of it. */
+/**
+ * A game played differently against the computer than between people (Code Crack: the computer
+ * always sets the code, and the guesses go by its level).
+ */
+export interface AgainstComputer {
+  /**
+   * The game's variant for a series: against the computer at `level`, or between people (`level`
+   * null). Code Crack's carries the guesses (`'4/9'`), so every replay of the game agrees.
+   */
+  readonly variant?: (variant: string, level: ComputerLevel | null) => string;
+  /** The person always plays X: a rematch keeps the symbols, so each keeps its role. */
+  readonly fixedSides?: boolean;
+}
+
 export interface GameRules<S, M> {
   legalMoves(state: S): readonly M[];
   replay(
@@ -71,6 +85,8 @@ export interface GameRules<S, M> {
   moverOf?(state: S, move: M): Player;
   /** Present for a game of hidden information; it has no undo unless it says so (`undo`). */
   hidden?: HiddenInformation<S, M>;
+  /** What changes against the computer, for a game where something does (Code Crack). */
+  againstComputer?: AgainstComputer;
 }
 
 /**

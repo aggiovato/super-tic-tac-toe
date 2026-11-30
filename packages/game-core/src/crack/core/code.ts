@@ -1,9 +1,15 @@
 import type { Random } from '@tictac';
 import { type Clue, type Code, DEFAULT_LENGTH, LENGTHS, type Length } from './models';
 
-/** The length a variant names ('3', '4', '5'), or null when it names none of the offered ones. */
+/**
+ * A variant: the code's length, and after a slash the breaker's guesses when they are not the
+ * usual (`'4'`, or `'4/9'` against the computer, whose limit goes by its level).
+ */
+const VARIANT = /^(\d)(?:\/(\d{1,2}))?$/;
+
+/** The length a variant names ('3', '4/9'…), or null when it names none of the offered ones. */
 export function lengthOf(variant: string): Length | null {
-  const length = Number(variant);
+  const length = Number(VARIANT.exec(variant)?.[1]);
   return LENGTHS.find((offered) => offered === length) ?? null;
 }
 
@@ -13,8 +19,26 @@ export const lengthOfVariant = (variant: string): Length => lengthOf(variant) ??
 /** The variant that names `length`, as games and records store it. */
 export const variantOf = (length: Length): string => String(length);
 
-/** Guesses the breaker has for a code of `length`: 8, 10 or 12. */
+/** Guesses the breaker has for a code of `length` between two people (and online): 8, 10 or 12. */
 export const limitOf = (length: Length): number => length * 2 + 2;
+
+/**
+ * Guesses against the computer, by its level (0 the first): five for three digits at the first
+ * level, two more per digit, one more per level (3 digits: 5, 6, 7; 4: 7, 8, 9; 5: 9, 10, 11).
+ */
+export const computerLimitOf = (length: Length, level: number): number => length * 2 - 1 + level;
+
+/** The guesses a variant gives: its own after the slash, or the usual for its length. */
+export function limitOfVariant(variant: string): number {
+  const limit = Number(VARIANT.exec(variant)?.[2]);
+  return Number.isInteger(limit) && limit > 0 ? limit : limitOf(lengthOfVariant(variant));
+}
+
+/** The variant of a game against the computer at `level` (0 the first): its length and limit. */
+export const computerVariantOf = (variant: string, level: number): string => {
+  const length = lengthOfVariant(variant);
+  return `${variantOf(length)}/${computerLimitOf(length, level)}`;
+};
 
 /** Whether `code` is a code of `length`: that many digits, none of them twice. */
 export function isCode(code: unknown, length: Length): code is Code {

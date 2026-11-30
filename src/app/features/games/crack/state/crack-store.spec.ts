@@ -94,18 +94,11 @@ describe("Code Crack's store", () => {
     expect(store.typing()).toBe(false);
   });
 
-  it('swaps the roles on a rematch: the person sets, the computer guesses', async () => {
-    const { store, computer } = open();
-    computer.answer({ kind: 'set', code: CODE });
-    await flush();
-    key(store, CODE);
+  it('swaps the roles on a rematch between two people', () => {
+    const { store } = open('local');
+    expect(store.xPlayer()).toBe(0);
     store.rematch();
-    expect(store.me()).toBe('O');
-    expect(store.setting()).toBe(true);
-    expect(store.typing()).toBe(true);
-    key(store, '5678');
-    expect(store.shownCode()).toBe('5678');
-    expect(computer.requests.at(-1)?.player).toBe('X');
+    expect(store.xPlayer()).toBe(1);
   });
 
   it('on one device, lets the setter type the code, then lowers the curtain until handed over', () => {
@@ -140,10 +133,6 @@ describe("Code Crack's store", () => {
     beginner.computer.answer({ kind: 'set', code: CODE });
     await flush();
     expect(beginner.store.helpCode()).toBe(CODE);
-    // Once the roles swap, the person sets the code: nothing to help with.
-    key(beginner.store, CODE);
-    beginner.store.rematch();
-    expect(beginner.store.helpCode()).toBeNull();
 
     const advanced = open('computer', 'advanced');
     advanced.computer.answer({ kind: 'set', code: CODE });
@@ -166,5 +155,21 @@ describe("Code Crack's store", () => {
     expect(store.view().guesses.map((guess) => guess.code)).toEqual(['4567']);
     // The computer's code stays as it was.
     expect(store.game().code).toBe(CODE);
+  });
+
+  it('against the computer always lets it set the code, with guesses by its level', async () => {
+    const { store, computer } = open('computer', 'advanced');
+    expect(store.variant()).toBe('4/9');
+    computer.answer({ kind: 'set', code: CODE });
+    await flush();
+    expect(store.view().limit).toBe(9);
+    // A rematch keeps the roles: the computer sets the next code too.
+    store.rematch();
+    expect(computer.requests.at(-1)?.player).toBe('O');
+    expect(store.xPlayer()).toBe(0);
+    // Between people the usual guesses, and the roles swap again.
+    store.setMode('local', 'advanced');
+    expect(store.variant()).toBe('4');
+    expect(store.game().limit).toBe(10);
   });
 });
