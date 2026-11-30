@@ -445,6 +445,17 @@ export const es: Messages = {
       crack: 'Descifra el código del tren rival.',
     },
   },
+  launcher: {
+    trip: 'Tu próximo viaje',
+    play: 'Jugar',
+    resume: 'Continuar',
+    boardGame: (action, game) => `${action}: ${game}`,
+    over: 'Terminada',
+    score: (first, second, draws) => `${first}–${second}` + (draws ? ` · ${draws} tablas` : ''),
+    room: (game) => `Sala de ${game}`,
+    departures: 'Próximas salidas',
+    otherLang: 'English',
+  },
   settings: {
     open: 'Ajustes',
     title: 'Ajustes',

@@ -14,4 +14,15 @@ describe('the seats this device holds', () => {
     store.setReadChat('room-2', 9);
     expect(store.get('room-2')).toBeNull();
   });
+
+  it('lists the rooms of the last week, newest first', () => {
+    const store = TestBed.inject(RoomMemory);
+    const day = 24 * 60 * 60 * 1000;
+    const now = 100 * day;
+    store.save('old', { gameId: 'dots', seat: 1, token: 'a', savedAt: now - 7.5 * day });
+    store.save('older', { gameId: 'classic', seat: 0, token: 'b', savedAt: now - 3 * day });
+    store.save('newer', { gameId: 'fleet', seat: 0, token: 'c', savedAt: now - day });
+    expect(store.recent(now).map((room) => room.roomId)).toEqual(['newer', 'older']);
+    expect(store.recent(now)[0]).toMatchObject({ gameId: 'fleet', seat: 0 });
+  });
 });

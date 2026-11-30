@@ -46,7 +46,7 @@ export const PREFERENCES = 'super3t.preferences';
 
 /**
  * Every flow but the tutorial's own starts as a returning visitor: the how-to-play ticket was
- * already seen. Navigations to `/?e2e-tour` keep the real first visit.
+ * already seen; it opens on Super 3T. Navigations with `?e2e-tour` keep the real first visit.
  */
 export async function asReturningVisitor({ page }: { page: Page }): Promise<void> {
   await page.addInitScript((key) => {
@@ -59,7 +59,7 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
       localStorage.setItem(key, JSON.stringify({ ...saved, seenTutorials }));
     }
   }, PREFERENCES);
-  await page.goto('/');
+  await page.goto('/super3t');
 }
 
 /** Switches to playing against the computer from the settings panel. */
@@ -102,7 +102,8 @@ export async function libraryOpen(page: Page): Promise<void> {
 }
 
 export function gameLink(page: Page, name: string) {
-  return page.getByRole('link', { name: new RegExp(`^${name}`) });
+  // Its name and then its blurb: the masthead's "Super 3T" (the way home) has no blurb.
+  return page.getByRole('link', { name: new RegExp(`^${name}\\s+\\S`) });
 }
 
 export async function openGame(page: Page, name: string): Promise<void> {

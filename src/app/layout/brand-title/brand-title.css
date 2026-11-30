@@ -57,3 +57,24 @@
   margin-inline-start: 0.06em;
   opacity: 1;
 }
+
+/* In a game's masthead the name leads home (the launcher); it still reads as the title. */
+.home {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-tile);
+  color: inherit;
+  text-decoration: none;
+}
+
+.home:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+/* The launcher's title: display size, one line, the mark and flaps scaling with it. */
+:host(.display) .brand {
+  /* A page may set --brand-size on the title (the launcher's wide layout). */
+  font-size: var(--brand-size, clamp(2.75rem, 13vw, 4.5rem));
+  line-height: 1;
+}

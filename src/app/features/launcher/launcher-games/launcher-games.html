@@ -1,0 +1,38 @@
+<h2 class="title">{{ t().library.title }}</h2>
+<div class="hall">
+  <!-- Two tapes across the hall, behind the tickets; each run twice so the loop has no seam. -->
+  <div class="tapes" aria-hidden="true">
+    <div class="tape lines">
+      @for (run of [0, 1]; track run) {
+        <span class="run">
+          @for (line of tapes().lines; track $index) {
+            <span class="item">{{ line }}</span>
+          }
+        </span>
+      }
+    </div>
+    <div class="tape names">
+      @for (run of [0, 1]; track run) {
+        <span class="run">
+          @for (name of tapes().names; track $index) {
+            <span class="item">{{ name }}</span>
+          }
+        </span>
+      }
+    </div>
+  </div>
+  <ul class="games" role="list">
+    @for (game of games(); track game.id) {
+      <li>
+        <a class="game" [routerLink]="['/', game.id]">
+          <span class="preview" aria-hidden="true">
+            <ng-container [ngComponentOutlet]="game.preview" [ngComponentOutletInputs]="square" />
+            <app-split-flap class="platform" [char]="game.platform" />
+          </span>
+          <span class="name">{{ game.name }}</span>
+          <span class="blurb">{{ game.blurb }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

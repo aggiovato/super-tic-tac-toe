@@ -1,0 +1,283 @@
+/*
+ * The games as tickets laid on the hall's counter: three, then two, each tilted its own way and
+ * overlapping its neighbours, over two tapes that cross the hall running the announcements. A
+ * ticket straightens and lifts under the pointer or focus. The tapes are the launcher's own
+ * exception to the flat world (DESIGN.md, Launcher); they stop under reduced motion.
+ */
+:host {
+  /* Component tokens. */
+  /* Phones: small tickets that only touch at their corners, so every name and the tapes show. */
+  --ticket-width: 27%;
+  --ticket-overlap: 0%;
+  --row-overlap: -0.25rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-tight);
+  container-type: inline-size;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-fg);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--text-caption--line-height);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hall {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--spacing-stack-tight) var(--spacing-stack);
+}
+
+/* The tapes reach past the column to the page's edges, behind the tickets. */
+.tapes {
+  position: absolute;
+  inset: 0 calc(-1 * var(--spacing-gutter));
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* They come out of the edges rather than being cut by them. */
+  mask: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+
+.tape {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  display: flex;
+  overflow: hidden;
+  padding-block: calc(var(--spacing) * 1.5);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--shadow-panel);
+}
+
+/* Each game and its line, printed Raven on Chalk, rising to the right. */
+.tape.lines {
+  top: 8%;
+  rotate: -7deg;
+  background: var(--color-fg-strong);
+  color: var(--color-surface-panel);
+}
+
+/* The hall's call and the names, Chalk on Raven Lift between dashed edges, falling the other way. */
+.tape.names {
+  top: 47%;
+  rotate: 5deg;
+  border-block: var(--border-hairline) dashed var(--color-line);
+  background: var(--color-surface-raised);
+  color: var(--color-fg-strong);
+}
+
+/* Two copies of the words, each sliding its own width, so the loop never shows a seam. */
+.run {
+  display: flex;
+  flex: none;
+  animation: tape-run 48s linear infinite;
+}
+
+.names .run {
+  animation-duration: 36s;
+  animation-direction: reverse;
+}
+
+.item::after {
+  content: '·';
+  margin-inline: 1.25em;
+}
+
+@keyframes tape-run {
+  to {
+    translate: -100% 0;
+  }
+}
+
+.games {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.games li {
+  position: relative;
+  flex: 0 0 var(--ticket-width);
+  margin: 0 calc(-1 * var(--ticket-overlap)) calc(-1 * var(--row-overlap));
+}
+
+/* Phones: a little air between the two rows of tickets, the second tape showing through. */
+.games li:nth-child(n + 4) {
+  margin-top: var(--spacing-stack-tight);
+}
+
+/* Each ticket its own angle and height, as if dropped on the counter. */
+.games li:nth-child(1) {
+  --tilt: -4deg;
+  --drop: 0.5rem;
+}
+
+.games li:nth-child(2) {
+  --tilt: 3deg;
+  --drop: -0.25rem;
+  z-index: 1;
+}
+
+.games li:nth-child(3) {
+  --tilt: -2deg;
+  --drop: 0.75rem;
+}
+
+.games li:nth-child(4) {
+  --tilt: 4deg;
+  --drop: 0.25rem;
+  z-index: 2;
+}
+
+.games li:nth-child(5) {
+  --tilt: -3deg;
+  --drop: 0.5rem;
+  z-index: 2;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 1.5) var(--spacing-stack-tight);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  color: var(--color-fg);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: var(--shadow-panel);
+  rotate: var(--tilt, 0deg);
+  translate: 0 var(--drop, 0);
+  transition:
+    rotate var(--duration-frame) var(--ease-out),
+    translate var(--duration-frame) var(--ease-out),
+    scale var(--duration-frame) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out);
+}
+
+/* Picked up: straight, lifted, above its neighbours. */
+.games li:has(.game:focus-visible) {
+  z-index: 3;
+}
+
+.game:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+  rotate: 0deg;
+  translate: 0 -0.375rem;
+  scale: 1.04;
+}
+
+@media (hover: hover) {
+  .games li:hover {
+    z-index: 3;
+  }
+
+  .game:hover {
+    border-color: var(--color-line-strong);
+    rotate: 0deg;
+    translate: 0 -0.375rem;
+    scale: 1.04;
+  }
+}
+
+.preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-done);
+}
+
+/* The game's platform, a flap tile in the scene's corner. */
+.platform {
+  --flap-fg: var(--color-fg-strong);
+
+  position: absolute;
+  top: calc(var(--spacing) * 1);
+  left: calc(var(--spacing) * 1);
+  font-size: var(--text-caption);
+}
+
+.name {
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--text-caption--line-height);
+  text-wrap: balance;
+}
+
+.blurb {
+  display: none;
+}
+
+/* Room for words (the wide column): larger tickets with their blurb. */
+@container (min-width: 30rem) {
+  /* Wide: larger tickets laid over one another. */
+  :host {
+    --ticket-width: 36%;
+    --ticket-overlap: 2%;
+    --row-overlap: 1.75rem;
+  }
+
+  .hall {
+    padding-block: var(--spacing-stack) calc(var(--row-overlap) + var(--spacing-stack));
+  }
+
+  .tape.lines {
+    top: 22%;
+  }
+
+  .tape.names {
+    top: 64%;
+  }
+
+  .game {
+    gap: var(--spacing-stack-tight);
+    padding: var(--spacing-stack-tight) var(--spacing-stack-tight) var(--spacing-stack);
+  }
+
+  .platform {
+    font-size: var(--text-body);
+  }
+
+  .name {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  .blurb {
+    display: block;
+    padding-inline: calc(var(--spacing) * 1);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .run {
+    animation: none;
+  }
+
+  :host-context(:root:not([data-motion='full'])) .game {
+    transition: none;
+  }
+}

@@ -59,6 +59,7 @@
       "@protocol": ["./packages/game-core/src/protocol/index.ts"],
       "@library": ["./src/app/features/library/index.ts"],
       "@history": ["./src/app/features/history/index.ts"],
+      "@launcher": ["./src/app/features/launcher/index.ts"],
       "@pwa": ["./src/app/core/pwa/index.ts"],
       "@ui": ["./src/app/ui/index.ts"]
     }

@@ -35,7 +35,7 @@ three-level opponent. Later deliveries: offline PWA, private online rooms and ac
 
 ## Current phase
 
-**Phase 9 · Accounts: next, not started.** Phase 8 shipped as v0.8.0: a chat between the two
+**Phase 9 · Accounts: in progress.** First delivery: the launcher (`@launcher`, `/`), the screen every start lands on (the next trip and every game; links into a game or room skip it). Next: Neon Postgres, accounts with passkeys and an email link, identity in rooms, verified results and stats. Phase 8 shipped as v0.8.0: a chat between the two
 players of an online room (free text, unmoderated, plain text only): `say`/`said`/`unsaid`/`chat` in
 `@protocol` with one text rule for both ends (`cleanChatText`), the room's `chat` table and a chat
 budget per socket in the API (`GameRoomService.say` decides a retry, a new message or a refusal in
@@ -171,24 +171,25 @@ Angular app, grouped as `core/`
 (app-wide infrastructure), `layout/`, `features/` (what the player uses, the games among them) and
 `ui/` (shared components).
 
-| Path                                       | Responsibility                                                   | May import                                                       |
-| ------------------------------------------ | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `packages/game-core/src/tictac/`           | Shared by the family: players, lines, a 3×3                      | Local TypeScript only                                            |
-| `packages/game-core/src/catalog/`          | The games as data and engines: ids, rules, variants              | Each game's `core`, `@tictac`                                    |
-| `packages/game-core/src/protocol/`         | The online protocol's types, shared with the API Worker          | `catalog`                                                        |
-| `packages/game-core/src/<game>/core/`      | Types, rules, replay. Deterministic.                             | `tictac`                                                         |
-| `packages/game-core/src/<game>/ai/`        | Evaluation, search, levels, Worker                               | `core`                                                           |
-| `packages/game-core/src/<game>/challenge/` | Tactical challenges: positions and judging                       | `core`, `ai`                                                     |
-| `src/app/features/games/<game>/session/`   | Orchestrates commands, engine, storage, Worker                   | `core`, `ai`, `challenge`, `storage`                             |
-| `src/app/features/games/<game>/state/`     | The game's store (SignalStore), provided on the route            | `core`, `session`                                                |
-| `src/app/features/games/<game>/ui/`        | Board, mini board, score, controls                               | `state`, `core` types                                            |
-| `src/app/core/match/`                      | `withMatch`, sessions, computer, `ACTIVE_GAME`                   | `tictac`, `catalog`, `preferences`, `storage`                    |
-| `src/app/layout/`                          | Layout, masthead, score, actions, save notice, settings          | `match`, `online`, `library`, `pwa`, `ui`, `preferences`, `i18n` |
-| `src/app/features/library/`                | The game library (aside, games dialog, previews token)           | `match`, `catalog`, `ui`, `preferences`, `i18n`                  |
-| `src/app/features/history/`                | A game's history page                                            | `layout`, `pwa`, `catalog`, `storage`, `ui`, `i18n`              |
-| `src/app/core/online/`                     | Online play: rooms, the route's `OnlineRoom`, its panel          | `catalog`, `protocol`, `match`, `ui`, `i18n`                     |
-| `src/app/core/pwa/`                        | New versions of the installed app (`AppUpdates`, `UpdateNotice`) | `match`, `ui`, `i18n`                                            |
-| `src/app/core/storage/`                    | Game and series records, IndexedDB and memory                    | `preferences` types                                              |
+| Path                                       | Responsibility                                                   | May import                                                                              |
+| ------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `packages/game-core/src/tictac/`           | Shared by the family: players, lines, a 3×3                      | Local TypeScript only                                                                   |
+| `packages/game-core/src/catalog/`          | The games as data and engines: ids, rules, variants              | Each game's `core`, `@tictac`                                                           |
+| `packages/game-core/src/protocol/`         | The online protocol's types, shared with the API Worker          | `catalog`                                                                               |
+| `packages/game-core/src/<game>/core/`      | Types, rules, replay. Deterministic.                             | `tictac`                                                                                |
+| `packages/game-core/src/<game>/ai/`        | Evaluation, search, levels, Worker                               | `core`                                                                                  |
+| `packages/game-core/src/<game>/challenge/` | Tactical challenges: positions and judging                       | `core`, `ai`                                                                            |
+| `src/app/features/games/<game>/session/`   | Orchestrates commands, engine, storage, Worker                   | `core`, `ai`, `challenge`, `storage`                                                    |
+| `src/app/features/games/<game>/state/`     | The game's store (SignalStore), provided on the route            | `core`, `session`                                                                       |
+| `src/app/features/games/<game>/ui/`        | Board, mini board, score, controls                               | `state`, `core` types                                                                   |
+| `src/app/core/match/`                      | `withMatch`, sessions, computer, `ACTIVE_GAME`                   | `tictac`, `catalog`, `preferences`, `storage`                                           |
+| `src/app/layout/`                          | Layout, masthead, score, actions, save notice, settings          | `match`, `online`, `library`, `pwa`, `ui`, `preferences`, `i18n`                        |
+| `src/app/features/library/`                | The game library (aside, games dialog, previews token)           | `match`, `catalog`, `ui`, `preferences`, `i18n`                                         |
+| `src/app/features/history/`                | A game's history page                                            | `layout`, `pwa`, `catalog`, `storage`, `ui`, `i18n`                                     |
+| `src/app/features/launcher/`               | The launcher (`/`): the next trip and every game                 | `catalog`, `storage`, `online`, `layout`, `library`, `pwa`, `ui`, `preferences`, `i18n` |
+| `src/app/core/online/`                     | Online play: rooms, the route's `OnlineRoom`, its panel          | `catalog`, `protocol`, `match`, `ui`, `i18n`                                            |
+| `src/app/core/pwa/`                        | New versions of the installed app (`AppUpdates`, `UpdateNotice`) | `match`, `ui`, `i18n`                                                                   |
+| `src/app/core/storage/`                    | Game and series records, IndexedDB and memory                    | `preferences` types                                                                     |
 
 The "May import" column is enforced: `DEPENDS` in `scripts/check-architecture.mjs` (part of `npm run
 lint`) is its source of truth for production code, together with no cycles between blocks and a
@@ -216,7 +217,7 @@ points to it (`tsconfig.json` `paths`, the single source of truth; Vitest reads 
 | `@crack/session`, `/state`, `/ui`, `/ui/preview`                 | `src/app/features/games/crack/`                                       |
 | `@match`, `@online`, `@pwa`, `@storage`, `@i18n`, `@preferences` | `src/app/core/<block>/`                                               |
 | `@layout`, `@ui`                                                 | `src/app/layout/`, `src/app/ui/`                                      |
-| `@library`, `@history`                                           | `src/app/features/<block>/`                                           |
+| `@library`, `@history`, `@launcher`                              | `src/app/features/<block>/`                                           |
 
 Another block is imported only through its alias (`import { applyMove } from '@super3t/core'`), never
 with a relative path (`../core`) or into its files (`@super3t/core/engine`). Inside a block, files import

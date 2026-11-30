@@ -8,7 +8,7 @@ test.describe('how to play', () => {
   /** A real first visit: no preferences stored, and the init script left out. */
   async function firstVisit(page: Page): Promise<void> {
     await page.evaluate((key) => localStorage.removeItem(key), PREFERENCES);
-    await page.goto('/?e2e-tour');
+    await page.goto('/super3t?e2e-tour');
   }
 
   test('shows the four rules on the first visit, then only when asked', async ({ page }) => {

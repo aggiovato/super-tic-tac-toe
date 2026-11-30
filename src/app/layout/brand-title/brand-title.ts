@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
@@ -8,6 +9,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { SplitFlap } from '@ui';
 
 /** The name read with its two flaps: T·IP, T·AP, T·OE. */
@@ -22,6 +25,8 @@ const LAST_HOLD_MS = 1400;
 const CLEAR_MS = 450;
 /** Fewest drum characters each flap cycles through on its way to a letter. */
 const FLAP_STEPS = 5;
+/** The launcher's greeting waits this long after the page shows before the flaps unfold. */
+const GREET_DELAY_MS = 400;
 
 /**
  * The app's name: the word "Super" followed by the 3T mark, which stands for "3T" (its alt text, so
@@ -30,13 +35,17 @@ const FLAP_STEPS = 5;
  * after the mark's T, as two more tiles of the same board, and spell the three words the name
  * stands for (TIP, TAP, TOE), then turn blank and fold away. They stay in the DOM while hidden, so
  * they flip from blank instead of popping in.
+ *
+ * In a game's masthead the name is the way home (the launcher, `/`); on the launcher itself it is
+ * the page's display title (`display`) and greets the player once by spelling the three words.
  */
 @Component({
   selector: 'app-brand-title',
-  imports: [SplitFlap],
+  imports: [NgTemplateOutlet, RouterLink, SplitFlap],
   styleUrl: './brand-title.css',
+  host: { '[class.display]': 'display()' },
   template: `
-    <h1 class="brand">
+    <ng-template #name>
       Super
       <img class="mark" src="icons/mark-small.svg" alt="3T" width="40" height="40" />
       <span class="flaps" [class.shown]="shown()" aria-hidden="true">
@@ -44,6 +53,13 @@ const FLAP_STEPS = 5;
           <app-split-flap [char]="char" [index]="$index" [maxSteps]="flapSteps" />
         }
       </span>
+    </ng-template>
+    <h1 class="brand">
+      @if (display()) {
+        <ng-container [ngTemplateOutlet]="name" />
+      } @else {
+        <a class="home" routerLink="/"><ng-container [ngTemplateOutlet]="name" /></a>
+      }
     </h1>
   `,
 })
@@ -59,6 +75,8 @@ export class BrandTitle {
    * coming back (from the history, a reload) never plays the endings.
    */
   readonly wonBoards = input<number | null>(null);
+  /** The launcher's title: larger, no link (it is home), and the three words spelled once. */
+  readonly display = input(false);
 
   private timers: ReturnType<typeof setTimeout>[] = [];
 
@@ -79,6 +97,11 @@ export class BrandTitle {
       }
     });
     inject(DestroyRef).onDestroy(() => this.clear());
+    afterNextRender(() => {
+      if (this.display()) {
+        this.timers = [setTimeout(() => this.play(), GREET_DELAY_MS)];
+      }
+    });
   }
 
   /** Unfold, TIP, TAP, TOE, blank, fold away; another board won meanwhile starts over. */

@@ -1,9 +1,11 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
-import type { RoomCredentials } from './online.model';
+import type { RememberedRoom, RoomCredentials } from './online.model';
 
 const KEY = 'super3t.online-rooms';
 /** A room expires after a week idle; its seat is forgotten a day later. */
 const KEEP_MS = 8 * 24 * 60 * 60 * 1000;
+/** A room left alone for a week deletes itself (the API's alarm). */
+const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /**
  * What this device remembers of each room it plays in, by room id, in local storage: its seat (the
@@ -18,6 +20,17 @@ export class RoomMemory {
 
   get(roomId: string): RoomCredentials | null {
     return this.read()[roomId] ?? null;
+  }
+
+  /**
+   * The rooms this device holds a seat in, newest first, leaving out those saved more than a week ago
+   * (likely gone: only their own activity, which this device does not see, would have kept them).
+   */
+  recent(now: number): RememberedRoom[] {
+    return Object.entries(this.read())
+      .filter(([, saved]) => now - saved.savedAt < ROOM_TTL_MS)
+      .sort(([, a], [, b]) => b.savedAt - a.savedAt)
+      .map(([roomId, saved]) => ({ roomId, ...saved }));
   }
 
   save(roomId: string, credentials: RoomCredentials): void {
