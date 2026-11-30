@@ -11,6 +11,14 @@ interface Env {
    */
   readonly HYPERDRIVE?: Hyperdrive;
   readonly DATABASE_URL?: string;
+  /** Brevo's key for the accounts' emails (a secret); without it, links go to the console. */
+  readonly BREVO_API_KEY?: string;
+  /** The app's address in this environment, the one origin passkeys and changes are taken from. */
+  readonly APP_ORIGIN?: string;
+  /** A PR preview's addresses (its version aliases on workers.dev), as a regular expression. */
+  readonly APP_ORIGIN_PATTERN?: string;
+  /** Requests to sign up or in per client address and minute. */
+  readonly AUTH_REQUESTS: RateLimit;
 }
 
 declare namespace Cloudflare {
@@ -21,5 +29,9 @@ declare namespace Cloudflare {
     readonly ROOM_REQUESTS: RateLimit;
     readonly HYPERDRIVE?: Hyperdrive;
     readonly DATABASE_URL?: string;
+    readonly BREVO_API_KEY?: string;
+    readonly APP_ORIGIN?: string;
+    readonly APP_ORIGIN_PATTERN?: string;
+    readonly AUTH_REQUESTS: RateLimit;
   }
 }

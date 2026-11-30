@@ -8,7 +8,8 @@ name: Deploy the API
 #   production → super-3t-api (the top level)
 # First the accounts' database (Neon) gets the migrations the Worker expects: production's and
 # pre's branches (their Hyperdrive in wrangler.jsonc), or for a PR its own branch pr-N, made from
-# pre and handed to the Worker as the secret DATABASE_URL (deleted with the PR, cleanup.yml).
+# pre and handed to the Worker as the secret DATABASE_URL (deleted with the PR, cleanup.yml). Last,
+# Brevo's key (the accounts' emails) goes to the Worker as a secret.
 on:
   workflow_call:
     inputs:
@@ -46,6 +47,7 @@ jobs:
       NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
       DATABASE_URL_PRODUCTION: ${{ secrets.DATABASE_URL_PRODUCTION }}
       DATABASE_URL_PRE: ${{ secrets.DATABASE_URL_PRE }}
+      BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
       ENVIRONMENT: ${{ inputs.environment }}
       WORKER: ${{ inputs.worker }}
       MESSAGE: ${{ inputs.message }}
@@ -124,3 +126,14 @@ jobs:
           # (super-3t-api-pr-N-preview) and make a Worker of that name.
           npx wrangler secret put DATABASE_URL --name "$WORKER" < "$RUNNER_TEMP/database-url"
           rm "$RUNNER_TEMP/database-url"
+      - name: Hand Brevo's key to the Worker
+        if: steps.creds.outputs.ok == 'true'
+        working-directory: packages/api
+        run: |
+          # Without it the accounts' links only reach the Worker's log: a notice, not a failure.
+          if [ -z "$BREVO_API_KEY" ]; then
+            echo "::notice::No BREVO_API_KEY for this run; $WORKER sends no emails."
+            exit 0
+          fi
+          # By name alone, as for the database URL (--env would add the environment's suffix).
+          printf '%s' "$BREVO_API_KEY" | npx wrangler secret put BREVO_API_KEY --name "$WORKER"

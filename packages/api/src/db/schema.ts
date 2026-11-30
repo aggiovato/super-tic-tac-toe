@@ -28,8 +28,10 @@ export const users = pgTable(
     /** As the person typed it; unique without regard to case (`alias_key`). */
     alias: text('alias').notNull(),
     aliasKey: text('alias_key').notNull(),
-    /** Lowercased; verified by the email link that created the account. */
+    /** Lowercased. */
     email: text('email').notNull(),
+    /** When a link sent to it was opened; null for an account made with a passkey alone. */
+    emailVerifiedAt: at('email_verified_at'),
     createdAt: at('created_at').notNull(),
   },
   (table) => [
@@ -64,6 +66,8 @@ export const emailLinks = pgTable(
     tokenHash: text('token_hash').primaryKey(),
     email: text('email').notNull(),
     purpose: text('purpose').notNull(),
+    /** The alias asked for, for a link that creates the account. */
+    alias: text('alias'),
     expiresAt: at('expires_at').notNull(),
     usedAt: at('used_at'),
   },
@@ -71,6 +75,25 @@ export const emailLinks = pgTable(
     index('email_links_email').on(table.email),
     check('email_links_purpose', sql`${table.purpose} in ('sign-in', 'sign-up')`),
   ],
+);
+
+/**
+ * A WebAuthn challenge between its options and their answer: a passkey registered (with the
+ * account it will create, or for a signed-in user) or a sign-in. Taken once, short-lived.
+ */
+export const authChallenges = pgTable(
+  'auth_challenges',
+  {
+    id: uuid('id').primaryKey(),
+    challenge: text('challenge').notNull(),
+    purpose: text('purpose').notNull(),
+    /** The account a registration creates (its id is the passkey's user handle), or adds to. */
+    userId: uuid('user_id'),
+    alias: text('alias'),
+    email: text('email'),
+    expiresAt: at('expires_at').notNull(),
+  },
+  (table) => [check('auth_challenges_purpose', sql`${table.purpose} in ('register', 'sign-in')`)],
 );
 
 /** A signed-in device: the cookie's token, stored as its hash, renewed while in use. */

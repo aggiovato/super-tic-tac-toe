@@ -35,7 +35,7 @@ three-level opponent. Later deliveries: offline PWA, private online rooms and ac
 
 ## Current phase
 
-**Phase 9 · Accounts: in progress.** First delivery: the launcher (`@launcher`, `/`), the screen every start lands on (the next trip and every game; links into a game or room skip it). Second: the accounts' database (Drizzle schema and migrations, `AccountRepository` on Postgres and memory, tested on PGlite, `task db:dev`); Neon and Hyperdrive are wired next. Then accounts with passkeys and an email link, identity in rooms, verified results and stats. Phase 8 shipped as v0.8.0: a chat between the two
+**Phase 9 · Accounts: in progress.** First delivery: the launcher (`@launcher`, `/`), the screen every start lands on (the next trip and every game; links into a game or room skip it). Second: the accounts' database (Drizzle schema and migrations, `AccountRepository` on Postgres and memory, tested on PGlite, `task db:dev`); then Neon and Hyperdrive in CD. Third: the accounts' API (passkeys, an email link through Brevo, the `__Host-session` cookie, `/api/auth`, `/api/me`). Next: the account in the app (`@account`, the sign-in ticket, `/account`), then identity in rooms, verified results and stats. Phase 8 shipped as v0.8.0: a chat between the two
 players of an online room (free text, unmoderated, plain text only): `say`/`said`/`unsaid`/`chat` in
 `@protocol` with one text rule for both ends (`cleanChatText`), the room's `chat` table and a chat
 budget per socket in the API (`GameRoomService.say` decides a retry, a new message or a refusal in

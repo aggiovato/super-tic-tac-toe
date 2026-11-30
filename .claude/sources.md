@@ -39,6 +39,7 @@ Copied unmodified.
 | hono (API, 2026-11-22)                                                         | 4.13.17                                                                  |
 | drizzle-orm / drizzle-kit / postgres (API, accounts' database, 2026-11-30)     | 0.45.4 / 0.31.11 / 4.2.0                                                 |
 | @electric-sql/pglite (API tests, Postgres in memory, 2026-11-30)               | 0.6.1                                                                    |
+| @simplewebauthn/server (API, passkeys, 2026-12-01)                             | 14.1.0                                                                   |
 | @cloudflare/vitest-plugin / @cloudflare/workers-types (API tests, edge Worker) | 1.6.0 / 5.20261107.1                                                     |
 
 ## GitHub Actions (pinned by SHA)
