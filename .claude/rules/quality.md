@@ -54,8 +54,10 @@ paths:
 
 ## Budgets
 
-- Initial bundle: warning at 420 kB, error at 550 kB uncompressed (`angular.json`). Raised from
-  400 kB at v0.8.0, when `main` sat at 399.95 kB and every eager change went over it.
+- Initial bundle: warning at 440 kB, error at 550 kB uncompressed (`angular.json`). Raised from
+  400 kB at v0.8.0, when `main` sat at 399.95 kB and every eager change went over it, and to
+  440 kB in phase 9 (429.78 kB with the accounts: their copy, and what Signal Forms needs from
+  `@angular/core` in the main chunk).
 - Component styles: warning at 6 kB, error at 10 kB (raised from the CLI default for the board,
   the central component; split a component before going past the warning).
 - Targets to measure later: local response p95 ≤ 100 ms, framing 180–280 ms, interactive board
