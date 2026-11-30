@@ -70,7 +70,10 @@ export interface GameState {
   readonly rulesVersion: RulesVersion;
   /** Digits per code; the game's variant. */
   readonly length: Length;
-  /** Guesses the breaker has: twice the length and two more. */
+  /**
+   * Guesses the breaker has: twice the length and two more between people; against the computer,
+   * by its level (`computerLimitOf`), carried in the variant (`'4/9'`).
+   */
   readonly limit: number;
   /** Null for the whole game; the player whose view this is otherwise. */
   readonly viewer: Player | null;

@@ -1,6 +1,6 @@
 import { Injectable, type OnDestroy } from '@angular/core';
-import { COMPUTER_PACE_MS } from './local-computer';
-import { ComputerPlayer } from './computer';
+import { type ComputerPace, ComputerPlayer, thinkingTime } from './computer';
+import { STEADY_PACE } from './local-computer';
 import type { ComputerReplyMessage, ComputerRequest, ComputerRequestMessage } from './worker';
 
 interface Pending<M> {
@@ -18,6 +18,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  */
 @Injectable()
 export abstract class WorkerComputer<M> extends ComputerPlayer<M> implements OnDestroy {
+  /** How long it takes before its move shows; each game sets its own. */
+  protected readonly pace: ComputerPace = STEADY_PACE;
   private worker: Worker | undefined;
   private pending: Pending<M> | undefined;
   private nextId = 0;
@@ -31,7 +33,7 @@ export abstract class WorkerComputer<M> extends ComputerPlayer<M> implements OnD
     const message: ComputerRequestMessage<M> = { ...request, id };
     this.ensureWorker().postMessage(message);
     // Both the reply and the pace: a fast level never answers before the player's move settles.
-    return Promise.all([answer, wait(COMPUTER_PACE_MS)]).then(([move]) => move);
+    return Promise.all([answer, wait(thinkingTime(this.pace))]).then(([move]) => move);
   }
 
   cancel(): void {

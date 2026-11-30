@@ -1,0 +1,224 @@
+/*
+ * The season pass: a ticket with the alias in split-flap tiles, the month it joined and the
+ * email's state; the account's management under it. One column, two on wide screens.
+ */
+:host {
+  display: block;
+  view-transition-name: page;
+  /* The pass's notches and perforation, as the launcher's ticket. */
+  --ticket-notch: 0.65rem;
+  --ticket-pad: 1.25rem;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-loose);
+  max-width: 64rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--spacing-stack-tight) var(--spacing-gutter) var(--spacing-stack-loose);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+.back {
+  margin-inline-start: calc(-1 * var(--spacing-stack-tight));
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+}
+
+h2 {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.main {
+  display: grid;
+  gap: var(--spacing-stack-loose);
+  align-items: start;
+}
+
+/* The pass: Raven Deep, the ticket's radius, its perforation and notches above the email line. */
+.pass {
+  --tear: 4.5rem;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-tight);
+  padding: var(--spacing-stack) var(--ticket-pad);
+  border-radius: calc(var(--radius-panel) * 2);
+  background: var(--color-surface-panel);
+  filter: drop-shadow(0 0.375rem 1.25rem var(--color-shade));
+  mask:
+    radial-gradient(
+        circle var(--ticket-notch) at 0 calc(100% - var(--tear)),
+        transparent 98%,
+        black
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle var(--ticket-notch) at 100% calc(100% - var(--tear)),
+        transparent 98%,
+        black
+      )
+      right / 51% 100% no-repeat;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack-tight);
+}
+
+.alias {
+  margin: 0;
+}
+
+.flaps {
+  --flap-fg: var(--color-fg-strong);
+  /* Tiles a step off the pass, as the departure row's on the page. */
+  --flap-bg: var(--color-surface);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.08em;
+  font-size: var(--text-score);
+  line-height: 1;
+}
+
+/* A tile of the departure board, as the launcher's tags. */
+.tag {
+  padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-raised);
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.email {
+  margin: var(--spacing-stack) calc(-1 * var(--ticket-pad)) 0;
+  padding: var(--spacing-stack) var(--ticket-pad) 0;
+  border-top: var(--border-line) dashed var(--color-surface-raised);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  overflow-wrap: anywhere;
+}
+
+.verified {
+  color: var(--color-fg-strong);
+}
+
+.soon,
+.note {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.manage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack);
+}
+
+/* The new alias: its label, then the field and Save on one line, the rule under them. */
+.rename {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-stack-tight);
+  row-gap: calc(var(--spacing) * 1.5);
+}
+
+.rename .field,
+.rename .hint {
+  grid-column: 1 / -1;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-stack-tight);
+}
+
+.field {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.label {
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+input {
+  min-height: 2.75rem;
+  padding-inline: var(--spacing-stack);
+  border: var(--border-line) solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-fg-strong);
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+input:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+.hint {
+  font-size: var(--text-caption);
+}
+
+.hint.wrong {
+  color: var(--color-fg-strong);
+  font-weight: 600;
+}
+
+.hint.wrong::before {
+  content: '× ';
+}
+
+.leave {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-stack-tight);
+}
+
+.guest {
+  justify-items: start;
+}
+
+/* Wide screens: the pass on the left, the account's management on the right. */
+@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
+  .main {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    column-gap: clamp(var(--spacing-stack-loose), 5vw, 5rem);
+  }
+}

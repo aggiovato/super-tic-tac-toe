@@ -1,0 +1,112 @@
+<app-backdrop />
+<div class="page">
+  <header class="head">
+    <a app-button="quiet" routerLink="/" class="back">← {{ t().account.home }}</a>
+    <h1>{{ t().account.pass }}</h1>
+  </header>
+
+  @if (account.me(); as me) {
+    <main class="main">
+      <!-- The season pass: the alias in flaps, the month it joined, the email's state. -->
+      <section class="pass" [attr.aria-label]="t().account.pass">
+        <div class="top">
+          <p class="alias">
+            <span class="sr-only">{{ me.alias }}</span>
+            <span class="flaps" aria-hidden="true">
+              @for (char of flaps(); track $index) {
+                <app-split-flap [char]="char" [index]="$index" />
+              }
+            </span>
+          </p>
+          <span class="tag">{{ since() }}</span>
+        </div>
+        <p class="email">
+          {{ me.email }} ·
+          <span [class.verified]="me.emailVerified">
+            {{ me.emailVerified ? t().account.verified : t().account.unverified }}
+          </span>
+        </p>
+        <p class="soon">{{ t().account.statsSoon }}</p>
+      </section>
+
+      <section class="manage" aria-labelledby="manage-title">
+        <h2 id="manage-title">{{ t().account.manage }}</h2>
+        <form class="rename" novalidate (submit)="rename($event)">
+          <label class="field" for="profile-alias">
+            <span class="label">{{ t().account.newAlias }}</span>
+          </label>
+          <input
+            id="profile-alias"
+            type="text"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="profile-alias-hint"
+            [formField]="renameForm.alias"
+            [placeholder]="me.alias"
+            [attr.aria-invalid]="renameForm.alias().touched() && renameForm.alias().invalid()"
+          />
+          <button app-button="secondary" type="submit">{{ t().account.save }}</button>
+          <span
+            id="profile-alias-hint"
+            class="hint"
+            [class.wrong]="renameForm.alias().touched() && renameForm.alias().invalid()"
+          >
+            {{ t().account.aliasHint }}
+          </span>
+        </form>
+        <p class="note" aria-live="polite">
+          @if (renameProblem(); as problem) {
+            {{
+              problem === 'cancelled' || problem === 'no-passkey' ? '' : t().account.errors[problem]
+            }}
+          } @else if (renamed()) {
+            {{ t().account.saved }}
+          }
+        </p>
+
+        <div class="leave">
+          <button app-button="secondary" (click)="signOut()">{{ t().account.signOut }}</button>
+          @if (!confirming()) {
+            <button app-button="quiet" (click)="confirming.set(true)">
+              {{ t().account.remove }}
+            </button>
+          }
+        </div>
+        @if (confirming()) {
+          <div class="confirm">
+            <label class="field">
+              <span class="label">{{ t().account.confirmRemove(me.alias) }}</span>
+              <input
+                type="text"
+                autocapitalize="off"
+                spellcheck="false"
+                (input)="onTyped($event)"
+              />
+            </label>
+            <button
+              app-button="secondary"
+              class="forever"
+              [disabled]="!canRemove()"
+              (click)="remove()"
+            >
+              <app-icon name="close" />{{ t().account.removeForever }}
+            </button>
+          </div>
+        }
+      </section>
+    </main>
+  } @else if (account.ready()) {
+    <main class="main guest">
+      <p class="soon">{{ t().account.invite }}</p>
+      <div class="leave">
+        <button app-button="secondary" (click)="ticket.open('sign-in')">
+          {{ t().account.signIn }}
+        </button>
+        <button app-button="primary" (click)="ticket.open('sign-up')">
+          {{ t().account.signUp }}
+        </button>
+      </div>
+    </main>
+  }
+  <app-account-ticket #ticket />
+</div>

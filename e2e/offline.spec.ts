@@ -127,10 +127,11 @@ test('the app reopens offline and every game plays against the computer', async 
     .click({ force: true });
   await expect(page.getByText(/^Rookie drew a line/).first()).toBeVisible();
 
-  // Code Crack at the advanced level: its Worker, from the cache, sets the code the person cracks.
+  // Code Crack at the advanced level: its Worker, from the cache, sets the code the person cracks,
+  // who has nine tickets at that level.
   await page.goto('/crack');
   await againstComputer(page, 'Master');
-  await expect(page.getByText('Try a code: you have 10 tickets.').first()).toBeVisible();
+  await expect(page.getByText('Try a code: you have 9 tickets.').first()).toBeVisible();
   // Focus is back on Settings, where Enter is that button's own: the ticket goes with Try.
   await page.keyboard.type('0123');
   await page.getByRole('button', { name: 'Try' }).click();

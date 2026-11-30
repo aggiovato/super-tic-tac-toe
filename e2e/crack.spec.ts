@@ -66,13 +66,13 @@ test.describe('code crack', () => {
   }) => {
     await page.goto('/crack');
     await againstComputer(page);
-    await expect(why(page)).toHaveText('Try a code: you have 10 tickets.');
+    await expect(why(page)).toHaveText('Try a code: you have 7 tickets.');
     await expect(page.getByText('Sealed code')).toBeVisible();
 
     await key(page, '0123');
     await page.getByRole('button', { name: 'Try' }).click();
     await expect(roll(page).getByRole('listitem')).toHaveCount(1);
-    await expect(why(page)).toHaveText(/^0123: \d seats?, \d coach(es)?\. 9 tickets left\.$/);
+    await expect(why(page)).toHaveText(/^0123: \d seats?, \d coach(es)?\. 6 tickets left\.$/);
     // The first level helps: each digit says whether it is in its seat, elsewhere or off the train.
     await expect(roll(page).getByRole('listitem')).toHaveAccessibleName(
       /^Ticket 1: 0 1 2 3, .*; 0 (in its seat|in another seat|off the train), 1 .*, 3 .*$/,
@@ -90,7 +90,7 @@ test.describe('code crack', () => {
     await expect.poll(() => savedMoves(page, 'crack'), { timeout: 15_000 }).toBe(2);
     await page.reload();
     await expect(roll(page).getByRole('listitem')).toHaveCount(1);
-    await expect(machine(page)).toContainText('Ticket 02 / 10');
+    await expect(machine(page)).toContainText('Ticket 02 / 07');
   });
 
   test('plays a shorter code chosen in settings, with its own tickets', async ({ page }) => {

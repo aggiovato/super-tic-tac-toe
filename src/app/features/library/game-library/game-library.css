@@ -18,7 +18,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   border: var(--border-hairline) solid var(--color-line);
   border-radius: var(--radius-panel);
   background: var(--color-surface-panel);
@@ -46,8 +45,11 @@
 
 .preview {
   display: block;
-  /* Clipped, so a square scene never stretches the box past its aspect ratio. */
+  /* Clipped, so a square scene never stretches the box past its aspect ratio; the card's top
+     corners, since the card itself no longer clips (its tag hangs over its edge). */
   overflow: hidden;
+  border-radius: calc(var(--radius-panel) - var(--border-hairline))
+    calc(var(--radius-panel) - var(--border-hairline)) 0 0;
   aspect-ratio: 16 / 9;
   padding: var(--spacing-stack-tight);
   background: var(--color-surface-done);
@@ -83,14 +85,20 @@
   text-wrap: pretty;
 }
 
-/* Leads the card's text, so it never covers the preview. */
+/*
+ * The game on screen, marked as a ticket is stamped: a departure-board tile pinned over the card's
+ * top right corner, tilted, with the panel's lift. It hangs over the edge and covers nothing but
+ * the corner of the scene.
+ */
 .badge {
-  order: -2;
-  align-self: flex-start;
-  margin-bottom: calc(var(--spacing) * 1);
+  position: absolute;
+  top: calc(-1 * var(--spacing-stack-tight));
+  right: var(--spacing-stack-tight);
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
+  border: var(--border-hairline) solid var(--color-line-strong);
   border-radius: var(--radius-tile);
   /* A tile of the departure board, its hairline split across the middle. */
   background:
@@ -108,6 +116,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   box-shadow: var(--shadow-panel);
+  rotate: 6deg;
+  pointer-events: none;
 }
 
 .cards {

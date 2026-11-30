@@ -118,7 +118,7 @@ describe('the accounts API', () => {
     const out = await call('/sign-out', { method: 'POST', cookie });
     expect(out.status).toBe(204);
     expect(out.headers.get('set-cookie')).toMatch(/__Host-session=;/);
-    expect((await call('/me', { cookie })).status).toBe(401);
+    expect(await (await call('/me', { cookie })).json()).toEqual({ me: null });
     expect(
       (await call('/link/open', { method: 'POST', json: { token: mailer.lastToken() } })).status,
     ).toBe(410);
@@ -136,7 +136,26 @@ describe('the accounts API', () => {
     const renamed = await call('/me', { method: 'PATCH', cookie, json: { alias: 'Beatriz' } });
     expect(await renamed.json()).toMatchObject({ me: { alias: 'Beatriz' } });
     expect((await call('/me', { method: 'DELETE', cookie })).status).toBe(204);
-    expect((await call('/me', { cookie })).status).toBe(401);
+    expect(await (await call('/me', { cookie })).json()).toEqual({ me: null });
+  });
+
+  it('answers 503 when the database fails, and still signs the device out', async () => {
+    const { auth } = accountRoutes(() => {
+      const failing = accountsHarness().service;
+      const broken = () => Promise.reject(new Error('down'));
+      return Object.assign(failing, { signInOptions: broken, signOut: broken });
+    });
+    const bindings: AccountEnv = { APP_ORIGIN: APP };
+    const post = (path: string) =>
+      auth.request(
+        path,
+        { method: 'POST', headers: { origin: APP, cookie: '__Host-session=t' } },
+        bindings,
+      );
+    expect((await post('/sign-in/options')).status).toBe(503);
+    const out = await post('/sign-out');
+    expect(out.status).toBe(204);
+    expect(out.headers.get('set-cookie')).toMatch(/__Host-session=;/);
   });
 
   it('says when the database or the client’s quota is out', async () => {
@@ -149,8 +168,8 @@ describe('the accounts API', () => {
   });
 
   it('is mounted under /api in the Worker', async () => {
-    const signedOut = await worker.request('/api/me', {}, env);
-    expect(signedOut.status).toBe(401);
+    const guest = await worker.request('/api/me', {}, env);
+    expect(await guest.json()).toEqual({ me: null });
     const foreign = await worker.request(
       '/api/auth/sign-in/options',
       { method: 'POST', headers: { origin: 'https://evil.example' } },

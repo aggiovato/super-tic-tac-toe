@@ -14,13 +14,23 @@
 }
 
 .ticket {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 1);
   padding: var(--spacing-stack) var(--ticket-pad) var(--spacing-stack);
+  color: var(--color-fg);
+}
+
+/* The card itself, notched at the perforation; a layer of its own, so the tag can hang over it. */
+.ticket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: calc(var(--radius-panel) * 2);
   background: var(--color-surface-panel);
-  color: var(--color-fg);
   mask:
     radial-gradient(
         circle var(--ticket-notch) at 0 calc(100% - var(--ticket-tear)),
@@ -79,10 +89,13 @@
   text-wrap: pretty;
 }
 
-/* A tile of the departure board, as the library's "playing" tag. */
+/* Stamped over the ticket's top right corner, tilted, as the library marks the game on screen. */
 .badge {
-  margin-top: calc(var(--spacing) * 1);
+  position: absolute;
+  top: calc(-1 * var(--spacing-stack-tight));
+  right: var(--spacing-stack);
   padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
+  border: var(--border-hairline) solid var(--color-line-strong);
   border-radius: var(--radius-tile);
   background:
     linear-gradient(
@@ -98,6 +111,8 @@
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  box-shadow: var(--shadow-panel);
+  rotate: 6deg;
 }
 
 /* The series in split-flap digits at the score cards' size, the draws in a caption under them. */

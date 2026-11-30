@@ -1,6 +1,11 @@
 <app-backdrop />
 <div class="launcher">
   <header class="head">
+    @if (account.me(); as me) {
+      <a class="me" routerLink="/account" [attr.aria-label]="t().account.yours(me.alias)">
+        <span class="dot" aria-hidden="true"></span>{{ me.alias }}
+      </a>
+    }
     <button
       app-button="quiet"
       size="small"
@@ -19,6 +24,21 @@
       }
     </div>
     <app-launcher-games class="games" />
+    @if (account.ready() && !account.me()) {
+      <!-- A guest's way to an account: never the page's Apricot action, the trip has it. -->
+      <footer class="account">
+        <p>{{ t().account.invite }}</p>
+        <div class="account-actions">
+          <button app-button="quiet" (click)="ticket.open('sign-in')">
+            {{ t().account.signIn }}
+          </button>
+          <button app-button="secondary" (click)="ticket.open('sign-up')">
+            {{ t().account.signUp }}
+          </button>
+        </div>
+      </footer>
+    }
     <app-update-notice class="update" />
   </main>
 </div>
+<app-account-ticket #ticket />

@@ -1,4 +1,5 @@
 import type { Messages } from '../messages.model';
+import { accountEn } from './account.en';
 
 /** English: the default for every other locale. */
 export const en: Messages = {
@@ -360,7 +361,7 @@ export const en: Messages = {
       set: 'Each digit is a passenger, and its place is its seat.',
       seat: 'A round hole: SEAT, a right digit in its place.',
       coach: 'A notch in the edge: COACH, the digit is on the train, in another seat.',
-      win: 'Crack it before the last ticket. On the rematch, the roles swap.',
+      win: 'Crack it before the last ticket. Against the computer, it sets the code.',
     },
   },
   games: {
@@ -437,6 +438,7 @@ export const en: Messages = {
       crack: 'Crack the rival train’s code.',
     },
   },
+  account: accountEn,
   launcher: {
     trip: 'Your next trip',
     play: 'Play',

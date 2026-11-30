@@ -1,4 +1,8 @@
 <section class="ticket" [attr.aria-label]="t().launcher.trip">
+  @if (badge(); as badge) {
+    <!-- Stamped on the ticket's corner, outside its notched mask so it can hang over the edge. -->
+    <span class="badge">{{ badge }}</span>
+  }
   <div class="trip">
     <span class="scene" aria-hidden="true">
       <ng-container [ngComponentOutlet]="scene()" [ngComponentOutletInputs]="square" />
@@ -6,9 +10,6 @@
     <div class="what">
       <h2 class="name">{{ name() }}</h2>
       <p class="line">{{ line() }}</p>
-      @if (badge(); as badge) {
-        <span class="badge">{{ badge }}</span>
-      }
     </div>
     @if (score(); as score) {
       <p class="score">

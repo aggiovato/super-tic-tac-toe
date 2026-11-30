@@ -12,12 +12,18 @@ world: the code is a train, each digit a passenger and its place its seat. A clu
 
 - A code is `length` distinct digits as text, a leading zero allowed (`'0193'`). `length` is the
   game's `variant` (`'3'`, `'4'`, `'5'`; empty or unknown is 4: `lengthOfVariant`). The catalog
-  lists `['4', '3', '5']`. The breaker has `limitOf(length)` = 2·length + 2 guesses (8, 10, 12).
+  lists `['4', '3', '5']`. Between people (and online) the breaker has `limitOf(length)` =
+  2·length + 2 guesses (8, 10, 12). Against the computer the guesses go by its level,
+  `computerLimitOf(length, level)` = 2·length − 1 + level (3 digits: 5, 6, 7; 4: 7, 8, 9; 5: 9,
+  10, 11), carried in the variant after a slash (`'4/9'`: `computerVariantOf`, read back by
+  `lengthOfVariant` and `limitOfVariant`), so every replay (saves, undo, the Worker, each view)
+  agrees; a variant without one (every game saved before) keeps the usual limit.
 - One half per game: O (`SETTER`) sets the code first, then X (`BREAKER`) guesses. Moves:
   `{ kind: 'set', code }` and `{ kind: 'guess', code }`, each by the player to move (no `mayMove`
   or `moverOf`). A guess that cracks the code wins for X; the last guess spent without cracking it
-  wins for O. No draws. The symbols swap on each rematch, so do the roles: against the computer the
-  person guesses first.
+  wins for O. No draws. Between people the symbols swap on each rematch, and so do the roles.
+  Against the computer it always sets the code and the person always cracks it: the catalog's
+  `rules.againstComputer` (`fixedSides`, and `variant` for the limit) keeps the person on X.
 - Rejections, in order: `game-over`; for a setting `already-set`, `invalid-code`; for a guess
   `setting`, `pending` (a view only), `invalid-code`, `already-guessed`. A rejection keeps the state.
   `phase` is `setting` → `guessing` → `over`. `legalMoves` lists every fresh guess while guessing

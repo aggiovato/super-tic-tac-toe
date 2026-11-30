@@ -21,12 +21,15 @@ describe('reading saved preferences', () => {
     expect(play.classic).toEqual({ mode: 'local', level: 'beginner' });
   });
 
-  it('falls back to two people for a mode it does not know', () => {
+  it('falls back to the computer at Veterano for a mode or level it does not know', () => {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ play: { dots: { mode: 'chess', level: 'beginner' } } }),
+      JSON.stringify({ play: { dots: { mode: 'chess', level: 'genius' } } }),
     );
-    expect(TestBed.inject(Preferences).play().dots.mode).toBe('local');
+    expect(TestBed.inject(Preferences).play().dots).toEqual({
+      mode: 'computer',
+      level: 'intermediate',
+    });
   });
 
   it('plays a game of hidden information against the computer, whatever was saved', () => {
@@ -41,7 +44,10 @@ describe('reading saved preferences', () => {
     expect(preferences.play().fleet.mode).toBe('computer');
   });
 
-  it('starts a new player of Ship Sink against the computer', () => {
-    expect(TestBed.inject(Preferences).play().fleet.mode).toBe('computer');
+  it('starts a new player of every game against the computer at Veterano', () => {
+    const play = TestBed.inject(Preferences).play();
+    for (const setup of Object.values(play)) {
+      expect(setup).toEqual({ mode: 'computer', level: 'intermediate' });
+    }
   });
 });

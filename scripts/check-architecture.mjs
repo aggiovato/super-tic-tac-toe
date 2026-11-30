@@ -76,7 +76,7 @@ export const DEPENDS = {
   '@preferences': ['@catalog'],
   '@storage': ['@catalog', '@preferences'],
   // Every game's copy lives here for now, so it reads each engine's types (rejection reasons).
-  '@i18n': ['@catalog', '@preferences', ...GAME_CORES],
+  '@i18n': ['@catalog', '@protocol', '@preferences', ...GAME_CORES],
   '@match': ['@tictac', '@catalog', '@preferences', '@storage'],
   // The Worker's messages: plain types, so a Worker imports nothing else of @match.
   '@match/worker': ['@tictac', '@catalog'],
@@ -98,8 +98,13 @@ export const DEPENDS = {
   ],
   '@library': ['@catalog', '@match', '@preferences', '@i18n', '@ui'],
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],
+  // The player's account: the session, the accounts' API (passkeys, email links), the sign-in ticket.
+  '@account': ['@protocol', '@i18n', '@ui'],
+  // The account's own pages: the profile (/account) and opening an emailed link.
+  '@profile': ['@account', '@protocol', '@i18n', '@ui'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.
   '@launcher': [
+    '@account',
     '@catalog',
     '@storage',
     '@preferences',
@@ -116,7 +121,7 @@ export const DEPENDS = {
 const SOURCES = ['packages/game-core/src', 'src'];
 
 /** Imports that are not blocks of the app. */
-const EXTERNAL = /^@(?:angular|ngrx|fontsource|playwright|vitest)\//;
+const EXTERNAL = /^@(?:angular|ngrx|fontsource|playwright|vitest|simplewebauthn)\//;
 
 function read(path) {
   return readFileSync(path, 'utf8');

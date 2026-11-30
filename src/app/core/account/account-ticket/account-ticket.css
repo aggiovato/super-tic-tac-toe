@@ -1,0 +1,159 @@
+/*
+ * The account ticket: the stub every ticket has, the way in as a segmented choice, the fields
+ * (the text field of the design system), the notes, and the one Apricot action under the tear.
+ */
+:host {
+  /* The ticket's side padding (ui/ticket), for the stub's bleed. */
+  --ticket-pad: 1.25rem;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--spacing-stack-loose)) calc(-1 * var(--ticket-pad)) var(--spacing-stack);
+  padding: var(--spacing-stack-tight) var(--ticket-pad) var(--spacing-stack);
+  border-bottom: var(--border-line) dashed var(--color-surface-raised);
+}
+
+.grip {
+  align-self: center;
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-bottom: var(--spacing-stack-tight);
+  border-radius: var(--radius-pill);
+  background: var(--color-line);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack);
+  margin-inline-end: calc(-1 * var(--spacing-stack-tight));
+}
+
+h2 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+}
+
+h2:focus {
+  outline: none;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack);
+  margin-top: var(--spacing-stack);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.label {
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--text-caption--line-height);
+}
+
+input {
+  min-height: 2.75rem;
+  padding-inline: var(--spacing-stack);
+  border: var(--border-line) solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-fg-strong);
+  font: inherit;
+  font-size: var(--text-body);
+}
+
+input:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-fg-strong);
+}
+
+.hint,
+.lead,
+.or {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+/* A field the player got wrong: its hint in Chalk with a mark, never the accent. */
+.hint.wrong {
+  color: var(--color-fg-strong);
+  font-weight: 600;
+}
+
+.hint.wrong::before {
+  content: '× ';
+}
+
+.lead {
+  color: var(--color-fg-strong);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+/* "or with a link", between two hairlines. */
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  border-top: var(--border-hairline) solid var(--color-line);
+}
+
+.link {
+  align-self: flex-start;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-stack-tight);
+  min-height: 1lh;
+  margin-top: var(--spacing-stack);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.notes p {
+  margin: 0;
+}
+
+.sent,
+.problem {
+  color: var(--color-fg-strong);
+}
+
+.actions {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-stack);
+}
+
+.actions .hint {
+  margin-inline-end: auto;
+}

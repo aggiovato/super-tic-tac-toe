@@ -11,9 +11,21 @@ export interface MatchCommandsStore<S, M, R> extends MatchTurnsStore<S, M, R> {
   readonly _stopComputer: () => void;
   readonly _startGame: (changes: Partial<MatchState<S, R>>) => void;
   readonly _remote: RemoteSeat | null;
+  readonly mode: Signal<Mode>;
   readonly _playRemote: (move: M) => void;
   readonly remoteTurn: Signal<boolean>;
   readonly personTurn: Signal<boolean>;
+}
+
+/** A series' variant: as chosen, or as the game plays it against the computer at `level`. */
+export function seriesVariant<S, M>(
+  rules: GameRules<S, M>,
+  mode: Mode,
+  level: Level,
+  variant: string,
+): string {
+  const against = rules.againstComputer?.variant;
+  return against ? against(variant, mode === 'computer' ? level : null) : variant;
 }
 
 /**
@@ -58,13 +70,14 @@ export function matchCommands<S extends MatchGame<M>, M, R>(
       }
     },
 
-    /** Next game of the series: symbols swapped. */
+    /** Next game of the series: symbols swapped (kept against the computer where sides are fixed). */
     rematch(): void {
       if (store._remote && store.ready()) {
         store._remote.rematch();
         return;
       }
-      start({ xPlayer: other(store.xPlayer()) });
+      const fixed = rules.againstComputer?.fixedSides && store.mode() === 'computer';
+      start({ xPlayer: fixed ? 0 : other(store.xPlayer()) });
     },
 
     newSeries(): void {
@@ -73,7 +86,8 @@ export function matchCommands<S extends MatchGame<M>, M, R>(
 
     /** Two people or against the computer at `level`, and `variant` when given: a new series. */
     setMode(mode: Mode, level: Level, variant?: string): void {
-      start({ ...newSeries, seriesId: newId(), mode, level, variant: variant ?? store.variant() });
+      const chosen = seriesVariant(rules, mode, level, variant ?? store.variant());
+      start({ ...newSeries, seriesId: newId(), mode, level, variant: chosen });
     },
   };
 }

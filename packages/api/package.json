@@ -10,7 +10,8 @@
     "test": "vitest run && npm run test:node",
     "test:node": "vitest run --config vitest.node.config.mts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "dev:e2e": "wrangler dev --port 8787 --env preview"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.6.0",

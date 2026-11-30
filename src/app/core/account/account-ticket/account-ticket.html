@@ -1,0 +1,107 @@
+<app-ticket labelledBy="account-title" [dismissable]="true">
+  <!-- The stub, as on every ticket: grip, title, the close cross. -->
+  <header class="head">
+    <span class="grip" aria-hidden="true"></span>
+    <div class="title-row">
+      <h2 id="account-title" tabindex="-1">{{ t().account.title }}</h2>
+      <button app-button="quiet" [attr.aria-label]="t().account.close" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </div>
+  </header>
+
+  <app-choice-group
+    class="modes"
+    name="account-mode"
+    layout="segmented"
+    [legend]="t().account.modes"
+    [options]="modes()"
+    [selected]="mode()"
+    (chosen)="choose($event)"
+  />
+
+  <form
+    class="fields"
+    novalidate
+    (submit)="mode() === 'sign-up' ? create($event) : sendLink($event)"
+  >
+    @if (mode() === 'sign-up') {
+      <label class="field">
+        <span class="label">{{ t().account.alias }}</span>
+        <input
+          type="text"
+          autocomplete="username"
+          autocapitalize="off"
+          spellcheck="false"
+          [formField]="fields.alias"
+          [attr.aria-invalid]="fields.alias().touched() && fields.alias().invalid()"
+          aria-describedby="account-alias-hint"
+        />
+        <span
+          id="account-alias-hint"
+          class="hint"
+          [class.wrong]="fields.alias().touched() && fields.alias().invalid()"
+        >
+          {{ t().account.aliasHint }}
+        </span>
+      </label>
+    } @else {
+      <p class="lead">{{ t().account.passkeyHint }}</p>
+      <p class="or">{{ t().account.or }}</p>
+    }
+    <label class="field">
+      <span class="label">{{ t().account.email }}</span>
+      <input
+        type="email"
+        autocomplete="email webauthn"
+        [formField]="fields.email"
+        [attr.aria-invalid]="fields.email().touched() && fields.email().invalid()"
+      />
+      @if (fields.email().touched() && fields.email().invalid()) {
+        <span class="hint wrong">{{ t().account.errors['invalid-email'] }}</span>
+      }
+    </label>
+    @if (mode() === 'sign-in') {
+      <button
+        app-button="secondary"
+        class="link"
+        [disabled]="busy() || wait() > 0"
+        (click)="sendLink()"
+      >
+        {{
+          wait() > 0
+            ? t().account.resendIn(wait())
+            : sentTo()
+              ? t().account.resend
+              : t().account.sendLink
+        }}
+      </button>
+    }
+  </form>
+
+  <div class="notes" aria-live="polite">
+    @if (sentTo(); as email) {
+      <p class="sent" role="status">{{ t().account.linkSent(email) }}</p>
+    } @else if (message(); as text) {
+      <p class="problem" role="alert">{{ text }}</p>
+    }
+    @if (offerLink() && !sentTo()) {
+      <button app-button="secondary" size="small" [disabled]="busy()" (click)="sendLink()">
+        {{ t().account.createByLink }}
+      </button>
+    }
+  </div>
+
+  <div actions class="actions">
+    @if (mode() === 'sign-up') {
+      <span class="hint">{{ t().account.createHint }}</span>
+      <button app-button="primary" [disabled]="busy()" (click)="create()">
+        {{ t().account.create }}
+      </button>
+    } @else {
+      <button app-button="primary" class="passkey" [disabled]="busy()" (click)="signIn()">
+        {{ t().account.withPasskey }}
+      </button>
+    }
+  </div>
+</app-ticket>

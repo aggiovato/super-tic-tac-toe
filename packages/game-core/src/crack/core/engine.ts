@@ -1,5 +1,5 @@
 import type { Player } from '@tictac';
-import { allCodes, clueOf, cracks, isCode, lengthOfVariant, limitOf } from './code';
+import { allCodes, clueOf, cracks, isCode, lengthOfVariant, limitOf, limitOfVariant } from './code';
 import {
   BREAKER,
   type Clue,
@@ -19,11 +19,15 @@ export const other = (player: Player): Player => (player === 'X' ? 'O' : 'X');
  * No code yet: the setter sets it first. A whole game of `length` digits by default, or the view
  * of `viewer` (see `GameState.viewer`).
  */
-export function initialState(length: Length, viewer: Player | null = null): GameState {
+export function initialState(
+  length: Length,
+  viewer: Player | null = null,
+  limit: number = limitOf(length),
+): GameState {
   return {
     rulesVersion: RULES_VERSION,
     length,
-    limit: limitOf(length),
+    limit,
     viewer,
     phase: 'setting',
     code: null,
@@ -36,9 +40,12 @@ export function initialState(length: Length, viewer: Player | null = null): Game
   };
 }
 
-/** A new game of the length `variant` names; empty or unknown is the default length. */
+/**
+ * A new game of the length `variant` names (empty or unknown is the default length), with the
+ * guesses it gives (its own after a slash, against the computer; else the usual).
+ */
 export const startOf = (variant: string, viewer: Player | null = null): GameState =>
-  initialState(lengthOfVariant(variant), viewer);
+  initialState(lengthOfVariant(variant), viewer, limitOfVariant(variant));
 
 /** Whether two moves are the same: a setting of the same code, or a guess of the same code. */
 export function sameMove(a: Move, b: Move): boolean {

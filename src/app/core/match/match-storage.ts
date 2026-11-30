@@ -29,6 +29,7 @@ import type {
   Participant,
   SaveStatus,
 } from './match.model';
+import { seriesVariant } from './match-commands';
 import { type MatchTurnsStore, newId } from './match-turns';
 import { SavedMatches } from './saved-matches';
 
@@ -189,9 +190,18 @@ function restoreMatch<S extends MatchGame<M>, M, R>(
 /** A first game of the saved setup (mode, level and variant), in a new series. */
 function startSetup<S, M, R>(
   store: MatchStorageStore<S, M, R>,
+  rules: GameRules<S, M>,
   { mode, level, variant = '' }: PlaySetup,
 ): void {
-  store._startGame({ seriesId: newId(), mode, level, variant, xPlayer: 0, wins: [0, 0], draws: 0 });
+  store._startGame({
+    seriesId: newId(),
+    mode,
+    level,
+    variant: seriesVariant(rules, mode, level, variant),
+    xPlayer: 0,
+    wins: [0, 0],
+    draws: 0,
+  });
 }
 
 /**
@@ -255,7 +265,7 @@ export function matchStorage<S extends MatchGame<M>, M, R>(
           variant: store.variant(),
         });
       } else {
-        startSetup(store, preferences.play()[gameId]);
+        startSetup(store, rules, preferences.play()[gameId]);
       }
       patchState(store, { ready: true });
       store._requestComputer();

@@ -119,6 +119,15 @@ export const CRACK_GAME = {
       // Taking a guess back shows nothing its clue had not shown already.
       undo: true,
     },
+    // Against the computer it always sets the code and the person cracks it, with guesses by
+    // its level; between people the roles swap each game and the guesses go by length.
+    againstComputer: {
+      variant: (variant, level) =>
+        level === null
+          ? crack.variantOf(crack.lengthOfVariant(variant))
+          : crack.computerVariantOf(variant, COMPUTER_LEVELS.indexOf(level)),
+      fixedSides: true,
+    },
   },
 } as const satisfies GameDefinition<'crack', crack.Move, crack.GameState>;
 

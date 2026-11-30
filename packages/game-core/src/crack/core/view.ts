@@ -1,10 +1,9 @@
 import type { Player } from '@tictac';
-import { applyMove, initialState } from './engine';
+import { applyMove, startOf } from './engine';
 import { BREAKER, type GameState, type Move, RULES_VERSION, type ReplayResult } from './models';
-import { lengthOfVariant } from './code';
 
 /**
- * Replays `moves` from a new game of the length `variant` names, as a whole game (`viewer` null)
+ * Replays `moves` from a new game of the length (and guesses) `variant` names, as a whole game (`viewer` null)
  * or as `viewer`'s view. Stops at the first move no game could produce.
  */
 export function replayFrom(
@@ -16,7 +15,7 @@ export function replayFrom(
   if (rulesVersion !== RULES_VERSION) {
     return { ok: false, reason: 'unsupported-rules-version' };
   }
-  let state = initialState(lengthOfVariant(variant), viewer);
+  let state = startOf(variant, viewer);
   for (const [index, move] of moves.entries()) {
     const result = applyMove(state, move);
     if (!result.ok) {
@@ -69,7 +68,8 @@ export function viewOf(state: GameState, viewer: Player): GameState {
   const result = replayView(
     redactMoves(state, viewer),
     state.rulesVersion,
-    String(state.length),
+    // Its length and its guesses, which against the computer are not the usual ones.
+    `${state.length}/${state.limit}`,
     viewer,
   );
   if (!result.ok) throw new Error(`viewOf: ${result.reason}`);

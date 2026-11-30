@@ -97,7 +97,14 @@ async function open(repository: MemoryRepository, opponent = new FakeComputer())
 }
 
 describe('saving and restoring a classic match', () => {
-  beforeEach(() => localStorage.clear());
+  // Two people on this device, as these saves are written (a new player meets the computer).
+  beforeEach(() => {
+    localStorage.clear();
+    localStorage.setItem(
+      'super3t.preferences',
+      JSON.stringify({ play: { classic: { mode: 'local', level: 'intermediate' } } }),
+    );
+  });
 
   it('starts with the saved game on its first render when the route read it ahead', async () => {
     const repository = new MemoryRepository(true);
