@@ -74,10 +74,7 @@
 
 /* The launcher's title: display size, one line, the mark and flaps scaling with it. */
 :host(.display) .brand {
-  font-size: var(--brand-size);
+  /* A page may set --brand-size on the title (the launcher's wide layout). */
+  font-size: var(--brand-size, clamp(2.75rem, 13vw, 4.5rem));
   line-height: 1;
-}
-
-:host(.display) {
-  --brand-size: clamp(2.75rem, 13vw, 4.5rem);
 }

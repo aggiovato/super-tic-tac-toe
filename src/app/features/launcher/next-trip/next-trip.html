@@ -1,14 +1,37 @@
 <section class="ticket" [attr.aria-label]="t().launcher.trip">
-  <div class="head">
-    <h2 class="name">{{ name() }}</h2>
-    @if (badge(); as badge) {
-      <span class="badge">{{ badge }}</span>
+  <div class="trip">
+    <span class="scene" aria-hidden="true">
+      <ng-container [ngComponentOutlet]="scene()" [ngComponentOutletInputs]="square" />
+    </span>
+    <div class="what">
+      <h2 class="name">{{ name() }}</h2>
+      <p class="line">{{ line() }}</p>
+      @if (badge(); as badge) {
+        <span class="badge">{{ badge }}</span>
+      }
+    </div>
+    @if (score(); as score) {
+      <p class="score">
+        <span class="sr-only">{{ score.text }}</span>
+        <span class="figures" aria-hidden="true">
+          <span class="digits">
+            @for (digit of score.first; track $index) {
+              <app-split-flap [char]="digit" [index]="$index" />
+            }
+          </span>
+          <span class="dash">–</span>
+          <span class="digits">
+            @for (digit of score.second; track $index) {
+              <app-split-flap [char]="digit" [index]="$index" />
+            }
+          </span>
+        </span>
+        @if (score.draws; as draws) {
+          <span class="draws" aria-hidden="true">{{ draws }}</span>
+        }
+      </p>
     }
   </div>
-  <p class="line">{{ line() }}</p>
-  @if (score(); as score) {
-    <p class="score">{{ score }}</p>
-  }
   <div class="actions">
     @if (roomLink(); as link) {
       <a app-button="secondary" class="room" [routerLink]="link">

@@ -67,11 +67,16 @@
     inset: var(--spacing-stack) var(--spacing-stack-loose) auto auto;
   }
 
+  /* The name leads the hall at its largest. */
+  .title {
+    --brand-size: clamp(4rem, 6.5vw, 6rem);
+  }
+
   .main {
     grid-template:
       'title games' auto
       'trip games' auto
-      'update games' 1fr / minmax(0, 26rem) minmax(0, 36rem);
+      'update games' 1fr / minmax(0, 28rem) minmax(0, 38rem);
     column-gap: clamp(var(--spacing-stack-loose), 6vw, 6rem);
     width: auto;
     align-content: center;

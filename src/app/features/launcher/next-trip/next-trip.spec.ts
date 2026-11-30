@@ -1,12 +1,24 @@
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Translator } from '@i18n';
+import { GAME_PREVIEWS } from '@library';
 import type { Trip } from '../launcher.model';
 import { NextTrip } from './next-trip';
 
+/** A scene stand-in: the ticket shows whichever the library provides. */
+@Component({ selector: 'app-scene', template: '' })
+class Scene {
+  readonly square = input(false);
+}
+
+const SCENES = { super3t: Scene, classic: Scene, dots: Scene, fleet: Scene, crack: Scene };
+
 describe('the next trip', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: GAME_PREVIEWS, useValue: SCENES }],
+    });
     TestBed.inject(Translator).setLang('en');
   });
 
@@ -45,7 +57,9 @@ describe('the next trip', () => {
       status: 'over',
     });
     expect(view.querySelector('.line')?.textContent).toContain('Computer');
-    expect(view.querySelector('.score')?.textContent).toBe('4–2 · 1 drawn');
+    expect(view.querySelector('.score .sr-only')?.textContent).toBe('4–2 · 1 drawn');
+    expect(view.querySelectorAll('.score app-split-flap')).toHaveLength(2);
+    expect(view.querySelector('.draws')?.textContent).toBe('Draws 1');
     expect(view.querySelector('.badge')?.textContent).toBe('Finished');
     expect(view.querySelector('a.board')?.getAttribute('aria-label')).toBe('Continue: Boxes');
   });

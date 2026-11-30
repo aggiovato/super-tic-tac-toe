@@ -441,6 +441,8 @@ export interface Messages {
     readonly score: (first: number, second: number, draws: number) => string;
     /** A room this device holds a seat in, to go back to. */
     readonly room: (game: string) => string;
+    /** The moving tape behind the games: the hall's announcement before the games' names. */
+    readonly departures: string;
     /** The other language, offered from the launcher's head. */
     readonly otherLang: string;
   };

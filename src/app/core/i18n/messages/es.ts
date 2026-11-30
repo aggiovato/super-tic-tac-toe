@@ -453,6 +453,7 @@ export const es: Messages = {
     over: 'Terminada',
     score: (first, second, draws) => `${first}–${second}` + (draws ? ` · ${draws} tablas` : ''),
     room: (game) => `Sala de ${game}`,
+    departures: 'Próximas salidas',
     otherLang: 'English',
   },
   settings: {

@@ -445,6 +445,7 @@ export const en: Messages = {
     over: 'Finished',
     score: (first, second, draws) => `${first}–${second}` + (draws ? ` · ${draws} drawn` : ''),
     room: (game) => `${game} room`,
+    departures: 'Departures',
     otherLang: 'Español',
   },
   settings: {

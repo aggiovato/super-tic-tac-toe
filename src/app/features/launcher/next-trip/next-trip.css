@@ -36,25 +36,52 @@
       right / 51% 100% no-repeat;
 }
 
-.head {
-  display: flex;
+/* The trip: the game's scene, what it is and who plays, and the series' score on the right. */
+.trip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: var(--spacing-stack);
+}
+
+.scene {
+  display: block;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 1.5);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-done);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-surface-raised);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 0.5);
+  min-width: 0;
 }
 
 .name {
   margin: 0;
-  min-width: 0;
+  max-width: 100%;
   color: var(--color-fg-strong);
   font-size: var(--text-title);
   font-weight: 600;
   line-height: var(--text-title--line-height);
 }
 
+.line {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-wrap: pretty;
+}
+
 /* A tile of the departure board, as the library's "playing" tag. */
 .badge {
-  flex: none;
+  margin-top: calc(var(--spacing) * 1);
   padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
   border-radius: var(--radius-tile);
   background:
@@ -73,17 +100,37 @@
   text-transform: uppercase;
 }
 
-.line,
+/* The series in split-flap digits at the score cards' size, the draws in a caption under them. */
 .score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
   margin: 0;
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-  text-wrap: pretty;
 }
 
-.score {
-  color: var(--color-fg-strong);
-  font-variant-numeric: tabular-nums;
+.figures {
+  --flap-fg: var(--color-fg-strong);
+
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.digits {
+  display: flex;
+  gap: 0.08em;
+}
+
+.dash {
+  color: var(--color-fg);
+}
+
+.draws {
+  font-size: var(--text-caption);
+  line-height: 1;
 }
 
 /* Below the perforation: the way back to a room on the left, the one primary action on the right. */

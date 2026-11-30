@@ -12,8 +12,8 @@ new version and date.
 - A launcher: every start lands on a home screen instead of the last game. The name greets once by
   spelling TIP, TAP, TOE; a ticket offers the next trip (continue the last game, with who plays, the
   score and whether it is going on, or play Super 3T the first time) and, beside it, the way back to
-  the latest room this device holds a seat in; below, every game to start directly, and the other
-  language at the top. A link into a game or a room still opens it directly.
+  the latest room this device holds a seat in; below, every game as a tilted ticket on the hall's counter, numbered as a platform, over two
+  tapes that run the announcements, and the other language at the top. A link into a game or a room still opens it directly.
 
 ### Changed
 
