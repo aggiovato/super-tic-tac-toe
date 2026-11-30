@@ -1,0 +1,113 @@
+/*
+ * The next trip as a departure ticket, the app's ticket laid in the page: a Raven Deep card with
+ * notched sides at its perforation, the trip above it and the actions below. One Apricot action.
+ */
+:host {
+  /* Component tokens, the ticket's own (ui/ticket). */
+  --ticket-notch: 0.65rem;
+  --ticket-pad: 1.25rem;
+  /* Distance from the card's bottom to its perforation: the actions row and its padding. */
+  --ticket-tear: calc(var(--spacing-fab) + 2 * var(--spacing-stack));
+
+  display: block;
+  filter: drop-shadow(0 0.375rem 1.25rem var(--color-shade));
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  padding: var(--spacing-stack) var(--ticket-pad) var(--spacing-stack);
+  border-radius: calc(var(--radius-panel) * 2);
+  background: var(--color-surface-panel);
+  color: var(--color-fg);
+  mask:
+    radial-gradient(
+        circle var(--ticket-notch) at 0 calc(100% - var(--ticket-tear)),
+        transparent 98%,
+        black
+      )
+      left / 51% 100% no-repeat,
+    radial-gradient(
+        circle var(--ticket-notch) at 100% calc(100% - var(--ticket-tear)),
+        transparent 98%,
+        black
+      )
+      right / 51% 100% no-repeat;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack);
+}
+
+.name {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+}
+
+/* A tile of the departure board, as the library's "playing" tag. */
+.badge {
+  flex: none;
+  padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
+  border-radius: var(--radius-tile);
+  background:
+    linear-gradient(
+        transparent calc(50% - 0.5px),
+        var(--color-surface-panel) calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      no-repeat,
+    var(--color-surface-raised);
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.line,
+.score {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-wrap: pretty;
+}
+
+.score {
+  color: var(--color-fg-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Below the perforation: the way back to a room on the left, the one primary action on the right. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-stack-tight);
+  margin: var(--spacing-stack) calc(-1 * var(--ticket-pad)) 0;
+  padding: var(--spacing-stack) var(--ticket-pad) 0;
+  border-top: var(--border-line) dashed var(--color-surface-raised);
+}
+
+.room {
+  margin-inline-end: auto;
+  gap: var(--spacing-stack-tight);
+}
+
+/* The room's presence ring (online panel): a shape, never the accent. */
+.ring {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: var(--border-line) solid var(--color-fg);
+  border-radius: var(--radius-pill);
+}

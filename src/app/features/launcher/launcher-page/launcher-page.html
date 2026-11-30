@@ -1,0 +1,24 @@
+<app-backdrop />
+<div class="launcher">
+  <header class="head">
+    <button
+      app-button="quiet"
+      size="small"
+      [attr.lang]="otherLang()"
+      [attr.aria-label]="t().settings.language + ': ' + t().launcher.otherLang"
+      (click)="switchLang()"
+    >
+      {{ t().launcher.otherLang }}
+    </button>
+  </header>
+  <main class="main">
+    <app-brand-title class="title" [display]="true" />
+    <div class="trip">
+      @if (trip.value(); as next) {
+        <app-next-trip [trip]="next" [room]="room" />
+      }
+    </div>
+    <app-launcher-games class="games" />
+    <app-update-notice class="update" />
+  </main>
+</div>

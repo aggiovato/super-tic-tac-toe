@@ -22,6 +22,11 @@ export interface RoomCredentials {
   readonly readChat?: number;
 }
 
+/** A room this device holds a seat in, with its id. */
+export interface RememberedRoom extends RoomCredentials {
+  readonly roomId: string;
+}
+
 /**
  * A line of the room's chat as this device shows it: a message the room keeps, or one of this
  * player's on its way (`sending`) or not kept (`refused`, and why).

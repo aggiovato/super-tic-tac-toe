@@ -1,0 +1,16 @@
+<h2 class="title">{{ t().library.title }}</h2>
+<ul class="games" role="list">
+  @for (game of games(); track game.id) {
+    <li>
+      <a class="game" [routerLink]="['/', game.id]">
+        <span class="preview" aria-hidden="true">
+          <ng-container [ngComponentOutlet]="game.preview" [ngComponentOutletInputs]="square" />
+        </span>
+        <span class="text">
+          <span class="name">{{ game.name }}</span>
+          <span class="blurb">{{ game.blurb }}</span>
+        </span>
+      </a>
+    </li>
+  }
+</ul>

@@ -76,7 +76,9 @@ test.describe('classic tic tac toe', () => {
     await expect(page.getByRole('dialog', { name: 'Games' })).toBeHidden();
     await expect(status(page)).toHaveText('X to move.');
 
+    // The launcher offers the last game first.
     await page.goto('/');
+    await page.getByRole('link', { name: 'Continue: Classic' }).click();
     await expect(page).toHaveURL(/\/classic$/);
     await openGame(page, 'Super 3T');
     await expect(page).toHaveURL(/\/super3t$/);

@@ -1,0 +1,79 @@
+/*
+ * One column on phones (the name, the ticket, the games in a row), two on wide screens: the name
+ * and the ticket on the left, the games as cards on the right.
+ */
+:host {
+  display: block;
+  view-transition-name: page;
+}
+
+.launcher {
+  display: flex;
+  flex-direction: column;
+  max-width: 72rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--spacing-stack-tight) var(--spacing-gutter) var(--spacing-stack-loose);
+}
+
+.head {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--spacing-fab);
+  align-items: center;
+}
+
+.main {
+  display: grid;
+  grid-template:
+    'title' auto
+    'trip' auto
+    'games' auto
+    'update' auto / minmax(0, 1fr);
+  row-gap: var(--spacing-stack-loose);
+  width: min(100%, 30rem);
+  /* Centred in the height the head leaves; on a short phone it starts under the head and scrolls. */
+  margin: auto;
+  padding-block: var(--spacing-stack);
+}
+
+.title {
+  grid-area: title;
+}
+
+/* Holds the ticket's height while the last game is read, so nothing below jumps. */
+.trip {
+  grid-area: trip;
+  min-height: 10rem;
+}
+
+.games {
+  grid-area: games;
+}
+
+.update {
+  grid-area: update;
+}
+
+/* Wide screens: the name and the ticket on the left, the games on the right, centred as one. */
+@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
+  .launcher {
+    justify-content: center;
+    padding-block: var(--spacing-stack-loose);
+  }
+
+  .head {
+    position: absolute;
+    inset: var(--spacing-stack) var(--spacing-stack-loose) auto auto;
+  }
+
+  .main {
+    grid-template:
+      'title games' auto
+      'trip games' auto
+      'update games' 1fr / minmax(0, 26rem) minmax(0, 36rem);
+    column-gap: clamp(var(--spacing-stack-loose), 6vw, 6rem);
+    width: auto;
+    align-content: center;
+  }
+}

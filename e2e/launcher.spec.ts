@@ -1,0 +1,69 @@
+// The launcher: the screen every start lands on, with the next trip and every game.
+import { expect, test } from '@playwright/test';
+import { asReturningVisitor, PREFERENCES } from './support/game';
+
+test.beforeEach(async ({ page }) => {
+  // The how-to-play tickets were seen; the launcher itself has none.
+  await page.addInitScript((key) => {
+    if (!localStorage.getItem(key)) {
+      const seenTutorials = ['super3t', 'classic', 'dots', 'fleet', 'crack'];
+      localStorage.setItem(key, JSON.stringify({ seenTutorials }));
+    }
+  }, PREFERENCES);
+});
+
+const trip = (page: import('@playwright/test').Page) =>
+  page.getByRole('region', { name: 'Your next trip' });
+
+test('the first visit boards Super 3T, and every game is one tap away', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Super 3T' })).toBeVisible();
+  await expect(trip(page).getByRole('heading', { name: 'Super 3T' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ship Sink' })).toHaveAttribute('href', '/fleet');
+  await trip(page).getByRole('link', { name: 'Play: Super 3T' }).click();
+  await expect(page).toHaveURL(/\/super3t$/);
+});
+
+test('a returning player resumes the last game, and its title leads back home', async ({
+  page,
+}) => {
+  await page.goto('/classic');
+  await page.getByRole('button', { name: /^Cell 5,/ }).click();
+  await expect(page.getByRole('button', { name: /^Cell 5, X/ })).toBeVisible();
+  // The game's name in the masthead is the way home.
+  await page.getByRole('link', { name: 'Super 3T', exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(trip(page).getByRole('heading', { name: 'Classic' })).toBeVisible();
+  await expect(trip(page)).toContainText('Playing');
+  await trip(page).getByRole('link', { name: 'Continue: Classic' }).click();
+  await expect(page).toHaveURL(/\/classic$/);
+  await expect(page.getByRole('button', { name: /^Cell 5, X/ })).toBeVisible();
+});
+
+test('a room this device holds a seat in is offered beside the trip', async ({ page }) => {
+  await page.addInitScript(() => {
+    const room = { gameId: 'fleet', seat: 0, token: 'seat', savedAt: Date.now(), left: true };
+    localStorage.setItem('super3t.online-rooms', JSON.stringify({ r00m: room }));
+  });
+  await page.goto('/');
+  await expect(trip(page).getByRole('link', { name: 'Ship Sink room' })).toHaveAttribute(
+    'href',
+    '/fleet/online/r00m',
+  );
+});
+
+test('the language switches from the launcher', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Language: Español' }).click();
+  await expect(page.getByRole('region', { name: 'Tu próximo viaje' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Juegos' })).toBeVisible();
+});
+
+test.describe('a link into a game', () => {
+  test.beforeEach(asReturningVisitor);
+
+  test('skips the launcher', async ({ page }) => {
+    await expect(page).toHaveURL(/\/super3t$/);
+    await expect(page.getByRole('region', { name: 'Your next trip' })).toHaveCount(0);
+  });
+});

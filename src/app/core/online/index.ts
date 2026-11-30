@@ -4,7 +4,14 @@ export { GameRoomsApi, RoomsUnreachable } from './game-rooms-api';
 export { OnlineRooms } from './online-rooms';
 export { ONLINE_GAME, OnlineRoom, SOCKET_FACTORY } from './online-room';
 export { openOnlineRoom, provideOnlineRoom } from './provide-online-room';
-export type { ChatEntry, ConnectionState, RivalPresence, RoomProblem } from './online.model';
+export type {
+  ChatEntry,
+  ConnectionState,
+  RememberedRoom,
+  RivalPresence,
+  RoomProblem,
+} from './online.model';
+export { RoomMemory } from './room-memory';
 export { RoomChat } from './room-chat';
 export { OnlinePanel } from './online-panel/online-panel';
 export { OnlineChat } from './online-chat/online-chat';

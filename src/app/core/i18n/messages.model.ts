@@ -428,6 +428,22 @@ export interface Messages {
     /** One line per game; a game added to the catalog needs one in every language. */
     readonly blurbs: Readonly<Record<GameId, string>>;
   };
+  /** The screen every start lands on: the next trip (a game to resume or start) and every game. */
+  readonly launcher: {
+    /** The next trip's region. */
+    readonly trip: string;
+    readonly play: string;
+    readonly resume: string;
+    /** The primary action's accessible name, with the game it boards. */
+    readonly boardGame: (action: string, game: string) => string;
+    readonly over: string;
+    /** The series so far: a person's wins, the other side's, the draws. */
+    readonly score: (first: number, second: number, draws: number) => string;
+    /** A room this device holds a seat in, to go back to. */
+    readonly room: (game: string) => string;
+    /** The other language, offered from the launcher's head. */
+    readonly otherLang: string;
+  };
   readonly settings: {
     readonly open: string;
     readonly title: string;

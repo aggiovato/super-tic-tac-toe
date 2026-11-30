@@ -1,0 +1,27 @@
+<section class="ticket" [attr.aria-label]="t().launcher.trip">
+  <div class="head">
+    <h2 class="name">{{ name() }}</h2>
+    @if (badge(); as badge) {
+      <span class="badge">{{ badge }}</span>
+    }
+  </div>
+  <p class="line">{{ line() }}</p>
+  @if (score(); as score) {
+    <p class="score">{{ score }}</p>
+  }
+  <div class="actions">
+    @if (roomLink(); as link) {
+      <a app-button="secondary" class="room" [routerLink]="link">
+        <span class="ring" aria-hidden="true"></span
+        >{{ t().launcher.room(t().games[room()!.gameId]) }}
+      </a>
+    }
+    <a
+      app-button="primary"
+      class="board"
+      [routerLink]="['/', trip().gameId]"
+      [attr.aria-label]="t().launcher.boardGame(action(), name())"
+      >{{ action() }}</a
+    >
+  </div>
+</section>

@@ -98,6 +98,18 @@ export const DEPENDS = {
   ],
   '@library': ['@catalog', '@match', '@preferences', '@i18n', '@ui'],
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],
+  // The screen every start lands on: what to resume (this device's games and rooms) and every game.
+  '@launcher': [
+    '@catalog',
+    '@storage',
+    '@preferences',
+    '@i18n',
+    '@ui',
+    '@layout',
+    '@library',
+    '@online',
+    '@pwa',
+  ],
 };
 
 /** Where the code lives: the shared engine package and the web app. */

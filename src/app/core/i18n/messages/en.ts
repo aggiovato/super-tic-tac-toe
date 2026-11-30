@@ -437,6 +437,16 @@ export const en: Messages = {
       crack: 'Crack the rival train’s code.',
     },
   },
+  launcher: {
+    trip: 'Your next trip',
+    play: 'Play',
+    resume: 'Continue',
+    boardGame: (action, game) => `${action}: ${game}`,
+    over: 'Finished',
+    score: (first, second, draws) => `${first}–${second}` + (draws ? ` · ${draws} drawn` : ''),
+    room: (game) => `${game} room`,
+    otherLang: 'Español',
+  },
   settings: {
     open: 'Settings',
     title: 'Settings',

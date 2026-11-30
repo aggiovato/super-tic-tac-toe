@@ -342,9 +342,19 @@ When a new version of the installed app is ready, a quiet ticket offers it in th
 
 Moving between pages (a game, a challenge, another game; the history is a ticket over its game, not a page change) uses the router's view transitions: the page's content fades out in 150ms and the new one fades in with a 0.75rem rise in 240ms, while the torn-paper backdrop, the same on both pages, stays put. The named layer (`view-transition-name: page`) is each page's full-width host, never its inner column (80rem in a game), so neither snapshot is stretched into the other's box; the library aside is a layer of its own (`library`) and stays still between games. A game arrives already in place: its route reads the saved game before the page renders (`preloadMatch`), and the other games' code is preloaded in the background, so a first visit does not wait for it. The settings sheet and the games dialog slide in with their backdrop fading on wider screens; on phones they are tickets and move as every ticket does. Every one is skipped under reduced motion (a ticket keeps only its fade).
 
+### Launcher
+
+The screen every start lands on (`/`, `@launcher`), a departure hall before boarding: it shows only this device's records, so it is there at once, offline too. A link into a game or a room skips it. One column on phones, centred in the height; two on wide screens (name and ticket on the left, games on the right), centred as one.
+
+- **Head:** the other language as a quiet small button at the top right ("English" / "Español", in that language). No settings, library or games button: the games are on the page.
+- **Name:** the header lockup at display size (`--brand-size`, fluid 44–72px, line height 1), not a link (it is home). After the page shows (0.4s) its flaps spell TIP, TAP, TOE once and fold away: the screen's one authored moment.
+- **Ticket (the next trip):** the app's ticket laid in the page (Raven Deep, twice the panel radius, the notches and the dashed Raven Lift perforation, the ticket's downward lift), a region named "Tu próximo viaje". Above the perforation the game's name at title size (Chalk) with the departure-board tag on the right ("EN JUEGO", or "TERMINADA" when the series' last game is over; none before the first move), one body line (who plays: "A dos", or "Máquina · Novato"; the first time, the game's blurb) and the series' score in Chalk tabular figures ("4–2 · 1 tablas", once anything was played). Below it the actions, right-aligned: the one Apricot action ("Continuar", or "Jugar" the first time, Super 3T; named with its game, "Continuar: Cajas") and, on the left, the way back to the latest room this device holds a seat in (a secondary button "Sala de Ship Sink" led by the online panel's presence ring, Seagrass, never the accent). Rooms saved more than a week ago are not offered.
+- **Games:** "Juegos" (caption, uppercase, tracked) over every game. On phones a row of five tiles: the library's scene framed square in a Raven Deep (done surface) tile with a hairline Seagrass Dim edge, the name centred under it in caption semibold Chalk. Where the column has room (from 30rem) they become the library's cards: scene beside name (body) and blurb (caption), Super 3T across the row and the others two by two. Raven Lift and a Seagrass edge on hover, the Chalk focus ring.
+- **Later (accounts, rooms, friends):** the account in the head and under the ticket rows for open rooms and requests, never a second Apricot action.
+
 ### Masthead on Small Phones
 
-Below 30rem the masthead's buttons (Juegos, Historial, Ajustes) keep only their icons, their names left for screen readers, so the brand's TIP·TAP·TOE flaps have room to unfold.
+The name in a game's masthead is a link to the launcher (`/`), named "Super 3T", with the Chalk focus ring. Below 30rem the masthead's buttons (Juegos, Historial, Ajustes) keep only their icons, their names left for screen readers, so the brand's TIP·TAP·TOE flaps have room to unfold.
 
 ### Game Library
 
