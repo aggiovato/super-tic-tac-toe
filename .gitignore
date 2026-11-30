@@ -52,3 +52,5 @@ Thumbs.db
 # Wrangler local state (task serve:cf)
 .wrangler/
 wrangler.generated.json
+# Scratch copies of the migrations made by scripts/check-migrations.mjs (removed after each run).
+packages/api/.migration-check-*/

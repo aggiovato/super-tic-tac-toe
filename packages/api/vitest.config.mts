@@ -7,5 +7,6 @@ export default defineConfig({
   // The game-core aliases (@catalog, @super3t/core…) come from the root tsconfig.json.
   resolve: { tsconfigPaths: true },
   plugins: [cloudflareTest({ wrangler: { configPath: './wrangler.jsonc' } })],
-  test: { include: ['test/**/*.spec.ts'] },
+  // test/node/ runs in Node (vitest.node.config.mts).
+  test: { include: ['test/**/*.spec.ts'], exclude: ['test/node/**'] },
 });
