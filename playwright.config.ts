@@ -46,7 +46,8 @@ export default defineConfig({
         // The API Worker (wrangler dev), for the online flows; the build reaches it under /api.
         {
           // Its port is pinned in packages/api (8787), where `task dev` also proxies /api.
-          command: 'npm run dev --workspace super3t-api',
+          // Without a database (the preview environment): the accounts answer 503 at once.
+          command: 'npm run dev:e2e --workspace super3t-api',
           url: `http://localhost:${API_PORT}/api/health`,
           reuseExistingServer: !process.env['CI'],
           env: { WRANGLER_SEND_METRICS: 'false' },

@@ -1,4 +1,5 @@
 import type { Messages } from '../messages.model';
+import { accountEs } from './account.es';
 
 /** Spanish: the default for browsers set to any Spanish locale. */
 export const es: Messages = {
@@ -368,7 +369,7 @@ export const es: Messages = {
       set: 'Cada cifra es un pasajero y su posición, su asiento.',
       seat: 'Un agujero redondo: ASIENTO, una cifra acertada en su sitio.',
       coach: 'Una muesca en el canto: VAGÓN, la cifra va en el tren, pero en otro asiento.',
-      win: 'Descífralo antes del último billete. En la revancha se cambian los papeles.',
+      win: 'Descífralo antes del último billete. Contra la máquina, ella fija el código.',
     },
   },
   games: {
@@ -445,6 +446,7 @@ export const es: Messages = {
       crack: 'Descifra el código del tren rival.',
     },
   },
+  account: accountEs,
   launcher: {
     trip: 'Tu próximo viaje',
     play: 'Jugar',

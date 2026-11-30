@@ -3,6 +3,7 @@ import type { RejectionReason as CrackRejection } from '@crack/core';
 import type { PlayMode } from '@preferences';
 import type { FleetProblem, ShipId, RejectionReason as FleetRejection } from '@fleet/core';
 import type { RejectionReason } from '@super3t/core';
+import type { AccountMessages } from './account-messages.model';
 
 export type Lang = 'es' | 'en';
 
@@ -428,6 +429,7 @@ export interface Messages {
     /** One line per game; a game added to the catalog needs one in every language. */
     readonly blurbs: Readonly<Record<GameId, string>>;
   };
+  readonly account: AccountMessages;
   /** The screen every start lands on: the next trip (a game to resume or start) and every game. */
   readonly launcher: {
     /** The next trip's region. */

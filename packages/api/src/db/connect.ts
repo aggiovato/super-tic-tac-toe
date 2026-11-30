@@ -9,5 +9,6 @@ import * as schema from './schema';
  * enough; the type lookup is skipped, as every column type is known.
  */
 export function connect(url: string): Database {
-  return drizzle(postgres(url, { max: 5, fetch_types: false }), { schema });
+  // An unreachable database gives up in seconds (the routes answer 503), never holds a request.
+  return drizzle(postgres(url, { max: 5, fetch_types: false, connect_timeout: 5 }), { schema });
 }

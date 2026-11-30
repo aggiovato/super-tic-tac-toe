@@ -14,10 +14,21 @@ new version and date.
   score and whether it is going on, or play Super 3T the first time) and, beside it, the way back to
   the latest room this device holds a seat in; below, every game as a tilted ticket on the hall's counter, numbered as a platform, over two
   tapes that run the announcements, and the other language at the top. A link into a game or a room still opens it directly.
+- Accounts: create one with an alias and an email, and the device saves a passkey (fingerprint,
+  face or PIN); sign in with it, or with a link sent by email where there is none. The launcher
+  offers it to a guest and shows the alias once signed in; `/account` is the season pass, with the
+  alias in flaps, the month it joined and the email's state, where the alias changes, the session
+  ends and the account is deleted.
 
 ### Changed
 
 - In a game, the name in the masthead leads back to the launcher.
+- A new player plays every game against the computer at Veterano (the middle level).
+- Code Crack against the computer: it always sets the code and the person cracks it, with
+  guesses by level (3 digits: 5, 6, 7; 4: 7, 8, 9; 5: 9, 10, 11). Between two people, as before.
+- The computer takes a person's time to move: a beat in Super 3T and the classic game, longer in
+  Boxes, Ship Sink and Code Crack.
+- The "Playing" tag is stamped, tilted, over the corner of the game's card and the next trip.
 
 ## [0.9.0] - 2026-11-29
 

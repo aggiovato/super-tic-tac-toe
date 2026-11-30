@@ -1,0 +1,144 @@
+import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import type { MailLang, Me } from '@protocol';
+import { AccountApi, type Answer } from './account-api';
+import { PASSKEY_CLIENT } from './passkey-client';
+import type { AccountProblem, AccountResult } from './account.model';
+
+/** Set once someone signed in on this device: the ticket then opens on "Sign in". */
+const KNOWN = 'super3t.account-known';
+
+const done: AccountResult = { ok: true };
+const refused = (problem: AccountProblem): AccountResult => ({ ok: false, problem });
+
+/**
+ * The player's account on this device: who is signed in (`me`, null for a guest, read from the
+ * API at start where someone signed in before), and the actions that change it. Passkeys go through the browser's own dialog
+ * (`@simplewebauthn/browser`); closing it is `cancelled`, a device without them `no-passkey`.
+ */
+@Injectable({ providedIn: 'root' })
+export class Account {
+  private readonly api = inject(AccountApi);
+  private readonly passkeys = inject(PASSKEY_CLIENT);
+  private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
+
+  /** The signed-in account; null for a guest (or until the API answered). */
+  readonly me = signal<Me | null>(null);
+  /** The API has answered at least once (or could not be reached): `me` can be trusted. */
+  readonly ready = signal(false);
+  /** Someone has signed in on this device before. */
+  readonly known = signal(this.read(KNOWN) === '1');
+
+  constructor() {
+    // Only a device someone signed in on can hold a session: a guest's start asks nothing.
+    if (this.known()) {
+      void this.refresh();
+    } else {
+      this.ready.set(true);
+    }
+  }
+
+  /** Asks the API who is signed in; out of reach, it keeps what it knew. */
+  async refresh(): Promise<void> {
+    const answer = await this.api.me();
+    if (answer.ok) {
+      this.me.set(answer.value);
+    }
+    this.ready.set(true);
+  }
+
+  /** Creates an account with a passkey this device saves. */
+  async signUp(alias: string, email: string): Promise<AccountResult> {
+    if (!this.passkeys.supported()) {
+      return refused('no-passkey');
+    }
+    const options = await this.api.registerOptions(alias, email);
+    if (!options.ok) {
+      return refused(options.error);
+    }
+    try {
+      const response = await this.passkeys.register(options.value.options);
+      return this.signedIn(await this.api.register(options.value.challengeId, response));
+    } catch {
+      // The dialog ended without a passkey (closed, no authenticator): the link is offered.
+      return refused('cancelled');
+    }
+  }
+
+  /** Signs in with any passkey of this site the device offers. */
+  async signIn(): Promise<AccountResult> {
+    if (!this.passkeys.supported()) {
+      return refused('no-passkey');
+    }
+    const options = await this.api.signInOptions();
+    if (!options.ok) {
+      return refused(options.error);
+    }
+    try {
+      const response = await this.passkeys.authenticate(options.value.options);
+      return this.signedIn(await this.api.signIn(options.value.challengeId, response));
+    } catch {
+      // The dialog ended without a passkey (closed, no authenticator): the link is offered.
+      return refused('cancelled');
+    }
+  }
+
+  /** Emails a link: to sign in, or to create the account with `alias`. */
+  async sendLink(email: string, lang: MailLang, alias?: string): Promise<AccountResult> {
+    const answer = await this.api.sendLink(email, alias ? 'sign-up' : 'sign-in', lang, alias);
+    return answer.ok ? done : refused(answer.error);
+  }
+
+  /** Opens an emailed link's token: the account it created, or signed in to. */
+  async openLink(token: string): Promise<AccountResult> {
+    return this.signedIn(await this.api.openLink(token));
+  }
+
+  async rename(alias: string): Promise<AccountResult> {
+    const answer = await this.api.rename(alias);
+    if (!answer.ok) {
+      return refused(answer.error);
+    }
+    this.me.set(answer.value);
+    return done;
+  }
+
+  async signOut(): Promise<void> {
+    await this.api.signOut();
+    this.me.set(null);
+  }
+
+  async remove(): Promise<AccountResult> {
+    const answer = await this.api.remove();
+    if (!answer.ok) {
+      return refused(answer.error);
+    }
+    this.me.set(null);
+    return done;
+  }
+
+  private signedIn(answer: Answer<Me>): AccountResult {
+    if (!answer.ok) {
+      return refused(answer.error);
+    }
+    this.me.set(answer.value);
+    this.known.set(true);
+    this.write(KNOWN, '1');
+    return done;
+  }
+
+  private read(key: string): string | null {
+    try {
+      return this.storage?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private write(key: string, value: string): void {
+    try {
+      this.storage?.setItem(key, value);
+    } catch {
+      // Private mode: the device just does not remember.
+    }
+  }
+}

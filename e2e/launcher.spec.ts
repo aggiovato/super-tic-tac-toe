@@ -52,6 +52,15 @@ test('a room this device holds a seat in is offered beside the trip', async ({ p
   );
 });
 
+test('a new player meets the computer at Veterano in every game', async ({ page }) => {
+  await page.goto('/classic');
+  await page.getByRole('button', { name: /^Cell 5,/ }).click();
+  // The computer answers, at a person's pace.
+  await expect(page.getByRole('button', { name: /, O$/ })).toHaveCount(1, { timeout: 5000 });
+  await page.goto('/');
+  await expect(trip(page)).toContainText('Computer · Veteran');
+});
+
 test('the language switches from the launcher', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Language: Español' }).click();

@@ -81,11 +81,22 @@ async function limited(c: AccountContext, next: () => Promise<void>) {
 const signOutCookie = (c: Context) =>
   deleteCookie(c, COOKIE, { prefix: 'host', secure: true, path: '/' });
 
-/** Runs `use` with the request's service, or answers 503 when the database is out of reach. */
+/**
+ * Runs `use` with the request's service, or answers 503 when the database is out of reach: none
+ * configured, or one that fails (it is logged).
+ */
 function withAccounts(serviceOf: ServiceOf) {
-  return (c: AccountContext, use: (accounts: AccountService) => Promise<Response>) => {
+  return async (c: AccountContext, use: (accounts: AccountService) => Promise<Response>) => {
     const accounts = serviceOf(c.env);
-    return accounts ? use(accounts) : Promise.resolve(fail(c, 'unavailable'));
+    if (!accounts) {
+      return fail(c, 'unavailable');
+    }
+    try {
+      return await use(accounts);
+    } catch (error) {
+      console.error('The accounts could not reach their database.', error);
+      return fail(c, 'unavailable');
+    }
   };
 }
 
@@ -145,7 +156,10 @@ function authRoutes(serviceOf: ServiceOf): Routes {
     const token = tokenOf(c);
     const accounts = serviceOf(c.env);
     if (token && accounts) {
-      await accounts.signOut(token);
+      // Signed out on this device whatever the database says: the cookie goes either way.
+      await accounts.signOut(token).catch((error: unknown) => {
+        console.error('The session could not be ended in the database.', error);
+      });
     }
     signOutCookie(c);
     return c.body(null, 204);
@@ -180,7 +194,14 @@ function meRoutes(serviceOf: ServiceOf): Routes {
     });
   };
 
-  me.get('/', (c) => signedIn(c, (_accounts, who) => Promise.resolve(c.json({ me: who }))));
+  // A guest is no error: the app asks on every start, and a 401 would be noise in every console.
+  me.get('/', async (c) => {
+    if (!tokenOf(c)) {
+      return c.json({ me: null });
+    }
+    const answer = await signedIn(c, (_accounts, who) => Promise.resolve(c.json({ me: who })));
+    return answer.status === 401 ? c.json({ me: null }) : answer;
+  });
   me.patch('/', (c) =>
     signedIn(c, async (accounts, who) => {
       const { alias } = await body(c);
