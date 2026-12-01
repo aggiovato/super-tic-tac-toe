@@ -119,6 +119,14 @@ export class MemoryAccountRepository implements AccountRepository {
     return Promise.resolve('ok');
   }
 
+  setAvatar(userId: string, avatar: string): Promise<void> {
+    const user = this.users.get(userId);
+    if (user) {
+      this.users.set(userId, { ...user, avatar });
+    }
+    return Promise.resolve();
+  }
+
   addPasskey(passkey: Passkey): Promise<void> {
     this.passkeys.set(passkey.id, passkey);
     return Promise.resolve();

@@ -6,10 +6,33 @@ export const ME_PATH = '/api/me';
 export const ALIAS_MIN = 3;
 export const ALIAS_MAX = 20;
 
+/**
+ * The avatars an account may wear: the neutral one by default, then the station's travellers. Each
+ * is a picture in the app (`public/avatars/<id>.png`; the neutral one is drawn, `neutral.svg`).
+ */
+export const AVATARS = [
+  'neutral',
+  'conductor',
+  'station-master',
+  'porter',
+  'traveller',
+  'inspector',
+  'signal-keeper',
+  'engine-driver',
+  'night-owl',
+  'cartographer',
+  'sailor',
+  'codebreaker',
+  'photographer',
+] as const;
+export type AvatarId = (typeof AVATARS)[number];
+export const DEFAULT_AVATAR: AvatarId = 'neutral';
+
 /** The signed-in account as the API shows it to its owner. */
 export interface Me {
   readonly id: string;
   readonly alias: string;
+  readonly avatar: AvatarId;
   readonly email: string;
   /** A link sent to the email was opened. */
   readonly emailVerified: boolean;
@@ -26,6 +49,7 @@ export type MailLang = 'es' | 'en';
 export type AccountError =
   | 'invalid-alias'
   | 'invalid-email'
+  | 'invalid-avatar'
   | 'alias-taken'
   | 'email-taken'
   /** A challenge or link that is gone, used or expired. */

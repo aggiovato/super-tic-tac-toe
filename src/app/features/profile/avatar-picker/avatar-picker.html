@@ -1,0 +1,29 @@
+<app-ticket labelledBy="avatar-picker-title" [centered]="true" [dismissable]="true">
+  <header class="head">
+    <span class="grip" aria-hidden="true"></span>
+    <div class="title-row">
+      <h2 id="avatar-picker-title" tabindex="-1">{{ t().account.pickAvatar }}</h2>
+      <button app-button="quiet" [attr.aria-label]="t().account.close" (click)="close()">
+        <app-icon name="close" />
+      </button>
+    </div>
+  </header>
+  <ul class="gallery" role="list">
+    @for (avatar of avatars; track avatar) {
+      <li>
+        <button
+          type="button"
+          class="photo"
+          [attr.aria-pressed]="account.me()?.avatar === avatar"
+          [attr.aria-label]="t().account.avatars[avatar]"
+          [disabled]="busy()"
+          (click)="choose(avatar)"
+        >
+          <app-account-avatar [avatar]="avatar" [decorative]="true" />
+        </button>
+      </li>
+    }
+  </ul>
+  <!-- Under the tear: the avatar worn, by name. -->
+  <p actions class="worn">{{ t().account.avatars[account.me()?.avatar ?? 'neutral'] }}</p>
+</app-ticket>

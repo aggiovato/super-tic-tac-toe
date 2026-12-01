@@ -17,15 +17,17 @@
   @if (machine()) {
     <app-crack-machine controls />
   }
-  <!-- One primary action where every game has its actions: the machine's while it shows, then
-       the shared rematch. -->
-  <app-game-actions controls [action]="machine()">
-    @if (machine()) {
-      <button app-button="primary" [disabled]="!store.complete()" (click)="store.submit()">
-        {{ action() }}
-      </button>
-    }
-  </app-game-actions>
-  <app-players controls marks="none" />
+  <!-- The score and the one primary action on one line, in the thumb's reach: the machine's while
+       it shows, then the shared rematch. -->
+  <div controls class="score-row">
+    <app-players marks="none" />
+    <app-game-actions [action]="machine()">
+      @if (machine()) {
+        <button app-button="primary" [disabled]="!store.complete()" (click)="store.submit()">
+          {{ action() }}
+        </button>
+      }
+    </app-game-actions>
+  </div>
   <app-save-notice controls />
 </app-game-layout>

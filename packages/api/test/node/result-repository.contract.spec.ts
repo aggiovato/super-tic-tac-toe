@@ -13,6 +13,7 @@ const user = (n: number, alias: string): User => ({
   alias,
   email: `${alias.toLowerCase()}@example.com`,
   emailVerifiedAt: null,
+  avatar: 'neutral',
   createdAt: 0,
 });
 const ana = user(1, 'Ana');

@@ -20,6 +20,7 @@ const COOKIE = 'session';
 const STATUS: Record<AccountError, 400 | 401 | 403 | 409 | 410 | 429 | 503> = {
   'invalid-alias': 400,
   'invalid-email': 400,
+  'invalid-avatar': 400,
   'alias-taken': 409,
   'email-taken': 409,
   expired: 410,
@@ -204,8 +205,8 @@ function meRoutes(serviceOf: ServiceOf): Routes {
   });
   me.patch('/', (c) =>
     signedIn(c, async (accounts, who) => {
-      const { alias } = await body(c);
-      const outcome = await accounts.rename(who.id, alias);
+      const { alias, avatar } = await body(c);
+      const outcome = await accounts.update(who.id, { alias, avatar });
       return outcome.ok ? c.json({ me: outcome.me }) : fail(c, outcome.error);
     }),
   );

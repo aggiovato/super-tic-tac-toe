@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAlias, isEmailAddress } from './account-rules';
+import { isAlias, isAvatar, isEmailAddress } from './account-rules';
 
 describe('the account rules both ends keep', () => {
   it('takes aliases of 3 to 20 letters, digits and underscores, in any case', () => {
@@ -19,5 +19,12 @@ describe('the account rules both ends keep', () => {
     expect(isEmailAddress('ana example.com')).toBe(false);
     expect(isEmailAddress(`${'a'.repeat(250)}@x.es`)).toBe(false);
     expect(isEmailAddress(null)).toBe(false);
+  });
+
+  it('takes only the avatars the app draws', () => {
+    expect(isAvatar('neutral')).toBe(true);
+    expect(isAvatar('sailor')).toBe(true);
+    expect(isAvatar('pirate')).toBe(false);
+    expect(isAvatar(undefined)).toBe(false);
   });
 });

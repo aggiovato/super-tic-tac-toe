@@ -1,4 +1,4 @@
-import type { AccountError } from '@protocol';
+import type { AccountError, AvatarId } from '@protocol';
 
 /** The account's words: the sign-in ticket, the emailed link's page, the profile, the launcher's foot. */
 export interface AccountMessages {
@@ -45,4 +45,10 @@ export interface AccountMessages {
   /** The launcher's foot for a guest, and the signed-in account's name for screen readers. */
   readonly invite: string;
   readonly yours: (alias: string) => string;
+  /** The pass's photo: the avatar the account wears, and the gallery to choose another. */
+  readonly avatar: string;
+  readonly changeAvatar: string;
+  readonly pickAvatar: string;
+  /** Each avatar's name, its picture's alternative text. */
+  readonly avatars: Readonly<Record<AvatarId, string>>;
 }

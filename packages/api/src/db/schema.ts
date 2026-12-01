@@ -32,6 +32,8 @@ export const users = pgTable(
     email: text('email').notNull(),
     /** When a link sent to it was opened; null for an account made with a passkey alone. */
     emailVerifiedAt: at('email_verified_at'),
+    /** The avatar it wears (`@protocol`'s AVATARS); the neutral one until chosen. */
+    avatar: text('avatar').notNull().default('neutral'),
     createdAt: at('created_at').notNull(),
   },
   (table) => [

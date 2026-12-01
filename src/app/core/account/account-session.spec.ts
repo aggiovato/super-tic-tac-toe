@@ -8,6 +8,7 @@ const ana: Me = {
   alias: 'Ana',
   email: 'ana@example.com',
   emailVerified: false,
+  avatar: 'neutral',
   createdAt: 0,
 };
 

@@ -145,12 +145,28 @@ describe('the accounts service', () => {
 
   it('renames the account and deletes it with its sessions', async () => {
     const { service, session } = await signedUp();
-    expect(await service.rename(session.me.id, 'x')).toEqual({ ok: false, error: 'invalid-alias' });
-    expect(await service.rename(session.me.id, 'Anita')).toMatchObject({
+    expect(await service.update(session.me.id, { alias: 'x' })).toEqual({
+      ok: false,
+      error: 'invalid-alias',
+    });
+    expect(await service.update(session.me.id, { alias: 'Anita' })).toMatchObject({
       ok: true,
       me: { alias: 'Anita' },
     });
     await service.deleteAccount(session.me.id);
     expect(await service.session(session.token)).toBeNull();
+  });
+
+  it('wears the neutral avatar until another of the list is chosen', async () => {
+    const { service, session } = await signedUp();
+    expect(session.me.avatar).toBe('neutral');
+    expect(await service.update(session.me.id, { avatar: 'pirate' })).toEqual({
+      ok: false,
+      error: 'invalid-avatar',
+    });
+    expect(await service.update(session.me.id, { avatar: 'sailor' })).toMatchObject({
+      ok: true,
+      me: { avatar: 'sailor', alias: 'Ana' },
+    });
   });
 });

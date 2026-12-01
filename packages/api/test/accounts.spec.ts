@@ -134,7 +134,12 @@ describe('the accounts API', () => {
       await call('/link/open', { method: 'POST', json: { token: mailer.lastToken() } }),
     );
     const renamed = await call('/me', { method: 'PATCH', cookie, json: { alias: 'Beatriz' } });
-    expect(await renamed.json()).toMatchObject({ me: { alias: 'Beatriz' } });
+    expect(await renamed.json()).toMatchObject({ me: { alias: 'Beatriz', avatar: 'neutral' } });
+    const dressed = await call('/me', { method: 'PATCH', cookie, json: { avatar: 'porter' } });
+    expect(await dressed.json()).toMatchObject({ me: { alias: 'Beatriz', avatar: 'porter' } });
+    expect((await call('/me', { method: 'PATCH', cookie, json: { avatar: 'x' } })).status).toBe(
+      400,
+    );
     expect((await call('/me', { method: 'DELETE', cookie })).status).toBe(204);
     expect(await (await call('/me', { cookie })).json()).toEqual({ me: null });
   });

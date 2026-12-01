@@ -14,8 +14,10 @@ test.beforeEach(async ({ page }) => {
 
 test('a guest reaches the account ticket from the launcher, both ways in', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Your games on all your devices.')).toBeVisible();
-  await page.getByRole('button', { name: 'Create account' }).click();
+  // The account sits in the launcher's head, in sight without scrolling.
+  const account = page.getByRole('button', { name: 'Sign in' });
+  await expect(account).toBeInViewport();
+  await account.click();
   const ticket = page.getByRole('dialog', { name: 'Your account' });
   await expect(ticket).toBeVisible();
   await expect(ticket.getByRole('heading', { name: 'Your account' })).toBeFocused();
@@ -30,7 +32,7 @@ test('a guest reaches the account ticket from the launcher, both ways in', async
 
 test('creating an account checks the alias before asking the device', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   const ticket = page.getByRole('dialog', { name: 'Your account' });
   await ticket.getByLabel('Alias').fill('a b');
   await ticket.getByLabel('Email').fill('ana@example.com');

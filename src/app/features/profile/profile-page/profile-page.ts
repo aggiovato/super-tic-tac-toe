@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Account, AccountTicket, type AccountProblem } from '@account';
+import { Account, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
+import { AvatarPicker } from '../avatar-picker/avatar-picker';
 import { Translator } from '@i18n';
 import { isAlias } from '@protocol';
 import { Backdrop, Button, Icon, SplitFlap } from '@ui';
@@ -14,7 +15,17 @@ import { Backdrop, Button, Icon, SplitFlap } from '@ui';
  */
 @Component({
   selector: 'app-profile-page',
-  imports: [AccountTicket, Backdrop, Button, FormField, Icon, RouterLink, SplitFlap],
+  imports: [
+    AccountAvatar,
+    AccountTicket,
+    AvatarPicker,
+    Backdrop,
+    Button,
+    FormField,
+    Icon,
+    RouterLink,
+    SplitFlap,
+  ],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',
 })

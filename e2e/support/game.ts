@@ -59,7 +59,9 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
     if (saved['seenTutorials'] === undefined) {
       const seenTutorials = ['super3t', 'classic', 'dots', 'fleet', 'crack'];
       const people = { mode: 'local', level: 'beginner' };
-      const play = { super3t: people, classic: people, dots: people, crack: people };
+      // Ship Sink is played against the computer only: its first level, as these flows expect.
+      const fleet = { mode: 'computer', level: 'beginner' };
+      const play = { super3t: people, classic: people, dots: people, crack: people, fleet };
       localStorage.setItem(key, JSON.stringify({ ...saved, seenTutorials, play }));
     }
   }, PREFERENCES);

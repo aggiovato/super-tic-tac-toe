@@ -1,4 +1,4 @@
-import { ALIAS_MAX, ALIAS_MIN } from './account.model';
+import { ALIAS_MAX, ALIAS_MIN, AVATARS, type AvatarId } from './account.model';
 
 const ALIAS = new RegExp(`^[A-Za-z0-9_]{${ALIAS_MIN},${ALIAS_MAX}}$`);
 /** One @, something before it, a dot in what follows, no spaces; the link proves the rest. */
@@ -13,4 +13,9 @@ export function isAlias(value: unknown): value is string {
 /** An email address both ends accept, as typed (trimmed): its shape only. */
 export function isEmailAddress(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length <= EMAIL_MAX && EMAIL.test(value.trim());
+}
+
+/** One of the avatars an account may wear. */
+export function isAvatar(value: unknown): value is AvatarId {
+  return AVATARS.some((avatar) => avatar === value);
 }

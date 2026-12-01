@@ -1,0 +1,88 @@
+/* The gallery: photos three or four a row, the one worn framed in Chalk with a check of a frame. */
+:host {
+  --ticket-pad: 1.25rem;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--spacing-stack-loose)) calc(-1 * var(--ticket-pad)) var(--spacing-stack);
+  padding: var(--spacing-stack-tight) var(--ticket-pad) var(--spacing-stack);
+  border-bottom: var(--border-line) dashed var(--color-surface-raised);
+}
+
+.grip {
+  align-self: center;
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-bottom: var(--spacing-stack-tight);
+  border-radius: var(--radius-pill);
+  background: var(--color-line);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack);
+  margin-inline-end: calc(-1 * var(--spacing-stack-tight));
+}
+
+h2 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+}
+
+h2:focus {
+  outline: none;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--spacing-stack-tight);
+  margin: 0 0 var(--spacing-stack);
+  padding: 0;
+  list-style: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border-line) solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: none;
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+
+.photo app-account-avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.photo:hover {
+  border-color: var(--color-line-strong);
+}
+
+.photo[aria-pressed='true'] {
+  border: var(--border-emphasis) solid var(--color-fg-strong);
+}
+
+.photo:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+.worn {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}

@@ -10,6 +10,13 @@
       <!-- The season pass: the alias in flaps, the month it joined, the email's state. -->
       <section class="pass" [attr.aria-label]="t().account.pass">
         <div class="top">
+          <!-- The pass's photo: the avatar worn, changed from the gallery. -->
+          <div class="photo">
+            <app-account-avatar class="face" [avatar]="me.avatar" />
+            <button app-button="quiet" size="small" (click)="picker.open()">
+              {{ t().account.changeAvatar }}
+            </button>
+          </div>
           <p class="alias">
             <span class="sr-only">{{ me.alias }}</span>
             <span class="flaps" aria-hidden="true">
@@ -109,4 +116,5 @@
     </main>
   }
   <app-account-ticket #ticket />
+  <app-avatar-picker #picker />
 </div>

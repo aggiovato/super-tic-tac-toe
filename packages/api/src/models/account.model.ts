@@ -7,6 +7,8 @@ export interface User {
   readonly email: string;
   /** When a link sent to the email was opened; null until then. */
   readonly emailVerifiedAt: number | null;
+  /** The avatar it wears (`@protocol`'s AVATARS). */
+  readonly avatar: string;
   readonly createdAt: number;
 }
 

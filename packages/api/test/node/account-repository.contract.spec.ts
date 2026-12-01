@@ -24,6 +24,7 @@ const ana: User = {
   alias: 'Ana',
   email: 'ana@example.com',
   emailVerifiedAt: null,
+  avatar: 'neutral',
   createdAt: 1_000,
 };
 const bea: User = {
@@ -31,6 +32,7 @@ const bea: User = {
   alias: 'Bea',
   email: 'bea@example.com',
   emailVerifiedAt: null,
+  avatar: 'neutral',
   createdAt: 2_000,
 };
 
@@ -128,6 +130,13 @@ describe.each(kinds)('the %s account repository', (_kind, fresh) => {
     expect(await accounts.setAlias(ana.id, 'Anita')).toBe('ok');
     expect((await accounts.userByAlias('anita'))?.id).toBe(ana.id);
     expect(await accounts.userByAlias('ana')).toBeNull();
+  });
+
+  it('changes the avatar it wears', async () => {
+    const accounts = await fresh();
+    await accounts.createUser(ana);
+    await accounts.setAvatar(ana.id, 'sailor');
+    expect((await accounts.userById(ana.id))?.avatar).toBe('sailor');
   });
 
   it('keeps a passkey, records its use, and drops it with its user', async () => {
