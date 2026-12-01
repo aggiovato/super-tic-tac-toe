@@ -61,46 +61,7 @@
  * guest: the neutral face and "Entrar"), as an account reads in any app. Never the accent.
  */
 .account {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-stack-tight);
-  min-height: 2.75rem;
   margin-inline-end: auto;
-  padding: calc(var(--spacing) * 1) var(--spacing-stack) calc(var(--spacing) * 1)
-    calc(var(--spacing) * 1);
-  border: var(--border-hairline) solid var(--color-line);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-panel);
-  color: var(--color-fg-strong);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  box-shadow: var(--shadow-panel);
-  transition: border-color var(--duration-quick) var(--ease-out);
-}
-
-.account:hover {
-  border-color: var(--color-line-strong);
-}
-
-.account:focus-visible {
-  outline: var(--border-emphasis) solid var(--color-focus);
-  outline-offset: var(--border-line);
-}
-
-.face {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-line);
-}
-
-.alias {
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Wide screens: the name and the ticket on the left, the games on the right, centred as one. */
