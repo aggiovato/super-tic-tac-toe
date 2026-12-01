@@ -1,6 +1,14 @@
 import { HEARTBEAT, HEARTBEAT_REPLY } from '@protocol';
 import { DurableObject } from 'cloudflare:workers';
-import type { GameRoomSetup, JoinOutcome, SayMessage, Seat, ServerMessage } from '../models';
+import { connect } from '../db';
+import type {
+  GameRoomSetup,
+  JoinOutcome,
+  SayMessage,
+  Seat,
+  SeatPlayer,
+  ServerMessage,
+} from '../models';
 import { parseClientMessage, type ReadMessage } from '../protocol/parse';
 import { SqliteGameRoomRepository } from '../repositories';
 import {
@@ -10,7 +18,9 @@ import {
   MessageBudget,
   SWEEP_MS,
 } from '../security/limits';
+import { PostgresResultRepository } from '../repositories/postgres/result.postgres-repository';
 import { GameRoomService } from '../services/game-room.service';
+import { verifiedResultOf } from '../services/verified-result';
 
 /** What a socket carries through hibernation: its seat and when it connected. */
 interface SocketInfo {
@@ -40,15 +50,15 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /** Sets the room up; the creator gets seat 0 and its token (RPC from the controller). */
-  async create(setup: GameRoomSetup): Promise<string> {
-    const token = await this.rooms.create(setup);
+  async create(setup: GameRoomSetup, player: SeatPlayer | null = null): Promise<string> {
+    const token = await this.rooms.create(setup, player);
     await this.schedule();
     return token;
   }
 
   /** Gives the guest seat 1, once (RPC from the controller). */
-  async join(): Promise<JoinOutcome> {
-    const outcome = await this.rooms.join();
+  async join(player: SeatPlayer | null = null): Promise<JoinOutcome> {
+    const outcome = await this.rooms.join(player);
     if (outcome.ok) {
       await this.schedule();
       this.broadcast();
@@ -139,6 +149,26 @@ export class GameRoom extends DurableObject<Env> {
     return budget;
   }
 
+  /**
+   * Once a move ends a game an account played, writes its verified result to the accounts'
+   * database, after the players heard the move. A failure is logged and the game goes on: the
+   * room itself never depends on the database.
+   */
+  private recordIfOver(): void {
+    const finished = this.rooms.finishedGame();
+    const url = this.env.HYPERDRIVE?.connectionString ?? this.env.DATABASE_URL;
+    if (!finished || !url) {
+      return;
+    }
+    const row = verifiedResultOf(this.ctx.id.toString(), finished);
+    this.ctx.waitUntil(
+      new PostgresResultRepository(connect(url)).record(row).then(
+        () => undefined,
+        (error: unknown) => console.error('The room could not record its result.', error),
+      ),
+    );
+  }
+
   private async handle(socket: WebSocket, seat: Seat, message: ReadMessage): Promise<void> {
     if (message.type === 'invalid-say') {
       this.send(socket, { type: 'unsaid', clientId: message.clientId, reason: 'invalid' });
@@ -159,6 +189,9 @@ export class GameRoom extends DurableObject<Env> {
     if (changed) {
       await this.schedule();
       this.broadcast();
+      if (message.type === 'move') {
+        this.recordIfOver();
+      }
     } else {
       this.send(socket, this.rooms.view(seat, this.online()));
     }

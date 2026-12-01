@@ -1,4 +1,4 @@
-<app-ticket labelledBy="fleet-how-to-play-title" (closed)="onClose()">
+<app-ticket [centered]="true" labelledBy="fleet-how-to-play-title" (closed)="onClose()">
   <h2 id="fleet-how-to-play-title" tabindex="-1">{{ t().fleet.howToPlay.title }}</h2>
   <p class="intro">{{ t().fleet.howToPlay.intro }}</p>
   <ol class="rules">

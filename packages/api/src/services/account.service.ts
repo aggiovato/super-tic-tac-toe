@@ -1,6 +1,8 @@
 import {
   type AccountError,
+  DEFAULT_AVATAR,
   isAlias,
+  isAvatar,
   isEmailAddress,
   type LinkPurpose,
   type MailLang,
@@ -59,6 +61,7 @@ export const meOf = (user: User): Me => ({
   alias: user.alias,
   email: user.email,
   emailVerified: user.emailVerifiedAt !== null,
+  avatar: isAvatar(user.avatar) ? user.avatar : DEFAULT_AVATAR,
   createdAt: user.createdAt,
 });
 
@@ -134,6 +137,7 @@ export class AccountService {
       alias: challenge.alias,
       email: challenge.email,
       emailVerifiedAt: null,
+      avatar: DEFAULT_AVATAR,
       createdAt: now,
     });
     if (created !== 'created') {
@@ -239,6 +243,7 @@ export class AccountService {
         alias: link.alias,
         email: link.email,
         emailVerifiedAt: now,
+        avatar: DEFAULT_AVATAR,
         createdAt: now,
       });
       // The same person opening a second sign-up link: the account exists, so it signs in.
@@ -274,12 +279,25 @@ export class AccountService {
     await this.accounts.deleteSession(await hashOf(token));
   }
 
-  async rename(userId: string, alias: unknown): Promise<Outcome<{ me: Me }>> {
-    if (!isAlias(alias)) {
-      return refuse('invalid-alias');
+  /** Changes what the account shows: its alias, its avatar, or both; nothing given is kept. */
+  async update(
+    userId: string,
+    changes: { alias?: unknown; avatar?: unknown },
+  ): Promise<Outcome<{ me: Me }>> {
+    const { alias, avatar } = changes;
+    if (avatar !== undefined && !isAvatar(avatar)) {
+      return refuse('invalid-avatar');
     }
-    if ((await this.accounts.setAlias(userId, alias)) === 'taken') {
-      return refuse('alias-taken');
+    if (alias !== undefined) {
+      if (!isAlias(alias)) {
+        return refuse('invalid-alias');
+      }
+      if ((await this.accounts.setAlias(userId, alias)) === 'taken') {
+        return refuse('alias-taken');
+      }
+    }
+    if (avatar !== undefined) {
+      await this.accounts.setAvatar(userId, avatar);
     }
     const user = await this.accounts.userById(userId);
     return user ? { ok: true, me: meOf(user) } : refuse('signed-out');

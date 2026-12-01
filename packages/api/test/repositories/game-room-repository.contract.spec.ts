@@ -127,4 +127,13 @@ describe.each(kinds)('the %s room repository', (_kind, withRepository) => {
       expect(repository.chatBy(0, 'a')).toBeNull();
     });
   });
+
+  it('keeps who holds each seat with an account, and nobody for a guest', async () => {
+    await withRepository((repository) => {
+      repository.create(SETUP, 'hash-0', 10, { userId: 'u-ana', alias: 'Ana' });
+      expect(repository.players()).toEqual([{ userId: 'u-ana', alias: 'Ana' }, null]);
+      repository.addSeat(1, 'hash-1', 11);
+      expect(repository.players()).toEqual([{ userId: 'u-ana', alias: 'Ana' }, null]);
+    });
+  });
 });

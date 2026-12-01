@@ -68,6 +68,8 @@ export interface MatchState<S, R> {
   readonly seat: Participant | null;
   /** Online, the room waits for the other player: nobody may move yet. */
   readonly awaitingRival: boolean;
+  /** Online, each participant's account alias (null for a guest); local games have none. */
+  readonly aliases: readonly [string | null, string | null];
 }
 
 /** What the app around a game (score, actions, settings) may read and do with its match. */
@@ -82,6 +84,7 @@ export interface MatchApi {
   readonly seat: Signal<Participant | null>;
   /** Online, the room waits for the other player to join: nobody may move yet. */
   readonly awaitingRival: Signal<boolean>;
+  readonly aliases: Signal<readonly [string | null, string | null]>;
   /** The computer's level (kept while two people play, for when it comes back). */
   readonly level: Signal<Level>;
   readonly toMove: Signal<Participant>;

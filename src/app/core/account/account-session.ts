@@ -1,5 +1,5 @@
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
-import type { MailLang, Me } from '@protocol';
+import type { AvatarId, MailLang, Me } from '@protocol';
 import { AccountApi, type Answer } from './account-api';
 import { PASSKEY_CLIENT } from './passkey-client';
 import type { AccountProblem, AccountResult } from './account.model';
@@ -94,7 +94,16 @@ export class Account {
   }
 
   async rename(alias: string): Promise<AccountResult> {
-    const answer = await this.api.rename(alias);
+    return this.update({ alias });
+  }
+
+  /** Wears another avatar of the list. */
+  async setAvatar(avatar: AvatarId): Promise<AccountResult> {
+    return this.update({ avatar });
+  }
+
+  private async update(changes: { alias?: string; avatar?: AvatarId }): Promise<AccountResult> {
+    const answer = await this.api.update(changes);
     if (!answer.ok) {
       return refused(answer.error);
     }

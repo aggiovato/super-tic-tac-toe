@@ -40,7 +40,12 @@ export class CrackCurtain {
   protected name(symbol: Player): string {
     const store = this.store;
     const participant = symbol === 'X' ? store.xPlayer() : store.xPlayer() === 0 ? 1 : 0;
-    const side = { mode: store.mode(), level: store.level(), seat: store.seat() };
+    const side = {
+      mode: store.mode(),
+      level: store.level(),
+      seat: store.seat(),
+      aliases: store.aliases(),
+    };
     return playerLabel(this.t(), this.names(), side, participant);
   }
 }

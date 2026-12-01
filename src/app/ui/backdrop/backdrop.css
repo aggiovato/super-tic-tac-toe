@@ -1,7 +1,12 @@
 :host {
   position: fixed;
   z-index: -1;
-  inset: 0;
+  /*
+   * As tall as the largest viewport, from the top: a phone's toolbar hiding or showing while the
+   * page scrolls changes the visible height, and a strip held to the bottom would jump with it.
+   */
+  inset: 0 0 auto;
+  height: 100lvh;
   overflow: hidden;
   pointer-events: none;
   opacity: var(--backdrop-opacity);

@@ -64,7 +64,8 @@ export class OnlinePanel {
       presence,
       word: t[presence],
     });
-    return [view(t.you, you), view(t.rival, them)];
+    // A rival who joined signed in is named by their alias.
+    return [view(t.you, you), view(rival?.alias ?? t.rival, them)];
   });
 
   /** One sentence when something needs saying; null while all is well. */

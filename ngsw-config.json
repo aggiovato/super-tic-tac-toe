@@ -23,6 +23,14 @@
       "resources": {
         "files": ["/media/*.woff2", "/textures/**", "/icons/**"]
       }
+    },
+    {
+      "name": "avatars",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": ["/avatars/**"]
+      }
     }
   ]
 }

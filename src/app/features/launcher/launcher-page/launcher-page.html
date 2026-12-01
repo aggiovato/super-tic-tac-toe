@@ -1,10 +1,21 @@
 <app-backdrop />
 <div class="launcher">
   <header class="head">
+    <!-- The account, always in sight: its avatar and alias, or a guest's way in. -->
     @if (account.me(); as me) {
-      <a class="me" routerLink="/account" [attr.aria-label]="t().account.yours(me.alias)">
-        <span class="dot" aria-hidden="true"></span>{{ me.alias }}
+      <a class="account" routerLink="/account" [attr.aria-label]="t().account.yours(me.alias)">
+        <app-account-avatar class="face" [avatar]="me.avatar" [decorative]="true" />
+        <span class="alias">{{ me.alias }}</span>
       </a>
+    } @else if (account.ready()) {
+      <button
+        type="button"
+        class="account"
+        (click)="ticket.open(account.known() ? 'sign-in' : 'sign-up')"
+      >
+        <app-account-avatar class="face" [decorative]="true" />
+        <span class="alias">{{ t().account.signIn }}</span>
+      </button>
     }
     <button
       app-button="quiet"
@@ -24,20 +35,6 @@
       }
     </div>
     <app-launcher-games class="games" />
-    @if (account.ready() && !account.me()) {
-      <!-- A guest's way to an account: never the page's Apricot action, the trip has it. -->
-      <footer class="account">
-        <p>{{ t().account.invite }}</p>
-        <div class="account-actions">
-          <button app-button="quiet" (click)="ticket.open('sign-in')">
-            {{ t().account.signIn }}
-          </button>
-          <button app-button="secondary" (click)="ticket.open('sign-up')">
-            {{ t().account.signUp }}
-          </button>
-        </div>
-      </footer>
-    }
     <app-update-notice class="update" />
   </main>
 </div>

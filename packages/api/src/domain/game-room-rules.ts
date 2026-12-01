@@ -154,12 +154,15 @@ export function gameRoomView(
     readonly score: GameRoomScore;
     readonly taken: readonly Seat[];
     readonly online: ReadonlySet<Seat>;
+    /** Each seat's account alias, when its player joined signed in. */
+    readonly aliases?: readonly [string | null, string | null];
   },
   you: Seat,
 ): GameRoomState {
   const seat = (s: Seat): SeatView => ({
     taken: room.taken.includes(s),
     online: room.online.has(s),
+    alias: room.aliases?.[s] ?? null,
   });
   return {
     type: 'state',

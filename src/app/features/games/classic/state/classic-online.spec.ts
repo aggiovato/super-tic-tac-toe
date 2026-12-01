@@ -26,6 +26,7 @@ class FakeRemote extends RemoteSeat {
       scored: false,
       you: 0,
       rivalIn: true,
+      aliases: [null, null],
     };
     this.server.set({ ...base, ...changes });
     this.game.set(this.server());

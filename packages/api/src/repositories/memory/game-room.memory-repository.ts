@@ -7,6 +7,7 @@ import type {
   GameRoomScore,
   GameRoomSetup,
   Seat,
+  SeatPlayer,
 } from '../../models';
 import type { GameRoomRepository } from '../game-room.repository';
 
@@ -21,6 +22,7 @@ interface StoredGame extends GameRow {
 export class MemoryGameRoomRepository implements GameRoomRepository {
   private room: (GameRoomSetup & { updatedAt: number }) | null = null;
   private readonly seats = new Map<Seat, string>();
+  private readonly seatPlayers = new Map<Seat, SeatPlayer>();
   private games: StoredGame[] = [];
   private messages: ChatMessage[] = [];
   private lastChatId = 0;
@@ -31,16 +33,26 @@ export class MemoryGameRoomRepository implements GameRoomRepository {
     return { gameId, variant, rulesVersion };
   }
 
-  create(setup: GameRoomSetup, tokenHash: string, now: number): void {
+  create(
+    setup: GameRoomSetup,
+    tokenHash: string,
+    now: number,
+    player: SeatPlayer | null = null,
+  ): void {
     if (this.room) throw new Error('The room already exists');
     this.room = { ...setup, updatedAt: now };
-    this.addSeat(0, tokenHash);
+    this.addSeat(0, tokenHash, now, player);
     this.startGame(1, 0);
   }
 
-  addSeat(seat: Seat, tokenHash: string): void {
+  addSeat(seat: Seat, tokenHash: string, _now?: number, player: SeatPlayer | null = null): void {
     if (this.seats.has(seat)) throw new Error(`Seat ${seat} is taken`);
     this.seats.set(seat, tokenHash);
+    if (player) this.seatPlayers.set(seat, player);
+  }
+
+  players(): readonly [SeatPlayer | null, SeatPlayer | null] {
+    return [this.seatPlayers.get(0) ?? null, this.seatPlayers.get(1) ?? null];
   }
 
   seatOf(tokenHash: string): Seat | null {
@@ -128,6 +140,7 @@ export class MemoryGameRoomRepository implements GameRoomRepository {
   wipe(): void {
     this.room = null;
     this.seats.clear();
+    this.seatPlayers.clear();
     this.games = [];
     this.messages = [];
     this.lastChatId = 0;

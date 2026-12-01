@@ -1,5 +1,5 @@
 import { MESSAGES } from '@i18n';
-import { playerLabel } from './participant-name';
+import { participantName, playerLabel } from './participant-name';
 
 const t = MESSAGES.en;
 const none: readonly [string, string] = ['', ''];
@@ -24,5 +24,21 @@ describe('how a player is labelled on their card', () => {
     expect(playerLabel(t, none, { mode: 'online', level: 'beginner', seat: null }, 0)).toBe(
       'Player 1',
     );
+  });
+
+  it('online, a player signed in by their alias, in sentences too; a guest rival by none', () => {
+    const side = {
+      mode: 'online',
+      level: 'beginner',
+      seat: 0,
+      aliases: ['Ana', 'Leo'],
+    } as const;
+    expect(playerLabel(t, none, side, 1)).toBe('Leo');
+    expect(participantName(t, none, side, 1)).toBe('Leo');
+    // The account's alias, over a name typed on this device.
+    expect(playerLabel(t, ['Annie', ''], side, 0)).toBe('Ana');
+    const guest = { ...side, aliases: ['Ana', null] } as const;
+    expect(playerLabel(t, none, guest, 1)).toBe('Rival');
+    expect(participantName(t, none, guest, 1)).toBeNull();
   });
 });

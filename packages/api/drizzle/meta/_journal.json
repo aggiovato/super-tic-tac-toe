@@ -15,6 +15,13 @@
       "when": 1796077639037,
       "tag": "0001_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796084160513,
+      "tag": "0002_avatar",
+      "breakpoints": true
     }
   ]
 }

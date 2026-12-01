@@ -15,7 +15,7 @@ paths:
   prefetches everything a game needs offline: `index.html`, the manifest, favicons, every `.js` (the
   lazy routes and each opponent's Worker, so a level never opened before still plays) and `.css`,
   then the `.woff2` fonts, textures and icons. `og.png` and the legacy `.woff` fonts stay out. A new
-  file the app needs offline goes into one of these groups.
+  file the app needs offline goes into one of these groups. The account's avatars (`/avatars/**`) are their own group, `lazy`: each is cached the first time it shows, so installing does not fetch all thirteen.
 - **Caching headers** (`public/_headers`): only `main-*.js`, `chunk-*.js`, CSS and `media/` are
   immutable. Not `worker-*.js`: that glob also matches the service worker's `worker-basic.min.js`,
   and every matching rule applies (Cloudflare, like Netlify, joins the values). `index.html`, `ngsw-worker.js`, `ngsw.json` and the

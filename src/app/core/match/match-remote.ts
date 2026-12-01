@@ -63,6 +63,7 @@ export function matchRemote<S extends MatchGame<M>, M, R>(
       xPlayer: remote.xPlayer,
       seat: remote.you,
       awaitingRival: !remote.rivalIn,
+      aliases: remote.aliases,
       wins,
       draws,
       scored: game.status.kind !== 'in-progress',

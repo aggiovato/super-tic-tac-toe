@@ -11,3 +11,24 @@
 :host(.watching) {
   --game-arena-min: max(16rem, 100dvh - 20rem);
 }
+
+/*
+ * The score and the action share a line: the players at the left, Try (or the rematch) at the
+ * right, in the thumb's reach, instead of the bottom bar every other game's actions join.
+ */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+.score-row app-players {
+  flex: 1;
+  min-width: 0;
+}
+
+.score-row app-game-actions {
+  position: static;
+  flex: none;
+  min-height: 0;
+}

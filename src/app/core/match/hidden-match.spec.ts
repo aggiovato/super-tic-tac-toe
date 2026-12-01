@@ -86,6 +86,7 @@ class FakeRemote extends RemoteSeat {
       scored: false,
       you,
       rivalIn: true,
+      aliases: [null, null],
     });
   }
 

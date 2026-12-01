@@ -59,6 +59,7 @@ export class DotsBoard {
     mode: this.store.mode(),
     level: this.store.level(),
     seat: this.store.seat(),
+    aliases: this.store.aliases(),
   }));
   private readonly preferences = inject(Preferences);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

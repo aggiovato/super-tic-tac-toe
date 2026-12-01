@@ -48,4 +48,6 @@ export interface RivalPresence {
   readonly joined: boolean;
   /** Their socket is open now. */
   readonly online: boolean;
+  /** Their account's alias, when they joined signed in. */
+  readonly alias: string | null;
 }

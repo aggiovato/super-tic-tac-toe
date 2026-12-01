@@ -86,6 +86,12 @@
   flex: 1;
 }
 
+/* Centred on phones too (how to play): read in the middle of the screen, the downward lift. */
+:host(.centered) .ticket {
+  margin: auto;
+  filter: drop-shadow(0 0.375rem 1.25rem var(--color-shade));
+}
+
 @media (min-width: 35rem) {
   :host {
     --ticket-pad: var(--spacing-stack-loose);

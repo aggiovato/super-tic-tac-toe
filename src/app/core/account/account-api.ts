@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   type AccountError,
   AUTH_PATH,
+  type AvatarId,
   type LinkPurpose,
   type MailLang,
   type Me,
@@ -74,8 +75,9 @@ export class AccountApi {
     return this.call<null>('POST', `${AUTH_PATH}/sign-out`);
   }
 
-  rename(alias: string) {
-    return this.session(ME_PATH, { alias }, 'PATCH');
+  /** Changes the alias, the avatar, or both. */
+  update(changes: { alias?: string; avatar?: AvatarId }) {
+    return this.session(ME_PATH, changes, 'PATCH');
   }
 
   remove() {

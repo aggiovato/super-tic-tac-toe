@@ -25,6 +25,7 @@ const toUser = (row: UserRow): User => ({
   alias: row.alias,
   email: row.email,
   emailVerifiedAt: time(row.emailVerifiedAt),
+  avatar: row.avatar,
   createdAt: row.createdAt.getTime(),
 });
 
@@ -64,6 +65,7 @@ export class PostgresAccountRepository implements AccountRepository {
         aliasKey: aliasKey(user.alias),
         email: emailKey(user.email),
         emailVerifiedAt: user.emailVerifiedAt === null ? null : new Date(user.emailVerifiedAt),
+        avatar: user.avatar,
         createdAt: new Date(user.createdAt),
       });
       return 'created';
@@ -157,6 +159,10 @@ export class PostgresAccountRepository implements AccountRepository {
       }
       throw error;
     }
+  }
+
+  async setAvatar(userId: string, avatar: string): Promise<void> {
+    await this.db.update(users).set({ avatar }).where(eq(users.id, userId));
   }
 
   async addPasskey(passkey: Passkey): Promise<void> {

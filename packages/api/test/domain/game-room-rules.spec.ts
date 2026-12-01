@@ -103,8 +103,8 @@ describe('the next game and what players see', () => {
     );
     expect(view).toMatchObject({ revision: 1, you: 1, gameId: 'classic' });
     expect(view.seats).toEqual([
-      { taken: true, online: true },
-      { taken: true, online: false },
+      { taken: true, online: true, alias: null },
+      { taken: true, online: false, alias: null },
     ]);
   });
 });

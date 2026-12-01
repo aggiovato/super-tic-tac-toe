@@ -1,4 +1,4 @@
-<app-ticket labelledBy="how-to-play-title" (closed)="onClose()">
+<app-ticket [centered]="true" labelledBy="how-to-play-title" (closed)="onClose()">
   <h2 id="how-to-play-title" tabindex="-1">{{ t().howToPlay.title }}</h2>
   <p class="intro">{{ t().howToPlay.intro }}</p>
   <ol class="rules">

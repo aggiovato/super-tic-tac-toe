@@ -75,7 +75,12 @@ export class Players {
     const mayMove = this.mayMove();
     const marks = this.marks();
     const stat = this.stat();
-    const side = { mode: this.store.mode(), level: this.store.level(), seat: this.store.seat() };
+    const side = {
+      mode: this.store.mode(),
+      level: this.store.level(),
+      seat: this.store.seat(),
+      aliases: this.store.aliases(),
+    };
     const computer = (participant: Participant) => side.mode === 'computer' && participant === 1;
     const player = (participant: Participant): PlayerCard => {
       const symbol = glyph(this.store.symbolOf(participant));

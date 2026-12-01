@@ -1,6 +1,6 @@
 import { Component, computed, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Account, AccountTicket } from '@account';
+import { Account, AccountAvatar, AccountTicket } from '@account';
 import { type Lang, Translator } from '@i18n';
 import { BrandTitle } from '@layout';
 import { RoomMemory } from '@online';
@@ -21,6 +21,7 @@ import { tripOf } from '../trip';
 @Component({
   selector: 'app-launcher-page',
   imports: [
+    AccountAvatar,
     AccountTicket,
     Backdrop,
     BrandTitle,

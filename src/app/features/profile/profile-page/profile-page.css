@@ -79,12 +79,45 @@ h2 {
       right / 51% 100% no-repeat;
 }
 
+/* The photo at the left, as on an ID card; the alias in flaps and the month it joined beside it. */
 .top {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'photo alias'
+    'photo tag';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-stack-tight);
+  column-gap: var(--spacing-stack);
+  row-gap: var(--spacing-stack-tight);
+}
+
+.photo {
+  grid-area: photo;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+}
+
+/* A passport photo: square, rounded like a tile, a hairline frame, the panel's lift. */
+.face {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: var(--radius-panel);
+  box-shadow:
+    inset 0 0 0 var(--border-hairline) var(--color-line-strong),
+    var(--shadow-panel);
+}
+
+.alias {
+  grid-area: alias;
+  align-self: end;
+}
+
+.top .tag {
+  grid-area: tag;
+  align-self: start;
+  justify-self: start;
 }
 
 .alias {
@@ -99,7 +132,8 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.08em;
-  font-size: var(--text-score);
+  /* Fitted to the pass beside the photo: up to 20 tiles wrap onto a second line. */
+  font-size: var(--text-title);
   line-height: 1;
 }
 

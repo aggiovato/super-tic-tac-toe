@@ -19,7 +19,7 @@ import {
   selector: 'app-ticket',
   templateUrl: './ticket.html',
   styleUrl: './ticket.css',
-  host: { '[class.tall]': 'tall()' },
+  host: { '[class.tall]': 'tall()', '[class.centered]': 'centered()' },
 })
 export class Ticket {
   /** Id of the heading that names the dialog. */
@@ -29,6 +29,8 @@ export class Ticket {
    * takes every pixel between the top and the tear line.
    */
   readonly tall = input(false);
+  /** Centred on phones too, not a bottom sheet (the how-to-play tickets, read before playing). */
+  readonly centered = input(false);
   /** A tap outside the card (on the veil) closes it too, as a sheet does (the chat). */
   readonly dismissable = input(false);
   /** Emitted however the ticket closes: an action, Escape, a tap outside when dismissable. */

@@ -32,6 +32,7 @@ export interface AccountRepository {
   markEmailVerified(userId: string, now: number): Promise<void>;
   /** Gives a user another alias unless someone else has it (the same one, recased, is theirs). */
   setAlias(userId: string, alias: string): Promise<AliasOutcome>;
+  setAvatar(userId: string, avatar: string): Promise<void>;
   addPasskey(passkey: Passkey): Promise<void>;
   passkeyById(id: string): Promise<Passkey | null>;
   /** Records a sign-in with a passkey: its authenticator's new counter and when. */

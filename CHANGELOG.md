@@ -19,6 +19,12 @@ new version and date.
   offers it to a guest and shows the alias once signed in; `/account` is the season pass, with the
   alias in flaps, the month it joined and the email's state, where the alias changes, the session
   ends and the account is deleted.
+- Online, a player who joined signed in is named by their alias instead of "Rival", on the
+  cards, in sentences and in the room's panel; each game they finish there is kept as a verified
+  result of their account.
+- An account wears an avatar: the neutral one until another of the station's travellers is chosen
+  from a gallery on the season pass, whose photo it is. The launcher keeps the account in its head,
+  avatar and alias (a guest's: "Entrar"), in sight without scrolling.
 
 ### Changed
 
@@ -29,6 +35,9 @@ new version and date.
 - The computer takes a person's time to move: a beat in Super 3T and the classic game, longer in
   Boxes, Ship Sink and Code Crack.
 - The "Playing" tag is stamped, tilted, over the corner of the game's card and the next trip.
+- How to play opens in the middle of the screen on phones too.
+- Code Crack: Try sits on the score's line, in the thumb's reach.
+- On phones the backdrop's paper strip no longer jumps when the browser's toolbar hides on scroll.
 
 ## [0.9.0] - 2026-11-29
 

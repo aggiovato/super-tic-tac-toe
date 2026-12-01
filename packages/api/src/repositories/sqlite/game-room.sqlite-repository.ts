@@ -8,6 +8,7 @@ import type {
   GameRoomScore,
   GameRoomSetup,
   Seat,
+  SeatPlayer,
 } from '../../models';
 import type { GameRoomRepository } from '../game-room.repository';
 
@@ -23,7 +24,9 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS seats (
     seat INTEGER PRIMARY KEY CHECK (seat IN (0, 1)),
     token_hash TEXT NOT NULL,
-    joined_at INTEGER NOT NULL
+    joined_at INTEGER NOT NULL,
+    user_id TEXT,
+    alias TEXT
   );
   CREATE TABLE IF NOT EXISTS games (
     game INTEGER PRIMARY KEY,
@@ -69,9 +72,19 @@ export class SqliteGameRoomRepository implements GameRoomRepository {
     this.ensureSchema();
   }
 
-  /** Creates the tables if missing. */
+  /**
+   * Creates the tables if missing; a room made before accounts gets its seats' player columns
+   * (SQLite adds a column in place, empty for the seats already taken: guests).
+   */
   private ensureSchema(): void {
     this.sql.exec(SCHEMA);
+    const columns = this.sql
+      .exec<{ name: string }>('PRAGMA table_info(seats)')
+      .toArray()
+      .map((column) => column.name);
+    for (const column of ['user_id', 'alias'].filter((name) => !columns.includes(name))) {
+      this.sql.exec(`ALTER TABLE seats ADD COLUMN ${column} TEXT`);
+    }
   }
 
   wipe(): void {
@@ -92,7 +105,12 @@ export class SqliteGameRoomRepository implements GameRoomRepository {
       : null;
   }
 
-  create(setup: GameRoomSetup, tokenHash: string, now: number): void {
+  create(
+    setup: GameRoomSetup,
+    tokenHash: string,
+    now: number,
+    player: SeatPlayer | null = null,
+  ): void {
     this.sql.exec(
       'INSERT INTO room (id, game_id, variant, rules_version, created_at, updated_at) VALUES (1, ?, ?, ?, ?, ?)',
       setup.gameId,
@@ -101,17 +119,32 @@ export class SqliteGameRoomRepository implements GameRoomRepository {
       now,
       now,
     );
-    this.addSeat(0, tokenHash, now);
+    this.addSeat(0, tokenHash, now, player);
     this.startGame(1, 0, now);
   }
 
-  addSeat(seat: Seat, tokenHash: string, now: number): void {
+  addSeat(seat: Seat, tokenHash: string, now: number, player: SeatPlayer | null = null): void {
     this.sql.exec(
-      'INSERT INTO seats (seat, token_hash, joined_at) VALUES (?, ?, ?)',
+      'INSERT INTO seats (seat, token_hash, joined_at, user_id, alias) VALUES (?, ?, ?, ?, ?)',
       seat,
       tokenHash,
       now,
+      player?.userId ?? null,
+      player?.alias ?? null,
     );
+  }
+
+  players(): readonly [SeatPlayer | null, SeatPlayer | null] {
+    const rows = this.sql
+      .exec<{ seat: number; user_id: string | null; alias: string | null }>(
+        'SELECT seat, user_id, alias FROM seats',
+      )
+      .toArray();
+    const of = (seat: Seat): SeatPlayer | null => {
+      const row = rows.find((candidate) => candidate.seat === seat);
+      return row?.user_id && row.alias ? { userId: row.user_id, alias: row.alias } : null;
+    };
+    return [of(0), of(1)];
   }
 
   seatOf(tokenHash: string): Seat | null {

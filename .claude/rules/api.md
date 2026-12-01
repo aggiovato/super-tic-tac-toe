@@ -131,17 +131,17 @@ and a `Mailer` (`src/email/`: `BrevoMailer`, or `ConsoleMailer` without `BREVO_A
 the alias and email rules both ends keep live in `@protocol` (`account.model.ts`, `isAlias`,
 `isEmailAddress`).
 
-| Route                                                  | Does                                                                                                                                      |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/auth/register/options` `{alias, email}`     | Checks both are valid and free (400, 409), then WebAuthn creation options and a `challengeId`                                             |
-| `POST /api/auth/register` `{challengeId, response}`    | Verifies the new passkey, creates the account, opens a session                                                                            |
-| `POST /api/auth/sign-in/options`                       | Request options for any passkey of the site (discoverable)                                                                                |
-| `POST /api/auth/sign-in` `{challengeId, response}`     | Verifies the passkey (401 if unknown or not verified), opens a session                                                                    |
-| `POST /api/auth/link` `{email, purpose, alias?, lang}` | Emails a link (`sign-up` needs a free alias and email; `sign-in` answers 202 either way, sending only to an account's email)              |
-| `POST /api/auth/link/open` `{token}`                   | Uses the link once (410 if used or expired): creates the account or signs in; the email is verified                                       |
-| `POST /api/auth/sign-out`                              | Ends the session, clears the cookie                                                                                                       |
-| `GET /api/me`                                          | The account (`Me`), or `{ me: null }` for a guest (no 401: the app asks on every start); renews the cookie once half its 30 days are gone |
-| `PATCH /api/me` `{alias}` / `DELETE /api/me`           | Renames / deletes the account (sessions and passkeys go; results keep the game)                                                           |
+| Route                                                  | Does                                                                                                                                                                       |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/register/options` `{alias, email}`     | Checks both are valid and free (400, 409), then WebAuthn creation options and a `challengeId`                                                                              |
+| `POST /api/auth/register` `{challengeId, response}`    | Verifies the new passkey, creates the account, opens a session                                                                                                             |
+| `POST /api/auth/sign-in/options`                       | Request options for any passkey of the site (discoverable)                                                                                                                 |
+| `POST /api/auth/sign-in` `{challengeId, response}`     | Verifies the passkey (401 if unknown or not verified), opens a session                                                                                                     |
+| `POST /api/auth/link` `{email, purpose, alias?, lang}` | Emails a link (`sign-up` needs a free alias and email; `sign-in` answers 202 either way, sending only to an account's email)                                               |
+| `POST /api/auth/link/open` `{token}`                   | Uses the link once (410 if used or expired): creates the account or signs in; the email is verified                                                                        |
+| `POST /api/auth/sign-out`                              | Ends the session, clears the cookie                                                                                                                                        |
+| `GET /api/me`                                          | The account (`Me`), or `{ me: null }` for a guest (no 401: the app asks on every start); renews the cookie once half its 30 days are gone                                  |
+| `PATCH /api/me` `{alias?, avatar?}` / `DELETE /api/me` | Changes the alias, the avatar (one of `@protocol`'s `AVATARS`, else 400 `invalid-avatar`), or both / deletes the account (sessions and passkeys go; results keep the game) |
 
 - **Session**: the cookie `__Host-session` (HttpOnly, Secure, SameSite=Lax, Path=/), a random
   token whose SHA-256 is what `sessions` keeps; 30 days, renewed when under 15.
@@ -157,6 +157,21 @@ the alias and email rules both ends keep live in `@protocol` (`account.model.ts`
 - **Errors** are `{ error: AccountError }` with 400, 401, 403, 409, 410, 429 or 503.
 - CD gives each Worker `BREVO_API_KEY` as a secret (`deploy-api.yml`). The sender is
   `Super 3T <no-reply@aggiovato.dev>`, authenticated in Brevo.
+
+## Identity in rooms and verified results (phase 9)
+
+- Creating or joining a room reads the session cookie (`playerOf` in `src/index.ts`, handed to
+  `gameRoomsRoutes`): signed in, the seat keeps its account (`SeatPlayer`: user id and alias, the
+  room's `seats` table, columns added in place to rooms made before); a guest, or accounts out of
+  reach, take it with none. Every state names each seat's `alias` (`SeatView.alias`, null for a
+  guest).
+- Once a move ends a game an account played, the Durable Object writes its verified result
+  (`finishedGame` → `verifiedResultOf` → `PostgresResultRepository.record`) after broadcasting
+  the move, under `waitUntil`: source `online`, origin `<room id>#<game>` (a retried write is a
+  no-op), each seat's account or null, side 1 `guest` when no account held it, the winning seat.
+  A failure is logged; the room never depends on the database.
+- `ResultRepository` (`record`, `resultsOf`) on Postgres and memory, with its contract spec on
+  PGlite (`test/node/result-repository.contract.spec.ts`).
 
 ## Limits and heartbeat
 

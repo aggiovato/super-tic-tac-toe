@@ -35,7 +35,12 @@ export class FleetQuay {
   /** Each fleet's player, named as on the player cards: this device's, then the rival. */
   protected readonly owners = computed(() => {
     const store = this.store;
-    const side = { mode: store.mode(), level: store.level(), seat: store.seat() };
+    const side = {
+      mode: store.mode(),
+      level: store.level(),
+      seat: store.seat(),
+      aliases: store.aliases(),
+    };
     const own = store.mode() === 'online' ? (store.seat() ?? 0) : 0;
     const label = (participant: 0 | 1) => playerLabel(this.t(), this.names(), side, participant);
     return { own: label(own), rival: label(own === 0 ? 1 : 0) };

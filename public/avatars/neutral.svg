@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- The neutral avatar: a faceless traveller, head and shoulders, in the app's flat palette. -->
+  <rect width="512" height="512" fill="#1d3437"/>
+  <path d="M96 512c0-96 72-164 160-164s160 68 160 164z" fill="#657874"/>
+  <path d="M190 364h132l-28 46h-76z" fill="#9fb3ab"/>
+  <circle cx="256" cy="226" r="92" fill="#9fb3ab"/>
+  <path d="M164 214c0-56 41-96 92-96s92 40 92 96c-24-26-56-38-92-38s-68 12-92 38z" fill="#657874"/>
+</svg>

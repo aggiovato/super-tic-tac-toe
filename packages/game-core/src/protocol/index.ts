@@ -2,4 +2,4 @@
 export * from './protocol.model';
 export { cleanChatText } from './chat-text';
 export * from './account.model';
-export { isAlias, isEmailAddress } from './account-rules';
+export { isAlias, isAvatar, isEmailAddress } from './account-rules';

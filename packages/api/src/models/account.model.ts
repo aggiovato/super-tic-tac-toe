@@ -7,6 +7,8 @@ export interface User {
   readonly email: string;
   /** When a link sent to the email was opened; null until then. */
   readonly emailVerifiedAt: number | null;
+  /** The avatar it wears (`@protocol`'s AVATARS). */
+  readonly avatar: string;
   readonly createdAt: number;
 }
 
@@ -67,3 +69,25 @@ export interface EmailLink {
 
 /** Changing an alias: done, or someone else has it. */
 export type AliasOutcome = 'ok' | 'taken';
+
+/** Where a result comes from: a room saw every move (verified), or a device's own record. */
+export type ResultSource = 'online' | 'import';
+
+/**
+ * One finished game as the accounts keep it, written once: by side (0, 1), each side's account
+ * or null (the computer, a guest), the side that won (null for a draw).
+ */
+export interface GameResultRow {
+  readonly id: string;
+  readonly gameId: string;
+  readonly variant: string;
+  readonly source: ResultSource;
+  /** The room and its game (`<room>#<n>`), or the device's record id: never twice per source. */
+  readonly origin: string;
+  readonly users: readonly [string | null, string | null];
+  /** Who played side 1 when not an account here: `guest`, or `computer:<level>`. */
+  readonly seat1: string | null;
+  readonly winner: 0 | 1 | null;
+  readonly moves: number;
+  readonly finishedAt: number;
+}
