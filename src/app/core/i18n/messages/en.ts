@@ -43,6 +43,12 @@ export const en: Messages = {
   defaultName: (index) => `Player ${index}`,
   opponent: 'Opponent',
   opponents: { beginner: 'Rookie', intermediate: 'Veteran', advanced: 'Master' },
+  opponentNotes: {
+    beginner: 'Plays fast and loose: your threats slip past it.',
+    intermediate: 'Stops what it sees coming and builds its own lines.',
+    advanced: 'Thinks several moves ahead. Gives nothing away.',
+  },
+  recordAgainst: (won, drawn, lost) => `Your record: ${won} W · ${drawn} D · ${lost} L`,
   draws: 'Draws',
   score: 'Series score',
   turnTag: { yours: 'YOUR TURN', theirs: 'THEIR TURN', plays: 'TO PLAY' },

@@ -40,6 +40,19 @@ export const accountEs: AccountMessages = {
   back: 'Volver',
   pass: 'Tu abono',
   since: (monthYear) => `Desde ${monthYear}`,
+  card: {
+    totals: (played, won, online) =>
+      `${played} ${played === 1 ? 'jugada' : 'jugadas'} · ${won} ${won === 1 ? 'ganada' : 'ganadas'} · ${online} online`,
+    inGame: (game, played, won) =>
+      played
+        ? `En ${game}: ${played} ${played === 1 ? 'jugada' : 'jugadas'}, ${won} ${won === 1 ? 'ganada' : 'ganadas'}.`
+        : `Aún no has jugado a ${game}.`,
+    loading: 'Cargando tu temporada…',
+    open: 'Pulsa para ver tu abono',
+    guest: 'Juegas como invitado',
+    guestNote: 'Tus partidas se quedan en este dispositivo. Con una cuenta viajan contigo.',
+    signIn: 'Pulsa para entrar',
+  },
   verified: 'Email verificado',
   unverified: 'Email sin verificar',
   seeAvatar: 'Ver tu avatar',

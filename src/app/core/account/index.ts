@@ -7,4 +7,4 @@ export { AccountTicket, type AccountMode } from './account-ticket/account-ticket
 export { PASSKEY_CLIENT, type PasskeyClient } from './passkey-client';
 export { AccountAvatar } from './account-avatar/account-avatar';
 export { AccountButton } from './account-button/account-button';
-export { DeviceHistory, provideAccountGames } from './device-history';
+export { DeviceHistory } from './device-history';

@@ -115,9 +115,15 @@
             <tr>
               <th scope="row">
                 <span class="name"
-                  ><app-player-face class="face" [face]="row.face" /><app-level-bars
-                    [value]="row.bars"
-                  />{{ row.name }}</span
+                  ><app-hover-card
+                    ><app-player-face trigger class="face" [face]="row.face" /><app-face-card
+                      card
+                      [face]="row.face"
+                      [name]="row.name"
+                      [bars]="row.bars"
+                      [note]="row.note"
+                      [record]="row.record" /></app-hover-card
+                  ><app-level-bars [value]="row.bars" />{{ row.name }}</span
                 >
                 <span class="share" aria-hidden="true">
                   <span class="won" [style.width.%]="row.share[0]"></span>

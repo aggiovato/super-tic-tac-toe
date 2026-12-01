@@ -39,8 +39,11 @@
               <app-account-avatar class="face" [avatar]="game.rival.avatar" [decorative]="true" />
             }
             @case ('computer') {
-              <!-- The computer: the station's automaton at its level. -->
-              <app-player-face class="face" [face]="game.face" />
+              <!-- The computer: the station's automaton at its level, its card under the mouse. -->
+              <app-hover-card class="face-slot">
+                <app-player-face trigger class="face" [face]="game.face" />
+                <app-face-card card [face]="game.face" [name]="game.rivalName" [note]="game.note" />
+              </app-hover-card>
             }
             @default {
               <!-- A guest, or the other person on this device: the second faceless traveller. -->

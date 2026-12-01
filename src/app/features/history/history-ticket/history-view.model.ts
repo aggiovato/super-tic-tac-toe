@@ -23,6 +23,9 @@ export interface LevelRowView {
   readonly bars: number;
   /** The computer's face at this level. */
   readonly face: PlayerFaceId;
+  /** How it plays, and the record against it: its face's card. */
+  readonly note: string;
+  readonly record: string;
   readonly wins: number;
   readonly draws: number;
   readonly losses: number;

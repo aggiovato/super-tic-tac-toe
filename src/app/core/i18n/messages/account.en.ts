@@ -40,6 +40,16 @@ export const accountEn: AccountMessages = {
   back: 'Back',
   pass: 'Your pass',
   since: (monthYear) => `Since ${monthYear}`,
+  card: {
+    totals: (played, won, online) => `${played} played · ${won} won · ${online} online`,
+    inGame: (game, played, won) =>
+      played ? `In ${game}: ${played} played, ${won} won.` : `No ${game} games yet.`,
+    loading: 'Loading your season…',
+    open: 'Click to see your pass',
+    guest: 'Playing as a guest',
+    guestNote: 'Your games stay on this device. With an account they travel with you.',
+    signIn: 'Click to sign in',
+  },
   verified: 'Email verified',
   unverified: 'Email not verified',
   importing: {

@@ -1,7 +1,9 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Translator } from '@i18n';
+import { HoverCard } from '@ui';
 import { AccountAvatar } from '../account-avatar/account-avatar';
+import { AccountCard } from '../account-card/account-card';
 import { Account } from '../account-session';
 import { AccountTicket } from '../account-ticket/account-ticket';
 
@@ -12,7 +14,7 @@ import { AccountTicket } from '../account-ticket/account-ticket';
  */
 @Component({
   selector: 'app-account-button',
-  imports: [AccountAvatar, AccountTicket, RouterLink],
+  imports: [AccountAvatar, AccountCard, AccountTicket, HoverCard, RouterLink],
   templateUrl: './account-button.html',
   styleUrl: './account-button.css',
   host: { '[class.compact]': 'compact()' },
@@ -22,4 +24,6 @@ export class AccountButton {
   protected readonly account = inject(Account);
   /** Only the avatar on narrow screens. */
   readonly compact = input(false);
+  /** The game being played, for its figures on the card. */
+  readonly gameId = input<string | null>(null);
 }

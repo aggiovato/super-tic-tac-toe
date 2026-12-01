@@ -17,10 +17,14 @@
       <app-online-room-button />
       <ng-content select="[masthead]" />
       <!-- The account at the end of every game's masthead, as on the launcher. -->
-      <app-account-button [compact]="true" />
+      <app-account-button [compact]="true" [gameId]="gameId" />
     </div>
   </header>
-  <div class="departures"><ng-content select="[status]" /></div>
+  <div class="departures">
+    <ng-content select="[status]" />
+    <!-- Once a game is won, the winner's face beside the board. -->
+    <app-winner-face class="winner" />
+  </div>
   <section class="arena" [attr.aria-label]="arenaLabel()"><ng-content select="[arena]" /></section>
   <footer class="controls">
     <ng-content select="[controls]" />

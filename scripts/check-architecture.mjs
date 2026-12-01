@@ -95,8 +95,9 @@ export const DEPENDS = {
     '@ui',
     '@library',
     '@pwa',
-    // The account signed in here: its alias on its player's card.
+    // The account signed in here: its alias on its player's card, its avatar when it wins.
     '@account',
+    '@protocol',
   ],
   '@library': ['@catalog', '@match', '@preferences', '@i18n', '@ui'],
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],

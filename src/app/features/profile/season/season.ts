@@ -2,7 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { AccountAvatar } from '@account';
 import { Translator } from '@i18n';
 import type { AccountStats, GameStats, PlayedGame } from '@protocol';
-import { PlayerFace, type PlayerFaceId, SplitFlap } from '@ui';
+import { FaceCard, HoverCard, PlayerFace, type PlayerFaceId, SplitFlap } from '@ui';
 import { COMPUTER_LEVELS } from '@catalog';
 
 const NONE: GameStats = { played: 0, won: 0, lost: 0, drawn: 0, verified: 0 };
@@ -14,7 +14,7 @@ const GAME_ORDER = ['super3t', 'fleet', 'crack', 'dots', 'classic'];
  */
 @Component({
   selector: 'app-season',
-  imports: [AccountAvatar, PlayerFace, SplitFlap],
+  imports: [AccountAvatar, FaceCard, HoverCard, PlayerFace, SplitFlap],
   templateUrl: './season.html',
   styleUrl: './season.css',
 })
@@ -55,11 +55,17 @@ export class Season {
         rivalName: this.rivalName(game),
         date: this.dateOf(game),
         face: game.rival.kind === 'computer' ? this.faceOf(game.rival.level) : 'player-2',
+        note: game.rival.kind === 'computer' ? this.noteOf(game.rival.level) : '',
       }));
   });
 
   protected nameOf(id: string): string {
     return (this.t().games as Record<string, string>)[id] ?? id;
+  }
+
+  private noteOf(level: string): string {
+    const known = COMPUTER_LEVELS.find((candidate) => candidate === level) ?? 'beginner';
+    return this.t().opponentNotes[known];
   }
 
   /** The computer's face at a level; an unknown level shows the beginner's. */

@@ -1,0 +1,26 @@
+@if (account.me(); as me) {
+  <div class="head">
+    <app-account-avatar class="big" [avatar]="me.avatar" [decorative]="true" />
+    <div class="who">
+      <p class="alias">{{ me.alias }}</p>
+      <p>{{ t().account.avatars[me.avatar] }} · {{ since() }}</p>
+    </div>
+  </div>
+  <div class="body">
+    @for (line of lines(); track $index) {
+      <p>{{ line }}</p>
+    } @empty {
+      <p>{{ t().account.card.loading }}</p>
+    }
+    <p class="hint">{{ t().account.card.open }}</p>
+  </div>
+} @else {
+  <div class="head">
+    <app-account-avatar class="big" [decorative]="true" />
+    <p class="alias">{{ t().account.card.guest }}</p>
+  </div>
+  <div class="body">
+    <p>{{ t().account.card.guestNote }}</p>
+    <p class="hint">{{ t().account.card.signIn }}</p>
+  </div>
+}

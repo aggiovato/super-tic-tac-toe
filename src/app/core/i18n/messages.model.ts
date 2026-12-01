@@ -1,4 +1,4 @@
-import type { GameId } from '@catalog';
+import type { ComputerLevel, GameId } from '@catalog';
 import type { RejectionReason as CrackRejection } from '@crack/core';
 import type { PlayMode } from '@preferences';
 import type { FleetProblem, ShipId, RejectionReason as FleetRejection } from '@fleet/core';
@@ -45,6 +45,9 @@ export interface Messages {
     readonly intermediate: string;
     readonly advanced: string;
   };
+  /** On the computer's face card: how it plays at each level, and the record against it. */
+  readonly opponentNotes: Readonly<Record<ComputerLevel, string>>;
+  readonly recordAgainst: (won: number, drawn: number, lost: number) => string;
   readonly draws: string;
   readonly score: string;
   /**

@@ -1,17 +1,27 @@
-@if (account.me(); as me) {
-  <a class="account" routerLink="/account" [attr.aria-label]="t().account.yours(me.alias)">
-    <app-account-avatar class="face" [avatar]="me.avatar" [decorative]="true" />
-    <span class="alias">{{ me.alias }}</span>
-  </a>
-} @else if (account.ready()) {
-  <button
-    type="button"
-    class="account"
-    [attr.aria-label]="t().account.signIn"
-    (click)="ticket.open(account.known() ? 'sign-in' : 'sign-up')"
-  >
-    <app-account-avatar class="face" [decorative]="true" />
-    <span class="alias">{{ t().account.signIn }}</span>
-  </button>
-}
+<!-- Under the mouse, the account's card (its season, this game's figures, or a guest's way in). -->
+<app-hover-card #hover>
+  @if (account.me(); as me) {
+    <a
+      trigger
+      class="account"
+      routerLink="/account"
+      [attr.aria-label]="t().account.yours(me.alias)"
+    >
+      <app-account-avatar class="face" [avatar]="me.avatar" [decorative]="true" />
+      <span class="alias">{{ me.alias }}</span>
+    </a>
+  } @else if (account.ready()) {
+    <button
+      trigger
+      type="button"
+      class="account"
+      [attr.aria-label]="t().account.signIn"
+      (click)="ticket.open(account.known() ? 'sign-in' : 'sign-up')"
+    >
+      <app-account-avatar class="face" [decorative]="true" />
+      <span class="alias">{{ t().account.signIn }}</span>
+    </button>
+  }
+  <app-account-card card [active]="hover.open()" [gameId]="gameId()" />
+</app-hover-card>
 <app-account-ticket #ticket />
