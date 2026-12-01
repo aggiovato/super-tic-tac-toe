@@ -7,6 +7,8 @@ new version and date.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-02
+
 ### Added
 
 - A launcher: every start lands on a home screen instead of the last game. The name greets once by
@@ -347,7 +349,8 @@ First production release: Ultimate Tic Tac Toe for two people on one device.
 - Continuous integration with deploys to Netlify: a preview for every pull request and production
   for every version tag.
 
-[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/aggiovato/super3t/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/aggiovato/super3t/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/aggiovato/super3t/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/aggiovato/super3t/compare/v0.8.1...v0.8.2
