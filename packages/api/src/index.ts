@@ -10,6 +10,8 @@ import { BrevoMailer, ConsoleMailer } from './email/brevo-mailer';
 import { PostgresAccountRepository } from './repositories/postgres/account.postgres-repository';
 import { webAuthn } from './security/passkeys';
 import { AccountService } from './services/account.service';
+import { StatsService } from './services/stats.service';
+import { PostgresResultRepository } from './repositories/postgres/result.postgres-repository';
 
 // The Worker's entry: the controllers under /api, and the Durable Object class wrangler binds.
 export { GameRoom };
@@ -47,11 +49,24 @@ async function playerOf(c: Context<{ Bindings: Env }>): Promise<SeatPlayer | nul
   }
 }
 
+/** The accounts' stats for one request, on the same database; none without one. */
+function statsOf(env: Env): StatsService | null {
+  const url = env.HYPERDRIVE?.connectionString ?? env.DATABASE_URL;
+  if (!url) {
+    return null;
+  }
+  const db = connect(url);
+  return new StatsService(new PostgresResultRepository(db), new PostgresAccountRepository(db));
+}
+
 const app = new Hono<{ Bindings: Env }>();
 // For whoever needs to know the Worker is up (the e2e servers, a deploy check).
 app.get('/api/health', (c) => c.text('ok'));
 app.route(GAME_ROOMS_PATH, gameRoomsRoutes(playerOf));
-const accounts = accountRoutes((env) => accountsOf(env as Env));
+const accounts = accountRoutes(
+  (env) => accountsOf(env as Env),
+  (env) => statsOf(env as Env),
+);
 app.route(AUTH_PATH, accounts.auth);
 app.route(ME_PATH, accounts.me);
 

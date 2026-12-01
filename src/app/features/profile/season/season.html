@@ -1,0 +1,58 @@
+@if (games().length > 0) {
+  <section class="season" aria-labelledby="season-title">
+    <h2 id="season-title">{{ t().account.stats.byGame }}</h2>
+    <div class="pills" role="group" [attr.aria-label]="t().account.stats.byGame">
+      @for (id of games(); track id) {
+        <button
+          type="button"
+          class="pill"
+          [attr.aria-pressed]="chosen() === id"
+          (click)="chosen.set(id)"
+        >
+          {{ nameOf(id) }}
+        </button>
+      }
+    </div>
+
+    <dl class="figures">
+      @for (figure of figures(); track figure.label) {
+        <div class="figure">
+          <dt>{{ figure.label }}</dt>
+          <dd>
+            <span class="sr-only">{{ figure.digits.join('') }}</span>
+            <span class="digits" aria-hidden="true">
+              @for (digit of figure.digits; track $index) {
+                <app-split-flap [char]="digit" [index]="$index" />
+              }
+            </span>
+          </dd>
+        </div>
+      }
+    </dl>
+
+    <h3>{{ t().account.stats.latest }}</h3>
+    <ol class="latest">
+      @for (game of latest(); track $index) {
+        <li class="game">
+          @if (game.rival.kind === 'account') {
+            <app-account-avatar class="face" [avatar]="game.rival.avatar" [decorative]="true" />
+          } @else {
+            <span class="face blank" aria-hidden="true"></span>
+          }
+          <span class="who">
+            <span class="name">{{ game.rivalName }}</span>
+            <span class="when">
+              {{ game.date }} ·
+              {{ game.verified ? t().account.stats.verified : t().account.stats.imported }}
+            </span>
+          </span>
+          <span class="outcome" [class.won]="game.outcome === 'won'">
+            {{ t().account.stats.outcome[game.outcome] }}
+          </span>
+        </li>
+      } @empty {
+        <li class="none">{{ t().account.stats.none }}</li>
+      }
+    </ol>
+  </section>
+}

@@ -150,6 +150,38 @@ h2 {
   text-transform: uppercase;
 }
 
+/* The season's totals: three figures in split-flap digits, a caption over each. */
+.totals {
+  display: flex;
+  gap: var(--spacing-stack-loose);
+  margin: var(--spacing-stack-tight) 0 0;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+}
+
+.total dt {
+  font-size: var(--text-caption);
+  line-height: 1;
+}
+
+.total dd {
+  margin: 0;
+}
+
+.total .digits {
+  --flap-fg: var(--color-fg-strong);
+  --flap-bg: var(--color-surface);
+
+  display: flex;
+  gap: 0.08em;
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
 .email {
   margin: var(--spacing-stack) calc(-1 * var(--ticket-pad)) 0;
   padding: var(--spacing-stack) var(--ticket-pad) 0;
@@ -249,10 +281,24 @@ input:focus-visible {
   justify-items: start;
 }
 
-/* Wide screens: the pass on the left, the account's management on the right. */
+/*
+ * Wide screens: the pass and the account's management on the left, the season on the right;
+ * on phones the season comes between the pass and the management.
+ */
 @media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
   .main {
     grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    grid-auto-flow: dense;
     column-gap: clamp(var(--spacing-stack-loose), 5vw, 5rem);
+  }
+
+  .pass,
+  .manage {
+    grid-column: 1;
+  }
+
+  .season {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }

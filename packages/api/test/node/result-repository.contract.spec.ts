@@ -105,4 +105,29 @@ describe.each(kinds)('the %s result repository', (_kind, fresh) => {
       result(3, { users: [bea.id, ana.id], winner: null }),
     );
   });
+
+  it('counts a user’s games by game and how they ended for them, verified apart', async () => {
+    const { results, accounts } = await fresh();
+    await accounts.createUser(ana);
+    await accounts.createUser(bea);
+    await results.record(result(1)); // Ana on side 0 wins.
+    await results.record(result(2, { users: [bea.id, ana.id], winner: 0 })); // Ana loses.
+    await results.record(result(3, { winner: null })); // A draw.
+    await results.record(
+      result(4, {
+        gameId: 'dots',
+        source: 'import',
+        users: [ana.id, null],
+        seat1: 'computer:beginner',
+        winner: 0,
+      }),
+    );
+    expect(await results.statsOf(ana.id)).toEqual({
+      classic: { played: 3, won: 1, lost: 1, drawn: 1, verified: 3 },
+      dots: { played: 1, won: 1, lost: 0, drawn: 0, verified: 0 },
+    });
+    expect(await results.statsOf(bea.id)).toEqual({
+      classic: { played: 3, won: 1, lost: 1, drawn: 1, verified: 3 },
+    });
+  });
 });

@@ -51,4 +51,24 @@ export interface AccountMessages {
   readonly pickAvatar: string;
   /** Each avatar's name, its picture's alternative text. */
   readonly avatars: Readonly<Record<AvatarId, string>>;
+  /** The season on the pass: totals, figures by game and the latest games. */
+  readonly stats: {
+    readonly played: string;
+    readonly won: string;
+    readonly lost: string;
+    readonly drawn: string;
+    readonly online: string;
+    readonly byGame: string;
+    readonly latest: string;
+    /** Games a room saw, and games kept on a device. */
+    readonly sources: (verified: number, imported: number) => string;
+    readonly outcome: { readonly won: string; readonly lost: string; readonly drawn: string };
+    /** Who the game was against, when not another account. */
+    readonly guest: string;
+    readonly local: string;
+    readonly computer: (level: string) => string;
+    readonly verified: string;
+    readonly imported: string;
+    readonly none: string;
+  };
 }

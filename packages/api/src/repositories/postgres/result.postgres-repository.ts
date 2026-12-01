@@ -1,4 +1,5 @@
-import { desc, eq, or } from 'drizzle-orm';
+import type { GameStats } from '@protocol';
+import { and, desc, eq, or, sql } from 'drizzle-orm';
 import type { Database } from '../../db';
 import { schema } from '../../db';
 import type { GameResultRow } from '../../models';
@@ -52,5 +53,37 @@ export class PostgresResultRepository implements ResultRepository {
       .orderBy(desc(gameResults.finishedAt))
       .limit(limit);
     return rows.map(toRow);
+  }
+
+  async statsOf(userId: string): Promise<Record<string, GameStats>> {
+    const mine = or(eq(gameResults.user0, userId), eq(gameResults.user1, userId));
+    // The side that won is the user's when the user sits on it.
+    const won = or(
+      and(eq(gameResults.user0, userId), eq(gameResults.winner, 0)),
+      and(eq(gameResults.user1, userId), eq(gameResults.winner, 1)),
+    );
+    const rows = await this.db
+      .select({
+        gameId: gameResults.gameId,
+        played: sql<number>`count(*)::int`,
+        won: sql<number>`(count(*) filter (where ${won}))::int`,
+        drawn: sql<number>`(count(*) filter (where ${gameResults.winner} is null))::int`,
+        verified: sql<number>`(count(*) filter (where ${gameResults.source} = 'online'))::int`,
+      })
+      .from(gameResults)
+      .where(mine)
+      .groupBy(gameResults.gameId);
+    return Object.fromEntries(
+      rows.map((row) => [
+        row.gameId,
+        {
+          played: row.played,
+          won: row.won,
+          lost: row.played - row.won - row.drawn,
+          drawn: row.drawn,
+          verified: row.verified,
+        },
+      ]),
+    );
   }
 }

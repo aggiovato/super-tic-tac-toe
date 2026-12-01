@@ -1,0 +1,179 @@
+/*
+ * The season by game: pills to choose a game, its four figures as the score cards show them
+ * (split-flap digits at title size, a caption label), then its latest games, a rival per row.
+ */
+:host {
+  display: block;
+}
+
+.season {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack);
+}
+
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+h3 {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The games played, a row of pills that scrolls sideways when they do not fit. */
+.pills {
+  display: flex;
+  gap: var(--spacing-stack-tight);
+  margin-inline: calc(-1 * var(--spacing-gutter));
+  padding: 0 var(--spacing-gutter) calc(var(--spacing) * 1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pill {
+  flex: none;
+  min-height: 2.75rem;
+  padding-inline: var(--spacing-stack);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-fg-strong);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--color-line-strong);
+}
+
+/* The game chosen, in Chalk: never the accent. */
+.pill[aria-pressed='true'] {
+  border-color: var(--color-fg-strong);
+  background: var(--color-fg-strong);
+  color: var(--color-surface-panel);
+}
+
+.pill:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-stack-tight);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  padding: var(--spacing-stack-tight) calc(var(--spacing) * 1);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+dt {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+dd {
+  margin: 0;
+}
+
+.digits {
+  --flap-fg: var(--color-fg-strong);
+
+  display: flex;
+  gap: 0.08em;
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.latest {
+  margin: 0;
+  padding: 0 var(--spacing-stack);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+  list-style: none;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  padding-block: var(--spacing-stack-tight);
+  border-bottom: var(--border-hairline) solid var(--color-surface-raised);
+}
+
+.game:last-child {
+  border-bottom: 0;
+}
+
+.face {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+}
+
+.face.blank {
+  border: var(--border-hairline) dashed var(--color-line);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--color-fg-strong);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+/* How it ended, as a departure-board tag; a win in Chalk, the rest in Seagrass. */
+.outcome {
+  padding: calc(var(--spacing) * 1) var(--spacing-stack-tight);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-raised);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.outcome.won {
+  color: var(--color-fg-strong);
+}
+
+.none {
+  padding-block: var(--spacing-stack);
+  font-size: var(--text-caption);
+}

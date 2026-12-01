@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Account, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
+import { Account, AccountApi, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
+import { Season } from '../season/season';
 import { AvatarPicker } from '../avatar-picker/avatar-picker';
 import { Translator } from '@i18n';
 import { isAlias } from '@protocol';
@@ -24,6 +25,7 @@ import { Backdrop, Button, Icon, SplitFlap } from '@ui';
     FormField,
     Icon,
     RouterLink,
+    Season,
     SplitFlap,
   ],
   templateUrl: './profile-page.html',
@@ -45,6 +47,37 @@ export class ProfilePage {
       year: 'numeric',
     });
     return this.t().account.since(month.format(me.createdAt));
+  });
+
+  private readonly api = inject(AccountApi);
+  /** The account's season, read again whenever another account signs in. */
+  protected readonly stats = resource({
+    params: () => this.account.me()?.id,
+    loader: async () => {
+      const answer = await this.api.stats();
+      return answer.ok ? answer.value : null;
+    },
+  });
+
+  /** The pass's totals over every game, and how many a room saw. */
+  protected readonly totals = computed(() => {
+    const games = Object.values(this.stats.value()?.games ?? {});
+    const sum = (pick: (game: (typeof games)[number]) => number) =>
+      games.reduce((total, game) => total + pick(game), 0);
+    const played = sum((game) => game.played);
+    const verified = sum((game) => game.verified);
+    const words = this.t().account.stats;
+    const digits = (n: number) => [...String(n).padStart(2, '0')];
+    return {
+      played,
+      verified,
+      imported: played - verified,
+      figures: [
+        { label: words.played, digits: digits(played) },
+        { label: words.won, digits: digits(sum((game) => game.won)) },
+        { label: words.online, digits: digits(verified) },
+      ],
+    };
   });
 
   private readonly renameModel = signal({ alias: '' });

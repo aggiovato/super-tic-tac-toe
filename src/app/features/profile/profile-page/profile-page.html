@@ -27,14 +27,40 @@
           </p>
           <span class="tag">{{ since() }}</span>
         </div>
+        <!-- The season's totals, as the departure board would show them. -->
+        <dl class="totals">
+          @for (figure of totals().figures; track figure.label) {
+            <div class="total">
+              <dt>{{ figure.label }}</dt>
+              <dd>
+                <span class="sr-only">{{ figure.digits.join('') }}</span>
+                <span class="digits" aria-hidden="true">
+                  @for (digit of figure.digits; track $index) {
+                    <app-split-flap [char]="digit" [index]="$index" />
+                  }
+                </span>
+              </dd>
+            </div>
+          }
+        </dl>
         <p class="email">
           {{ me.email }} ·
           <span [class.verified]="me.emailVerified">
             {{ me.emailVerified ? t().account.verified : t().account.unverified }}
           </span>
         </p>
-        <p class="soon">{{ t().account.statsSoon }}</p>
+        <p class="soon">
+          {{
+            totals().played > 0
+              ? t().account.stats.sources(totals().verified, totals().imported)
+              : t().account.statsSoon
+          }}
+        </p>
       </section>
+
+      @if (stats.value(); as season) {
+        <app-season class="season" [stats]="season" />
+      }
 
       <section class="manage" aria-labelledby="manage-title">
         <h2 id="manage-title">{{ t().account.manage }}</h2>

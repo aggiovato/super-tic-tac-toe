@@ -63,3 +63,38 @@ export type AccountError =
   | 'signed-out'
   /** The database cannot be reached. */
   | 'unavailable';
+
+/** One game's figures for an account: its finished games and how they ended for it. */
+export interface GameStats {
+  readonly played: number;
+  readonly won: number;
+  readonly lost: number;
+  readonly drawn: number;
+  /** Of those, the games a room saw (online): verified. The rest came from a device. */
+  readonly verified: number;
+}
+
+/** Who an account played in a result: another account, a guest, the computer, someone on its device. */
+export type Rival =
+  | { readonly kind: 'account'; readonly alias: string; readonly avatar: AvatarId }
+  | { readonly kind: 'guest' }
+  | { readonly kind: 'computer'; readonly level: string }
+  | { readonly kind: 'local' };
+
+/** A finished game as its account sees it. */
+export interface PlayedGame {
+  readonly gameId: string;
+  readonly outcome: 'won' | 'lost' | 'drawn';
+  readonly rival: Rival;
+  readonly verified: boolean;
+  readonly finishedAt: number;
+}
+
+/** An account's season: its figures by game, and its latest games (newest first). */
+export interface AccountStats {
+  readonly games: Readonly<Record<string, GameStats>>;
+  readonly latest: readonly PlayedGame[];
+}
+
+/** Where the signed-in account's stats are read. */
+export const STATS_PATH = '/api/me/stats';
