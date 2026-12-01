@@ -147,7 +147,8 @@ describe('the Dots and Boxes opponent', () => {
     };
     expect(score('intermediate', 'beginner', 20)).toBeGreaterThanOrEqual(16);
     expect(score('advanced', 'intermediate', 10)).toBeGreaterThanOrEqual(7);
-  });
+    // Thirty whole games: a couple of seconds here, more on a busy CI runner.
+  }, 60_000);
 
   it('falls back to the intermediate move when the search runs out of time', () => {
     const state = late(4, 16);
