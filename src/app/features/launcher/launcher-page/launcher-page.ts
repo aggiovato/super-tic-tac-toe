@@ -1,5 +1,4 @@
 import { Component, computed, inject, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { AccountButton } from '@account';
 import { type Lang, Translator } from '@i18n';
 import { BrandTitle } from '@layout';
@@ -20,16 +19,7 @@ import { tripOf } from '../trip';
  */
 @Component({
   selector: 'app-launcher-page',
-  imports: [
-    AccountButton,
-    Backdrop,
-    BrandTitle,
-    Button,
-    LauncherGames,
-    NextTrip,
-    RouterLink,
-    UpdateNotice,
-  ],
+  imports: [AccountButton, Backdrop, BrandTitle, Button, LauncherGames, NextTrip, UpdateNotice],
   templateUrl: './launcher-page.html',
   styleUrl: './launcher-page.css',
 })

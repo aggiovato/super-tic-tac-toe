@@ -3,3 +3,4 @@
 export * from './game-definition.model';
 export * from './definitions';
 export * from './levels';
+export * from './game-ids';

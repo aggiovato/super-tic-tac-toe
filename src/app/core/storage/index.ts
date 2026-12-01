@@ -1,6 +1,6 @@
 // Public API of the device storage: games and their series, kept in IndexedDB.
 export {
-  DEVICE_PLAYER,
+  DevicePlayer,
   GameRepository,
   type StoredMatch,
   type StoredSeries,

@@ -1,4 +1,4 @@
-import { InjectionToken } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import type { GameId } from '@catalog';
 import type { GameRecord, SeriesRecord } from './records.model';
 
@@ -33,8 +33,10 @@ export abstract class GameRepository {
 
 /**
  * The account signed in on this device, read when a game is saved: its id goes on the device's
- * seat, so the game is the account's. None by default (no accounts, tests).
+ * seat, so the game is the account's. Set by the account's session once it loads; null for a
+ * guest (and in tests). A plain signal, so the app's start never loads the accounts for it.
  */
-export const DEVICE_PLAYER = new InjectionToken<() => string | null>('DEVICE_PLAYER', {
-  factory: () => () => null,
-});
+@Injectable({ providedIn: 'root' })
+export class DevicePlayer {
+  readonly id = signal<string | null>(null);
+}

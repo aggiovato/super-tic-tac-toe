@@ -18,7 +18,6 @@ import { GAME_PREVIEWS } from '@library';
 import { provideAppUpdates } from '@pwa';
 import { GAME_PREVIEW_COMPONENTS } from './game-ui';
 import { provideGameRepository } from '@storage';
-import { provideAccountGames } from '@account';
 import { routes } from './app.routes';
 
 /** Whether the deepest route of a navigation opens over its page (`data.overlay`). */
@@ -53,8 +52,6 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideGameRepository(),
-    // Games played signed in carry the account and go to it by themselves.
-    provideAccountGames(),
     // Offline play (production builds only): the shell, every game, the opponents' Workers, fonts
     // and textures are cached once the app is stable (ngsw-config.json).
     provideServiceWorker('ngsw-worker.js', {

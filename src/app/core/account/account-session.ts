@@ -1,7 +1,10 @@
-import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { DevicePlayer } from '@storage';
 import type { AvatarId, MailLang, Me } from '@protocol';
 import { AccountApi, type Answer } from './account-api';
 import { PASSKEY_CLIENT } from './passkey-client';
+import { DeviceHistory } from './device-history';
 import type { AccountProblem, AccountResult } from './account.model';
 
 /** Set once someone signed in on this device: the ticket then opens on "Sign in". */
@@ -35,12 +38,38 @@ export class Account {
   readonly known = signal(this.read(KNOWN) === '1');
 
   constructor() {
+    this.followGames();
     // Only a device someone signed in on can hold a session: a guest's start asks nothing.
     if (this.known()) {
       void this.refresh();
     } else {
       this.ready.set(true);
     }
+  }
+
+  /**
+   * Games played signed in are the account's: its id goes on each game saved here, and those games
+   * go to it by themselves when it signs in and after each page change (a game just left). Started
+   * with the session, which loads with the first account surface, never with the app's start.
+   */
+  private followGames(): void {
+    const player = inject(DevicePlayer);
+    const history = inject(DeviceHistory);
+    const sync = () => {
+      const id = this.me()?.id;
+      if (id) {
+        void history.sync(id);
+      }
+    };
+    effect(() => {
+      player.id.set(this.me()?.id ?? null);
+      sync();
+    });
+    inject(Router, { optional: true })?.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        sync();
+      }
+    });
   }
 
   /** Asks the API who is signed in; out of reach, it keeps what it knew. */

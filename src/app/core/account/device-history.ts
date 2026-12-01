@@ -1,18 +1,9 @@
 import { DOCUMENT } from '@angular/common';
-import {
-  type EnvironmentProviders,
-  Injectable,
-  effect,
-  inject,
-  makeEnvironmentProviders,
-  provideEnvironmentInitializer,
-} from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
-import { GAME_IDS } from '@catalog';
+import { Injectable, inject } from '@angular/core';
+import { GAME_ID_LIST } from '@catalog';
 import { IMPORT_BATCH, type ImportedGame } from '@protocol';
-import { DEVICE_PLAYER, type GameRecord, GameRepository } from '@storage';
+import { type GameRecord, GameRepository } from '@storage';
 import { AccountApi } from './account-api';
-import { Account } from './account-session';
 
 /** Whose a finished game is: the account that played it here, a guest (null), or nobody's. */
 type Owner = string | null | undefined;
@@ -117,43 +108,13 @@ export class DeviceHistory {
 
   /** The finished games of `owner` after `since`, oldest first. */
   private async games(owner: string | null, since: number): Promise<ImportedGame[]> {
-    const records = (await Promise.all(GAME_IDS.map((id) => this.repository.finished(id)))).flat();
+    const records = (
+      await Promise.all(GAME_ID_LIST.map((id) => this.repository.finished(id)))
+    ).flat();
     return records
       .filter((record) => ownerOf(record) === owner)
       .map(importedGameOf)
       .filter((game): game is ImportedGame => game !== null && game.finishedAt > since)
       .sort((a, b) => a.finishedAt - b.finishedAt);
   }
-}
-
-/**
- * Accounts on this device: a game saved while signed in carries the account, and those games go to
- * it by themselves, when the account signs in and after each page change (a game just left).
- */
-export function provideAccountGames(): EnvironmentProviders {
-  return makeEnvironmentProviders([
-    {
-      provide: DEVICE_PLAYER,
-      useFactory: () => {
-        const account = inject(Account);
-        return () => account.me()?.id ?? null;
-      },
-    },
-    provideEnvironmentInitializer(() => {
-      const account = inject(Account);
-      const history = inject(DeviceHistory);
-      const sync = () => {
-        const id = account.me()?.id;
-        if (id) {
-          void history.sync(id);
-        }
-      };
-      effect(sync);
-      inject(Router).events.subscribe((event) => {
-        if (event instanceof NavigationEnd) {
-          sync();
-        }
-      });
-    }),
-  ]);
 }

@@ -19,7 +19,7 @@ import {
   type StoredMatch,
   type StoredSeries,
   seatsOf,
-  DEVICE_PLAYER,
+  DevicePlayer,
   sideOf,
 } from '@storage';
 import type {
@@ -219,7 +219,7 @@ export function matchStorage<S extends MatchGame<M>, M, R>(
   const repository = config ? inject(GameRepository) : null;
   const savedMatches = config ? inject(SavedMatches) : null;
   const preferences = inject(Preferences);
-  const devicePlayer = inject(DEVICE_PLAYER);
+  const devicePlayer = inject(DevicePlayer).id;
   const injector = inject(Injector);
   // An unreadable record is never `unfinished` here, so it is kept, never dropped.
   const memory: StorageMemory = { version: 0, finished: { id: '', at: null }, unfinished: null };

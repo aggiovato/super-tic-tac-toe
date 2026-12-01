@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { Me } from '@protocol';
+import { GameRepository, MemoryRepository } from '@storage';
 import { Account } from './account-session';
 import { PASSKEY_CLIENT, type PasskeyClient } from './passkey-client';
 
@@ -33,6 +34,8 @@ function serve(routes: Record<string, [number, unknown]>) {
 function account(passkeys: Partial<PasskeyClient> = {}) {
   TestBed.configureTestingModule({
     providers: [
+      // The session follows this device's games: none here.
+      { provide: GameRepository, useValue: new MemoryRepository() },
       {
         provide: PASSKEY_CLIENT,
         useValue: {
