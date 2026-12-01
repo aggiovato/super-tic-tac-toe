@@ -431,6 +431,7 @@ export const es: Messages = {
       unreachable: 'Sin conexión con el servidor.',
     },
   },
+  focus: { enter: 'Modo foco', exit: 'Salir del modo foco', unread: 'mensajes sin leer' },
   library: {
     open: 'Juegos',
     title: 'Juegos',

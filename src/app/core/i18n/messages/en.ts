@@ -423,6 +423,7 @@ export const en: Messages = {
       unreachable: 'No connection to the server.',
     },
   },
+  focus: { enter: 'Focus mode', exit: 'Leave focus mode', unread: 'unread messages' },
   library: {
     open: 'Games',
     title: 'Games',

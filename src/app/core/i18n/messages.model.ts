@@ -417,6 +417,8 @@ export interface Messages {
     readonly problems: Readonly<Record<'missing' | 'full' | 'expired' | 'unreachable', string>>;
   };
   /** The library of games: the aside on wide screens, the games dialog elsewhere. */
+  /** Focus mode: the game alone, the rest of the page put away. */
+  readonly focus: { readonly enter: string; readonly exit: string; readonly unread: string };
   readonly library: {
     readonly open: string;
     readonly title: string;

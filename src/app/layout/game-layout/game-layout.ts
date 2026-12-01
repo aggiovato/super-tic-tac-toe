@@ -1,4 +1,6 @@
-import { Component, inject, input } from '@angular/core';
+import { GameFocus } from '../game-focus';
+import { AccountButton } from '@account';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Translator } from '@i18n';
 import { Backdrop, Button, Icon } from '@ui';
@@ -16,6 +18,7 @@ import { OnlineChat, OnlinePanel, OnlineRoom, OnlineRoomButton } from '@online';
 @Component({
   selector: 'app-game-layout',
   imports: [
+    AccountButton,
     Backdrop,
     Button,
     Icon,
@@ -33,8 +36,13 @@ export class GameLayout {
   protected readonly t = inject(Translator).t;
   private readonly preferences = inject(Preferences);
   protected readonly shown = this.preferences.libraryShown;
+  private readonly room = inject(OnlineRoom, { optional: true });
   /** An online game: the chat's button floats over the page on phones, which keeps room for it. */
-  protected readonly online = inject(OnlineRoom, { optional: true }) !== null;
+  protected readonly online = this.room !== null;
+  /** Focus mode: the game alone. */
+  protected readonly focus = inject(GameFocus);
+  /** Messages waiting while focus hides the chat: a dot on the way out. */
+  protected readonly unread = computed(() => this.room?.chat.unread() ?? 0);
 
   protected toggle(): void {
     this.preferences.setLibraryShown(!this.shown());
