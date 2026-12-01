@@ -2,10 +2,10 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { Translator } from '@i18n';
 import { type AvatarId, DEFAULT_AVATAR } from '@protocol';
 
-/** The neutral avatar is drawn (SVG); every other one is a picture made for the app (PNG). */
+/** The neutral avatar is drawn (SVG); every other one is a picture made for the app (WebP, 512px). */
 const NEUTRAL_SRC = 'avatars/neutral.svg';
 const srcOf = (avatar: AvatarId): string =>
-  avatar === DEFAULT_AVATAR ? NEUTRAL_SRC : `avatars/${avatar}.png`;
+  avatar === DEFAULT_AVATAR ? NEUTRAL_SRC : `avatars/${avatar}.webp`;
 
 /**
  * An account's avatar: its picture, square, cropped by its frame (a circle in a pill, a rounded

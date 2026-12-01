@@ -8,7 +8,7 @@ export const ALIAS_MAX = 20;
 
 /**
  * The avatars an account may wear: the neutral one by default, then the station's travellers. Each
- * is a picture in the app (`public/avatars/<id>.png`; the neutral one is drawn, `neutral.svg`).
+ * is a picture in the app (`public/avatars/<id>.webp`; the neutral one is drawn, `neutral.svg`).
  */
 export const AVATARS = [
   'neutral',
