@@ -2,21 +2,7 @@
 <div class="launcher">
   <header class="head">
     <!-- The account, always in sight: its avatar and alias, or a guest's way in. -->
-    @if (account.me(); as me) {
-      <a class="account" routerLink="/account" [attr.aria-label]="t().account.yours(me.alias)">
-        <app-account-avatar class="face" [avatar]="me.avatar" [decorative]="true" />
-        <span class="alias">{{ me.alias }}</span>
-      </a>
-    } @else if (account.ready()) {
-      <button
-        type="button"
-        class="account"
-        (click)="ticket.open(account.known() ? 'sign-in' : 'sign-up')"
-      >
-        <app-account-avatar class="face" [decorative]="true" />
-        <span class="alias">{{ t().account.signIn }}</span>
-      </button>
-    }
+    <app-account-button class="account" />
     <button
       app-button="quiet"
       size="small"
@@ -38,4 +24,3 @@
     <app-update-notice class="update" />
   </main>
 </div>
-<app-account-ticket #ticket />

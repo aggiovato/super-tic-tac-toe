@@ -95,13 +95,17 @@ export const DEPENDS = {
     '@ui',
     '@library',
     '@pwa',
+    // The account signed in here: its alias on its player's card, its avatar when it wins.
+    '@account',
+    '@protocol',
   ],
   '@library': ['@catalog', '@match', '@preferences', '@i18n', '@ui'],
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],
   // The player's account: the session, the accounts' API (passkeys, email links), the sign-in ticket.
-  '@account': ['@protocol', '@i18n', '@ui'],
+  // It also brings this device's finished games to the account (`@storage`).
+  '@account': ['@protocol', '@catalog', '@storage', '@i18n', '@ui'],
   // The account's own pages: the profile (/account) and opening an emailed link.
-  '@profile': ['@account', '@protocol', '@i18n', '@ui'],
+  '@profile': ['@account', '@protocol', '@catalog', '@i18n', '@ui'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.
   '@launcher': [
     '@account',

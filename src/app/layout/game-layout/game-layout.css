@@ -94,9 +94,16 @@
 .masthead {
   grid-area: masthead;
   display: flex;
+  /* A narrow column (landscape phones, with every button's word) takes the buttons to a second
+     line, at its end, rather than over the title. */
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-stack);
+  gap: var(--spacing-stack-tight) var(--spacing-stack);
+}
+
+.masthead-end {
+  margin-inline-start: auto;
 }
 
 .masthead-end {
@@ -107,6 +114,11 @@
 
 .departures {
   grid-area: departures;
+  /* The board's row, and the winner's face at its end once a game is won. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--spacing-stack-tight);
 }
 
 .arena {
@@ -296,5 +308,141 @@
   :host-context(:root:not([data-motion='full'])) .library app-game-library,
   :host-context(:root:not([data-motion='full'])) .library-title {
     transition: none;
+  }
+}
+
+/*
+ * Focus mode: the game alone. The masthead (and the games' menu and chat buttons that float from
+ * it and the controls) fades while its row closes, so the departure board, the board and the score
+ * rise into the room in one movement; the library folds away on wide screens. A quiet corner
+ * button is the way back. No transform on the masthead: it would hold the floating buttons.
+ */
+.masthead {
+  max-height: 7rem;
+  transition:
+    max-height var(--duration-frame) var(--ease-out),
+    margin var(--duration-frame) var(--ease-out),
+    opacity var(--duration-quick) var(--ease-out),
+    visibility 0s linear;
+}
+
+app-online-chat {
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    visibility 0s linear;
+}
+
+.game.focus .masthead {
+  max-height: 0;
+  /* Its row's gap closes with it. */
+  margin-bottom: calc(-1 * var(--focus-gap, var(--spacing-stack)));
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--duration-frame) var(--ease-out),
+    margin var(--duration-frame) var(--ease-out),
+    opacity var(--duration-quick) var(--ease-out),
+    visibility 0s linear var(--duration-frame);
+}
+
+.game.focus app-online-chat {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--duration-quick) var(--ease-out),
+    visibility 0s linear var(--duration-quick);
+}
+
+/*
+ * Phones keep no room for the bottom bar in focus (the games' menu and the chat are gone), and the
+ * game sits in the middle of the screen, not at its top with the room gathered under it.
+ */
+@media (max-width: 47.99rem) {
+  .game.focus {
+    padding-bottom: calc(var(--spacing-stack) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .game.focus {
+    min-height: 100dvh;
+    align-content: center;
+  }
+}
+
+@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
+  .game {
+    --focus-gap: var(--spacing-stack-loose);
+  }
+}
+
+@media (min-width: 87.5rem) and (min-aspect-ratio: 5 / 4) {
+  .game.focus {
+    --library-width: 0rem;
+  }
+
+  .game.focus .library {
+    padding-right: 0;
+    border-right-color: transparent;
+    visibility: hidden;
+  }
+}
+
+/* The way back: a quiet round button in the top corner, above the page, the safe area kept. */
+.focus-exit {
+  position: fixed;
+  top: calc(var(--spacing-stack-tight) + env(safe-area-inset-top));
+  right: calc(var(--spacing-stack-tight) + env(safe-area-inset-right));
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-panel);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-panel);
+  cursor: pointer;
+  animation: focus-exit-in var(--duration-frame) var(--ease-out) var(--duration-quick) backwards;
+}
+
+@media (hover: hover) {
+  .focus-exit:hover {
+    border-color: var(--color-line-strong);
+    color: var(--color-fg-strong);
+  }
+}
+
+.focus-exit:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+/* Messages waiting in the hidden chat: the chat's own unread dot. */
+.focus-exit .dot {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-line) var(--color-surface-panel);
+}
+
+@keyframes focus-exit-in {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .masthead,
+  :host-context(:root:not([data-motion='full'])) app-online-chat,
+  :host-context(:root:not([data-motion='full'])) .focus-exit {
+    transition: none;
+    animation: none;
   }
 }

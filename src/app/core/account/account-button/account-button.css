@@ -1,0 +1,90 @@
+/*
+ * The account's pill, slim: the avatar in a circle with no ring of its own and the alias at the
+ * caption's size, on the panel surface with a hairline edge (a 44px target all the same). Compact (the games' masthead), only the circle, a 44px target.
+ */
+:host {
+  display: inline-flex;
+}
+
+.account {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-height: 2.25rem;
+  padding: calc(var(--spacing) * 0.5) var(--spacing-stack-tight) calc(var(--spacing) * 0.5)
+    calc(var(--spacing) * 0.5);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-panel);
+  color: var(--color-fg-strong);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .account:hover {
+    border-color: var(--color-line-strong);
+  }
+}
+
+/* The pill looks slim, but its target stays 44px tall. */
+.account::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem 0;
+}
+
+.account:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+.face {
+  /* The pill's own edge frames it: no ring of its own inside. */
+  --avatar-frame: 0px;
+
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.alias {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:host(.compact) .face {
+  width: 2rem;
+  height: 2rem;
+}
+
+/*
+ * Compact, just the avatar: its circle in a 44px target, no pill around it. A game's masthead
+ * shares its column with the game at every width; the alias stays on the launcher and the pass.
+ */
+:host(.compact) .account {
+  justify-content: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+}
+
+:host(.compact) .alias {
+  display: none;
+}
+
+@media (hover: hover) {
+  :host(.compact) .account:hover .face {
+    --avatar-frame: var(--border-line);
+    --avatar-frame-color: var(--color-line-strong);
+  }
+}

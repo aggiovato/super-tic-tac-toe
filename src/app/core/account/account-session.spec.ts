@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import type { Me } from '@protocol';
+import { GameRepository, MemoryRepository } from '@storage';
 import { Account } from './account-session';
 import { PASSKEY_CLIENT, type PasskeyClient } from './passkey-client';
 
@@ -33,6 +34,8 @@ function serve(routes: Record<string, [number, unknown]>) {
 function account(passkeys: Partial<PasskeyClient> = {}) {
   TestBed.configureTestingModule({
     providers: [
+      // The session follows this device's games: none here.
+      { provide: GameRepository, useValue: new MemoryRepository() },
       {
         provide: PASSKEY_CLIENT,
         useValue: {
@@ -57,6 +60,27 @@ describe('the account on this device', () => {
     const signedIn = account();
     await vi.waitFor(() => expect(signedIn.ready()).toBe(true));
     expect(signedIn.me()).toEqual(ana);
+  });
+
+  it('shows the last account seen here at once, then follows what the API says', async () => {
+    localStorage.setItem('super3t.account-known', '1');
+    localStorage.setItem('super3t.account-me', JSON.stringify({ ...ana, avatar: 'sailor' }));
+    serve({ 'GET /api/me': [200, { me: null }] });
+    const remembered = account();
+    // From the first frame, before the API answers.
+    expect(remembered.me()?.avatar).toBe('sailor');
+    // The session ended elsewhere: the device forgets it.
+    await vi.waitFor(() => expect(remembered.me()).toBeNull());
+    expect(localStorage.getItem('super3t.account-me')).toBeNull();
+  });
+
+  it('keeps the account seen, and forgets it on signing out', async () => {
+    localStorage.setItem('super3t.account-known', '1');
+    serve({ 'GET /api/me': [200, { me: ana }], 'POST /api/auth/sign-out': [204, null] });
+    const me = account();
+    await vi.waitFor(() => expect(localStorage.getItem('super3t.account-me')).toContain('"Ana"'));
+    await me.signOut();
+    expect(localStorage.getItem('super3t.account-me')).toBeNull();
   });
 
   it('asks nothing on a guest’s device, and is ready at once', () => {

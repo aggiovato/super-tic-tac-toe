@@ -25,6 +25,7 @@ export const accountEs: AccountMessages = {
     'invalid-alias': 'Alias no válido.',
     'invalid-email': 'Email no válido.',
     'invalid-avatar': 'Avatar no válido.',
+    'invalid-import': 'No se pudieron leer las partidas de este dispositivo.',
     'alias-taken': 'Ese alias ya existe.',
     'email-taken': 'Ese email ya tiene cuenta. Entra.',
     expired: 'El enlace caducó o ya se usó. Pide otro.',
@@ -36,11 +37,36 @@ export const accountEs: AccountMessages = {
   },
   opening: 'Abriendo tu enlace…',
   home: 'Inicio',
+  back: 'Volver',
   pass: 'Tu abono',
   since: (monthYear) => `Desde ${monthYear}`,
+  card: {
+    totals: (played, won, online) =>
+      `${played} ${played === 1 ? 'jugada' : 'jugadas'} · ${won} ${won === 1 ? 'ganada' : 'ganadas'} · ${online} online`,
+    inGame: (game, played, won) =>
+      played
+        ? `En ${game}: ${played} ${played === 1 ? 'jugada' : 'jugadas'}, ${won} ${won === 1 ? 'ganada' : 'ganadas'}.`
+        : `Aún no has jugado a ${game}.`,
+    loading: 'Cargando tu temporada…',
+    open: 'Pulsa para ver tu abono',
+    guest: 'Juegas como invitado',
+    guestNote: 'Tus partidas se quedan en este dispositivo. Con una cuenta viajan contigo.',
+    signIn: 'Pulsa para entrar',
+  },
   verified: 'Email verificado',
   unverified: 'Email sin verificar',
+  seeAvatar: 'Ver tu avatar',
   statsSoon: 'Tus partidas online aparecerán aquí.',
+  importing: {
+    pending: (count) =>
+      count === 1
+        ? 'Este dispositivo guarda 1 partida jugada sin cuenta. ¿Es tuya?'
+        : `Este dispositivo guarda ${count} partidas jugadas sin cuenta. ¿Son tuyas?`,
+    action: 'Importar este dispositivo',
+    busy: 'Importando…',
+    done: (count) => (count === 1 ? '1 partida importada.' : `${count} partidas importadas.`),
+    failed: 'No se pudo importar. Prueba otra vez.',
+  },
   manage: 'Cuenta',
   newAlias: 'Nuevo alias',
   save: 'Guardar',
@@ -54,6 +80,27 @@ export const accountEs: AccountMessages = {
   avatar: 'Avatar',
   changeAvatar: 'Cambiar avatar',
   pickAvatar: 'Elige tu avatar',
+  stats: {
+    played: 'Jugadas',
+    won: 'Ganadas',
+    lost: 'Perdidas',
+    drawn: 'Tablas',
+    online: 'Online',
+    byGame: 'Por juego',
+    latest: 'Últimas partidas',
+    sources: (verified, imported) =>
+      `${verified} online` + (imported ? ` · ${imported} de un dispositivo` : ''),
+    outcome: { won: 'Ganada', lost: 'Perdida', drawn: 'Tablas' },
+    guest: 'Invitado',
+    local: 'A dos',
+    computer: (level) => `Máquina · ${level}`,
+    verified: 'online',
+    imported: 'de un dispositivo',
+    none: 'Aún no hay partidas de este juego.',
+    empty:
+      'Aquí verás tus cifras por juego y tus últimas partidas, en cuanto juegues una con la cuenta.',
+    loading: 'Cargando tu temporada…',
+  },
   avatars: {
     neutral: 'Viajero sin rostro',
     conductor: 'Revisor del tren',
@@ -67,6 +114,6 @@ export const accountEs: AccountMessages = {
     cartographer: 'Cartógrafo',
     sailor: 'Marinera',
     codebreaker: 'Descifradora',
-    'codebreaker-2': 'Descifrador',
+    photographer: 'Fotógrafa',
   },
 };

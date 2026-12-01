@@ -54,25 +54,68 @@ h2:focus {
   width: 100%;
   aspect-ratio: 1;
   padding: 0;
-  overflow: hidden;
-  border: var(--border-line) solid var(--color-line);
+  border: 0;
   border-radius: var(--radius-panel);
   background: none;
   cursor: pointer;
-  transition: border-color var(--duration-quick) var(--ease-out);
 }
 
 .photo app-account-avatar {
   width: 100%;
   height: 100%;
+  border-radius: inherit;
 }
 
-.photo:hover {
-  border-color: var(--color-line-strong);
+/* The photo's own frame is its only one: lighter under the pointer, Chalk and thicker when worn. */
+@media (hover: hover) {
+  .photo:hover app-account-avatar {
+    --avatar-frame-color: var(--color-line-strong);
+  }
 }
 
-.photo[aria-pressed='true'] {
-  border: var(--border-emphasis) solid var(--color-fg-strong);
+.photo[aria-pressed='true'] app-account-avatar {
+  --avatar-frame: var(--border-emphasis);
+  --avatar-frame-color: var(--color-fg-strong);
+}
+
+/* No photo: the neutral traveller on its own row, a pill with its name, apart from the twelve. */
+.bare {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  margin: 0 0 var(--spacing-stack-tight);
+  padding: calc(var(--spacing) * 1) var(--spacing-stack) calc(var(--spacing) * 1)
+    calc(var(--spacing) * 1);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-fg);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bare app-account-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+}
+
+@media (hover: hover) {
+  .bare:hover {
+    border-color: var(--color-line-strong);
+  }
+}
+
+.bare[aria-pressed='true'] {
+  border-color: var(--color-fg-strong);
+  color: var(--color-fg-strong);
+}
+
+.bare:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
 }
 
 .photo:focus-visible {

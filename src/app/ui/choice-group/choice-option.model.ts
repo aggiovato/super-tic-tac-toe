@@ -1,3 +1,5 @@
+import type { PlayerFaceId } from '../player-face/player-face';
+
 /** One option of a `ChoiceGroup`. */
 export interface ChoiceOption<T extends string> {
   readonly value: T;
@@ -6,4 +8,6 @@ export interface ChoiceOption<T extends string> {
   readonly lang?: string;
   /** A level shown as rising bars after the label (the opponent's level). */
   readonly bars?: number;
+  /** A face before the label (the computer at the option's level). */
+  readonly face?: PlayerFaceId;
 }

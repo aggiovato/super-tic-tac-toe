@@ -1,12 +1,12 @@
 import { Component, inject, output, signal, viewChild } from '@angular/core';
 import { Account, AccountAvatar } from '@account';
 import { Translator } from '@i18n';
-import { AVATARS, type AvatarId } from '@protocol';
+import { AVATARS, type AvatarId, DEFAULT_AVATAR } from '@protocol';
 import { Button, Icon, Ticket } from '@ui';
 
 /**
- * The avatars as a gallery on a ticket: each a photo button, the one worn pressed and framed in
- * Chalk. Choosing one wears it at once and closes the ticket.
+ * The avatars as a gallery on a ticket: no photo (the neutral traveller) on its own row, then the
+ * twelve travellers as photo buttons, the one worn pressed and framed in Chalk. Choosing one wears it at once and closes the ticket.
  */
 @Component({
   selector: 'app-avatar-picker',
@@ -18,7 +18,9 @@ export class AvatarPicker {
   protected readonly t = inject(Translator).t;
   protected readonly account = inject(Account);
   private readonly ticket = viewChild.required(Ticket);
-  protected readonly avatars = AVATARS;
+  /** The twelve travellers; the neutral one (no photo) has its own row above them. */
+  protected readonly avatars = AVATARS.filter((avatar) => avatar !== DEFAULT_AVATAR);
+  protected readonly neutral = DEFAULT_AVATAR;
   protected readonly busy = signal(false);
 
   readonly chosen = output<AvatarId>();

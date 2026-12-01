@@ -8,6 +8,16 @@
       </button>
     </div>
   </header>
+  <button
+    type="button"
+    class="bare"
+    [attr.aria-pressed]="account.me()?.avatar === neutral"
+    [disabled]="busy()"
+    (click)="choose(neutral)"
+  >
+    <app-account-avatar [avatar]="neutral" [decorative]="true" />
+    {{ t().account.avatars[neutral] }}
+  </button>
   <ul class="gallery" role="list">
     @for (avatar of avatars; track avatar) {
       <li>

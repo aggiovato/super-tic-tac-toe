@@ -3,6 +3,7 @@ import { type Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { OpenedSession } from '../services/account.service';
 import { AccountService } from '../services/account.service';
+import type { StatsService } from '../services/stats.service';
 import { type OriginRules, relyingPartyOf } from '../security/origins';
 import type { RelyingParty } from '../security/passkeys';
 
@@ -21,6 +22,7 @@ const STATUS: Record<AccountError, 400 | 401 | 403 | 409 | 410 | 429 | 503> = {
   'invalid-alias': 400,
   'invalid-email': 400,
   'invalid-avatar': 400,
+  'invalid-import': 400,
   'alias-taken': 409,
   'email-taken': 409,
   expired: 410,
@@ -57,6 +59,7 @@ function startSession(c: Context, session: OpenedSession) {
 const tokenOf = (c: Context) => getCookie(c, COOKIE, 'host');
 
 type ServiceOf = (env: AccountEnv) => AccountService | null;
+type StatsOf = (env: AccountEnv) => StatsService | null;
 type Routes = Hono<{ Bindings: AccountEnv; Variables: { rp: RelyingParty } }>;
 
 /** Only from the app's own pages (its `Origin`): the relying party passkeys are verified for. */
@@ -169,7 +172,7 @@ function authRoutes(serviceOf: ServiceOf): Routes {
 }
 
 /** The signed-in account, under /api/me: read it (renewing the session), rename it, delete it. */
-function meRoutes(serviceOf: ServiceOf): Routes {
+function meRoutes(serviceOf: ServiceOf, statsOf: StatsOf): Routes {
   const me: Routes = new Hono();
   const run = withAccounts(serviceOf);
   me.on(['PATCH', 'DELETE'], '*', fromApp);
@@ -203,6 +206,25 @@ function meRoutes(serviceOf: ServiceOf): Routes {
     const answer = await signedIn(c, (_accounts, who) => Promise.resolve(c.json({ me: who })));
     return answer.status === 401 ? c.json({ me: null }) : answer;
   });
+  /** The account's season: its figures by game and its latest games. */
+  me.get('/stats', (c) =>
+    signedIn(c, async (_accounts, who) => {
+      const stats = statsOf(c.env);
+      return stats ? c.json(await stats.statsOf(who.id)) : fail(c, 'unavailable');
+    }),
+  );
+  /** A device's finished games, kept unverified: answers how many were new. */
+  me.post('/results/import', (c) =>
+    signedIn(c, async (_accounts, who) => {
+      const stats = statsOf(c.env);
+      if (!stats) {
+        return fail(c, 'unavailable');
+      }
+      const { games } = await body(c);
+      const answer = await stats.importGames(who.id, games);
+      return answer.ok ? c.json({ imported: answer.imported }) : fail(c, answer.error);
+    }),
+  );
   me.patch('/', (c) =>
     signedIn(c, async (accounts, who) => {
       const { alias, avatar } = await body(c);
@@ -225,6 +247,9 @@ function meRoutes(serviceOf: ServiceOf): Routes {
  * database for a request, or gives null when there is none (503). Changes are accepted only from
  * the app's own pages (`Origin`, 403), and signing up or in is limited per client address (429).
  */
-export function accountRoutes(serviceOf: ServiceOf): { auth: Routes; me: Routes } {
-  return { auth: authRoutes(serviceOf), me: meRoutes(serviceOf) };
+export function accountRoutes(
+  serviceOf: ServiceOf,
+  statsOf: StatsOf = () => null,
+): { auth: Routes; me: Routes } {
+  return { auth: authRoutes(serviceOf), me: meRoutes(serviceOf, statsOf) };
 }

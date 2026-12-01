@@ -27,4 +27,7 @@ export { clampSegment, gridStrike, overshoot } from './strike-line/segment-geome
 export type { Segment } from './strike-line/segment.model';
 export { StrikeLine } from './strike-line/strike-line';
 export { LevelBars } from './level-bars/level-bars';
+export { PlayerFace, type PlayerFaceId } from './player-face/player-face';
+export { HoverCard } from './hover-card/hover-card';
+export { FaceCard } from './face-card/face-card';
 export { crossPath } from './preview/cross-path';

@@ -1,0 +1,117 @@
+/*
+ * The season's outline: the same places as the season (pills, four figure cards, the latest games)
+ * drawn as dashed hairlines on nothing, the line under them saying what will fill them.
+ */
+:host {
+  display: block;
+}
+
+.shape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack);
+}
+
+.heading {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body--line-height);
+}
+
+.pills,
+.figures,
+.rows {
+  display: flex;
+  gap: var(--spacing-stack-tight);
+}
+
+.pill,
+.figure,
+.rows,
+.face,
+.line {
+  border: var(--border-hairline) dashed var(--color-line);
+}
+
+.pill {
+  width: 6.5rem;
+  height: 2.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.pill.short {
+  width: 4.5rem;
+}
+
+.figure {
+  flex: 1;
+  height: 4.75rem;
+  border-radius: var(--radius-panel);
+}
+
+.rows {
+  flex-direction: column;
+  gap: 0;
+  padding: 0 var(--spacing-stack);
+  border-radius: var(--radius-panel);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  padding-block: var(--spacing-stack-tight);
+}
+
+.row + .row {
+  border-top: var(--border-hairline) dashed var(--color-surface-raised);
+}
+
+.face {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+}
+
+.line {
+  width: 55%;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+}
+
+.row:nth-child(2) .line {
+  width: 40%;
+}
+
+.note {
+  max-width: 32rem;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+/* Loading: the outline breathes, slowly; a still outline under reduced motion. */
+.loading .pills,
+.loading .figures,
+.loading .rows {
+  animation: breathe 1.6s var(--ease-out) infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .loading * {
+    animation: none;
+  }
+}

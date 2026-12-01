@@ -1,7 +1,18 @@
 import { Component, input } from '@angular/core';
 
 export type IconName =
-  'settings' | 'undo' | 'grid' | 'games' | 'fold' | 'close' | 'history' | 'check' | 'zoom' | 'chat';
+  | 'settings'
+  | 'undo'
+  | 'grid'
+  | 'games'
+  | 'fold'
+  | 'close'
+  | 'history'
+  | 'check'
+  | 'zoom'
+  | 'chat'
+  | 'expand'
+  | 'shrink';
 
 /** Authored line icons in one stroke weight; decorative, so hidden from assistive tech. */
 @Component({
@@ -60,6 +71,14 @@ export type IconName =
           <path
             d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"
           />
+        }
+        @case ('expand') {
+          <!-- Four corners opening out: the game takes the screen. -->
+          <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+        }
+        @case ('shrink') {
+          <!-- The same corners turned in: the page comes back. -->
+          <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
         }
         @case ('zoom') {
           <circle cx="10.5" cy="10.5" r="6.5" />

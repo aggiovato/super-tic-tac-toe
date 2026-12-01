@@ -2,6 +2,8 @@ import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { type AccountEnv, accountRoutes } from '../src/controllers/accounts.controller';
 import worker from '../src/index';
+import { MemoryResultRepository } from '../src/repositories';
+import { StatsService } from '../src/services/stats.service';
 import { accountsHarness } from './support/accounts';
 
 const APP = 'https://super3t.aggiovato.dev';
@@ -9,7 +11,11 @@ const APP = 'https://super3t.aggiovato.dev';
 /** The accounts' routes on a memory harness, as the Worker mounts them. */
 function routes(options: { database?: boolean; allowed?: boolean } = {}) {
   const harness = accountsHarness();
-  const { auth, me } = accountRoutes(() => (options.database === false ? null : harness.service));
+  const results = new MemoryResultRepository();
+  const { auth, me } = accountRoutes(
+    () => (options.database === false ? null : harness.service),
+    () => new StatsService(results, harness.repository),
+  );
   const bindings: AccountEnv = {
     APP_ORIGIN: APP,
     AUTH_REQUESTS: { limit: () => Promise.resolve({ success: options.allowed ?? true }) },
@@ -28,7 +34,7 @@ function routes(options: { database?: boolean; allowed?: boolean } = {}) {
       ? me.request(path.slice(3) || '/', request, bindings)
       : auth.request(path, request, bindings);
   };
-  return { ...harness, call };
+  return { ...harness, results, call };
 }
 
 /** The session cookie a response sets, as a request sends it back. */
@@ -181,5 +187,78 @@ describe('the accounts API', () => {
       env,
     );
     expect(foreign.status).toBe(403);
+  });
+
+  it('gives the signed-in account its season, and nothing to a guest', async () => {
+    const { call, mailer, results } = routes();
+    expect((await call('/me/stats')).status).toBe(401);
+    await call('/link', {
+      method: 'POST',
+      json: { email: 'bea@example.com', purpose: 'sign-up', alias: 'Bea' },
+    });
+    const opened = await call('/link/open', {
+      method: 'POST',
+      json: { token: mailer.lastToken() },
+    });
+    const cookie = cookieOf(opened);
+    const { me } = await opened.json<{ me: { id: string } }>();
+    await results.record({
+      id: 'r1',
+      gameId: 'dots',
+      variant: '3',
+      source: 'online',
+      origin: 'room#1',
+      users: [me.id, null],
+      seat1: 'guest',
+      winner: 0,
+      moves: 12,
+      finishedAt: 9,
+    });
+    const season = await (await call('/me/stats', { cookie })).json();
+    expect(season).toEqual({
+      games: { dots: { played: 1, won: 1, lost: 0, drawn: 0, verified: 1 } },
+      latest: [
+        { gameId: 'dots', outcome: 'won', rival: { kind: 'guest' }, verified: true, finishedAt: 9 },
+      ],
+    });
+  });
+
+  it('imports a signed-in device’s games, and refuses a guest or a bad batch', async () => {
+    const { call, mailer } = routes();
+    const games = [
+      {
+        recordId: 'rec-1',
+        gameId: 'classic',
+        variant: '',
+        seat1: 'local',
+        winner: 1,
+        moves: 7,
+        finishedAt: Date.now() - 1000,
+      },
+    ];
+    expect((await call('/me/results/import', { method: 'POST', json: { games } })).status).toBe(
+      401,
+    );
+    await call('/link', {
+      method: 'POST',
+      json: { email: 'cal@example.com', purpose: 'sign-up', alias: 'Cal' },
+    });
+    const cookie = cookieOf(
+      await call('/link/open', { method: 'POST', json: { token: mailer.lastToken() } }),
+    );
+    const first = await call('/me/results/import', { method: 'POST', json: { games }, cookie });
+    expect(await first.json()).toEqual({ imported: 1 });
+    const again = await call('/me/results/import', { method: 'POST', json: { games }, cookie });
+    expect(await again.json()).toEqual({ imported: 0 });
+    const bad = await call('/me/results/import', {
+      method: 'POST',
+      json: { games: [{ recordId: 'x' }] },
+      cookie,
+    });
+    expect(bad.status).toBe(400);
+    const season = await (
+      await call('/me/stats', { cookie })
+    ).json<{ latest: { outcome: string; verified: boolean }[] }>();
+    expect(season.latest).toMatchObject([{ outcome: 'lost', verified: false }]);
   });
 });

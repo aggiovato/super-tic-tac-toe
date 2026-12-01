@@ -114,7 +114,17 @@
           @for (row of section.rows; track row.level) {
             <tr>
               <th scope="row">
-                <span class="name"><app-level-bars [value]="row.bars" />{{ row.name }}</span>
+                <span class="name"
+                  ><app-hover-card
+                    ><app-player-face trigger class="face" [face]="row.face" /><app-face-card
+                      card
+                      [face]="row.face"
+                      [name]="row.name"
+                      [bars]="row.bars"
+                      [note]="row.note"
+                      [record]="row.record" /></app-hover-card
+                  ><app-level-bars [value]="row.bars" />{{ row.name }}</span
+                >
                 <span class="share" aria-hidden="true">
                   <span class="won" [style.width.%]="row.share[0]"></span>
                   <span class="drawn" [style.width.%]="row.share[1]"></span>

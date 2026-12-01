@@ -1,12 +1,17 @@
 import { Injectable } from '@angular/core';
 import {
   type AccountError,
+  type AccountStats,
+  type ImportAnswer,
+  type ImportedGame,
+  IMPORT_PATH,
   AUTH_PATH,
   type AvatarId,
   type LinkPurpose,
   type MailLang,
   type Me,
   ME_PATH,
+  STATS_PATH,
 } from '@protocol';
 import type {
   AuthenticationResponseJSON,
@@ -73,6 +78,16 @@ export class AccountApi {
 
   signOut() {
     return this.call<null>('POST', `${AUTH_PATH}/sign-out`);
+  }
+
+  /** The signed-in account's season: figures by game and its latest games. */
+  stats() {
+    return this.call<AccountStats>('GET', STATS_PATH);
+  }
+
+  /** Sends a batch of this device's finished games; answers how many were new. */
+  importGames(games: readonly ImportedGame[]) {
+    return this.call<ImportAnswer>('POST', IMPORT_PATH, { games });
   }
 
   /** Changes the alias, the avatar, or both. */

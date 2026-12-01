@@ -1,0 +1,41 @@
+/* The account's card: the avatar large beside who it is, then the season under the tear. */
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+.big {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-panel);
+}
+
+p {
+  margin: 0;
+}
+
+.alias {
+  color: var(--color-fg-strong);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1);
+  margin: var(--spacing-stack) calc(-1 * var(--spacing-stack)) 0;
+  padding: var(--spacing-stack-tight) var(--spacing-stack) 0;
+  border-top: var(--border-line) dashed var(--color-surface-raised);
+}
+
+.hint {
+  margin-top: calc(var(--spacing) * 1);
+  color: var(--color-fg-strong);
+  font-weight: 600;
+}

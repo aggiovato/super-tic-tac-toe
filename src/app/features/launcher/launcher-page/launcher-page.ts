@@ -1,6 +1,5 @@
 import { Component, computed, inject, resource } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { Account, AccountAvatar, AccountTicket } from '@account';
+import { AccountButton } from '@account';
 import { type Lang, Translator } from '@i18n';
 import { BrandTitle } from '@layout';
 import { RoomMemory } from '@online';
@@ -20,17 +19,7 @@ import { tripOf } from '../trip';
  */
 @Component({
   selector: 'app-launcher-page',
-  imports: [
-    AccountAvatar,
-    AccountTicket,
-    Backdrop,
-    BrandTitle,
-    Button,
-    LauncherGames,
-    NextTrip,
-    RouterLink,
-    UpdateNotice,
-  ],
+  imports: [AccountButton, Backdrop, BrandTitle, Button, LauncherGames, NextTrip, UpdateNotice],
   templateUrl: './launcher-page.html',
   styleUrl: './launcher-page.css',
 })
@@ -38,8 +27,6 @@ export class LauncherPage {
   private readonly translator = inject(Translator);
   protected readonly t = this.translator.t;
   private readonly preferences = inject(Preferences);
-  /** The signed-in account, shown in the head; a guest gets the way to one at the foot. */
-  protected readonly account = inject(Account);
   private readonly repository = inject(GameRepository);
 
   /** The last game's series, read once: what the ticket offers to resume. */

@@ -1,26 +1,63 @@
 <app-backdrop />
-<div class="game" [class.with-chat]="online">
-  <header class="masthead">
+<div class="game" [class.with-chat]="online" [class.focus]="focus.on()">
+  <header class="masthead" [attr.inert]="focus.on() ? '' : null">
     <ng-content select="app-brand-title" />
     <!-- Online, the room's button before the page's own masthead actions; nothing on a local game. -->
     <div class="masthead-end">
+      <!-- Focus mode first: on a phone it is what one reaches for most. -->
+      <button
+        app-button="quiet"
+        size="small"
+        class="focus-enter"
+        [attr.aria-label]="t().focus.enter"
+        (click)="focus.enter()"
+      >
+        <app-icon name="expand" />
+      </button>
       <app-online-room-button />
       <ng-content select="[masthead]" />
+      <!-- The account at the end of every game's masthead, as on the launcher. -->
+      <app-account-button [compact]="true" [gameId]="gameId" />
     </div>
   </header>
-  <div class="departures"><ng-content select="[status]" /></div>
+  <div class="departures">
+    <ng-content select="[status]" />
+    <!-- Once a game is won, the winner's face beside the board. -->
+    <app-winner-face class="winner" />
+  </div>
   <section class="arena" [attr.aria-label]="arenaLabel()"><ng-content select="[arena]" /></section>
   <footer class="controls">
     <ng-content select="[controls]" />
     <!-- Online, the room's panel only while something needs saying (the masthead button has it all). -->
     <app-online-panel when="needed" />
     <!-- Online, the chat with the rival: a floating button on phones, in this column on wide screens. -->
-    <app-online-chat />
+    <app-online-chat [attr.inert]="focus.on() ? '' : null" />
     <!-- A new version, offered in the flow under the save notice: never over the controls. -->
     <app-update-notice />
   </footer>
   <!-- The family of games, on the left on wide screens (the games menu elsewhere); it folds away. -->
-  <aside class="library" [class.folded]="!shown()" aria-labelledby="library-title">
+  <!-- In focus, the one way back: a quiet corner button, with a dot when messages wait. -->
+  @if (focus.on()) {
+    <button
+      type="button"
+      class="focus-exit"
+      [attr.aria-label]="
+        t().focus.exit + (unread() ? ', ' + unread() + ' ' + t().focus.unread : '')
+      "
+      (click)="focus.exit()"
+    >
+      <app-icon name="shrink" />
+      @if (unread()) {
+        <span class="dot" aria-hidden="true"></span>
+      }
+    </button>
+  }
+  <aside
+    class="library"
+    [attr.inert]="focus.on() ? '' : null"
+    [class.folded]="!shown()"
+    aria-labelledby="library-title"
+  >
     <div class="library-head">
       <h2 id="library-title" class="library-title">{{ t().library.title }}</h2>
       <button

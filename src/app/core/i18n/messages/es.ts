@@ -43,6 +43,12 @@ export const es: Messages = {
   defaultName: (index) => `Jugador ${index}`,
   opponent: 'Rival',
   opponents: { beginner: 'Novato', intermediate: 'Veterano', advanced: 'Maestro' },
+  opponentNotes: {
+    beginner: 'Juega rápido y con poca cabeza: se le escapan tus amenazas.',
+    intermediate: 'Para lo que ve venir y busca sus propias líneas.',
+    advanced: 'Piensa varias jugadas por delante. No regala nada.',
+  },
+  recordAgainst: (won, drawn, lost) => `Tu balance: ${won} G · ${drawn} E · ${lost} P`,
   draws: 'Tablas',
   score: 'Marcador de la serie',
   turnTag: { yours: 'TU TURNO', theirs: 'SU TURNO', plays: 'JUEGA' },
@@ -431,6 +437,7 @@ export const es: Messages = {
       unreachable: 'Sin conexión con el servidor.',
     },
   },
+  focus: { enter: 'Modo foco', exit: 'Salir del modo foco', unread: 'mensajes sin leer' },
   library: {
     open: 'Juegos',
     title: 'Juegos',

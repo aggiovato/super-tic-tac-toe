@@ -27,14 +27,22 @@ export function readGameRecord(stored: GameRecord | GameRecordV1): GameRecord {
   return { ...rest, schemaVersion: SCHEMA_VERSION, seats: [{ kind: 'local' }, other] };
 }
 
-/** The seats of a game played on this device: participant 0 is a person, 1 a person or the computer. */
+/**
+ * The seats of a game played on this device: participant 0 is a person (the account signed in
+ * here, if any: `playerId`), 1 a person or the computer.
+ */
 export function seatsOf(
   mode: PlayMode,
   level: ComputerLevel,
   names: readonly [string, string],
+  playerId: string | null = null,
 ): [Seat, Seat] {
   const person = (name: string): Seat => (name ? { kind: 'local', name } : { kind: 'local' });
-  return [person(names[0]), mode === 'computer' ? { kind: 'computer', level } : person(names[1])];
+  const first = person(names[0]);
+  return [
+    playerId ? { ...first, playerId } : first,
+    mode === 'computer' ? { kind: 'computer', level } : person(names[1]),
+  ];
 }
 
 /** The mode and level a record's seats stand for, as the match and the history read them. */

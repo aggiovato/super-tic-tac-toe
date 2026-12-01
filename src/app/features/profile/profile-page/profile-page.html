@@ -1,7 +1,9 @@
 <app-backdrop />
 <div class="page">
   <header class="head">
-    <a app-button="quiet" routerLink="/" class="back">← {{ t().account.home }}</a>
+    <button app-button="quiet" type="button" class="back" (click)="back()">
+      ← {{ t().account.back }}
+    </button>
     <h1>{{ t().account.pass }}</h1>
   </header>
 
@@ -12,7 +14,14 @@
         <div class="top">
           <!-- The pass's photo: the avatar worn, changed from the gallery. -->
           <div class="photo">
-            <app-account-avatar class="face" [avatar]="me.avatar" />
+            <button
+              type="button"
+              class="zoom"
+              [attr.aria-label]="t().account.seeAvatar"
+              (click)="viewer.open()"
+            >
+              <app-account-avatar class="face" [avatar]="me.avatar" [decorative]="true" />
+            </button>
             <button app-button="quiet" size="small" (click)="picker.open()">
               {{ t().account.changeAvatar }}
             </button>
@@ -27,14 +36,54 @@
           </p>
           <span class="tag">{{ since() }}</span>
         </div>
+        <!-- The season's totals, as the departure board would show them. -->
+        <dl class="totals">
+          @for (figure of totals().figures; track figure.label) {
+            <div class="total">
+              <dt>{{ figure.label }}</dt>
+              <dd>
+                <span class="sr-only">{{ figure.digits.join('') }}</span>
+                <span class="digits" aria-hidden="true">
+                  @for (digit of figure.digits; track $index) {
+                    <app-split-flap [char]="digit" [index]="$index" />
+                  }
+                </span>
+              </dd>
+            </div>
+          }
+        </dl>
         <p class="email">
           {{ me.email }} ·
           <span [class.verified]="me.emailVerified">
             {{ me.emailVerified ? t().account.verified : t().account.unverified }}
           </span>
         </p>
-        <p class="soon">{{ t().account.statsSoon }}</p>
+        <p class="soon">
+          {{
+            stats.isLoading() && !stats.value()
+              ? ' '
+              : totals().played > 0
+                ? t().account.stats.sources(totals().verified, totals().imported)
+                : t().account.statsSoon
+          }}
+        </p>
+        @if ((pending.value() ?? 0) > 0) {
+          <div class="import">
+            <p>{{ t().account.importing.pending(pending.value() ?? 0) }}</p>
+            <button app-button="primary" [disabled]="importing()" (click)="importDevice()">
+              {{ importing() ? t().account.importing.busy : t().account.importing.action }}
+            </button>
+          </div>
+        }
+        <p class="import-note" aria-live="polite">{{ importNote() }}</p>
       </section>
+
+      @if (hasGames() && stats.value(); as season) {
+        <app-season class="season" [stats]="season" />
+      } @else {
+        <!-- Loading, or no games yet: the season's outline, so the column never looks forgotten. -->
+        <app-season-skeleton class="season" [loading]="stats.isLoading()" />
+      }
 
       <section class="manage" aria-labelledby="manage-title">
         <h2 id="manage-title">{{ t().account.manage }}</h2>
@@ -117,4 +166,5 @@
   }
   <app-account-ticket #ticket />
   <app-avatar-picker #picker />
+  <app-avatar-viewer #viewer (changeAsked)="picker.open()" />
 </div>

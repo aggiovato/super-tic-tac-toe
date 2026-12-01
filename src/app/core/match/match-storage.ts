@@ -19,6 +19,7 @@ import {
   type StoredMatch,
   type StoredSeries,
   seatsOf,
+  DevicePlayer,
   sideOf,
 } from '@storage';
 import type {
@@ -105,7 +106,7 @@ function recordOf<S extends MatchGame<M>, M, R>(
   store: MatchStorageStore<S, M, R>,
   gameId: GameId,
   memory: StorageMemory,
-  names: readonly [string, string],
+  who: { readonly names: readonly [string, string]; readonly playerId: string | null },
 ): StoredMatch {
   const game = store.position();
   const id = store.id();
@@ -122,7 +123,7 @@ function recordOf<S extends MatchGame<M>, M, R>(
     variant: store.variant(),
     seriesId: store.seriesId(),
     // Who played each side, with the names chosen at the time.
-    seats: seatsOf(savedMode(store.mode()), store.level(), names),
+    seats: seatsOf(savedMode(store.mode()), store.level(), who.names, who.playerId),
     seed: store.seed(),
     xPlayer: store.xPlayer(),
     moves: game.moves,
@@ -218,6 +219,7 @@ export function matchStorage<S extends MatchGame<M>, M, R>(
   const repository = config ? inject(GameRepository) : null;
   const savedMatches = config ? inject(SavedMatches) : null;
   const preferences = inject(Preferences);
+  const devicePlayer = inject(DevicePlayer).id;
   const injector = inject(Injector);
   // An unreadable record is never `unfinished` here, so it is kept, never dropped.
   const memory: StorageMemory = { version: 0, finished: { id: '', at: null }, unfinished: null };
@@ -234,7 +236,10 @@ export function matchStorage<S extends MatchGame<M>, M, R>(
       }
       patchState(store, { saveStatus: 'saving' });
       try {
-        const match = recordOf(store, config.gameId, memory, preferences.names());
+        const match = recordOf(store, config.gameId, memory, {
+          names: preferences.names(),
+          playerId: devicePlayer(),
+        });
         await repository.save(match, memory.version);
         memory.version = match.series.version;
         memory.unfinished = match.game.result === null ? match.game.id : null;

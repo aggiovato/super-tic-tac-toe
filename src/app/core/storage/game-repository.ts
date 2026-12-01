@@ -1,3 +1,4 @@
+import { Injectable, signal } from '@angular/core';
 import type { GameId } from '@catalog';
 import type { GameRecord, SeriesRecord } from './records.model';
 
@@ -28,4 +29,14 @@ export abstract class GameRepository {
   abstract save(match: StoredMatch, expectedVersion: number): Promise<void>;
   /** Finished games of `gameId`, newest first. */
   abstract finished(gameId: GameId): Promise<GameRecord[]>;
+}
+
+/**
+ * The account signed in on this device, read when a game is saved: its id goes on the device's
+ * seat, so the game is the account's. Set by the account's session once it loads; null for a
+ * guest (and in tests). A plain signal, so the app's start never loads the accounts for it.
+ */
+@Injectable({ providedIn: 'root' })
+export class DevicePlayer {
+  readonly id = signal<string | null>(null);
 }

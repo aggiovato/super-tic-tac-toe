@@ -1,8 +1,19 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
-import { Account, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
+import { Router } from '@angular/router';
+import {
+  Account,
+  AccountApi,
+  AccountAvatar,
+  DeviceHistory,
+  AccountTicket,
+  type AccountProblem,
+} from '@account';
+import { Season } from '../season/season';
+import { SeasonSkeleton } from '../season/season-skeleton';
 import { AvatarPicker } from '../avatar-picker/avatar-picker';
+import { AvatarViewer } from '../avatar-viewer/avatar-viewer';
 import { Translator } from '@i18n';
 import { isAlias } from '@protocol';
 import { Backdrop, Button, Icon, SplitFlap } from '@ui';
@@ -19,11 +30,13 @@ import { Backdrop, Button, Icon, SplitFlap } from '@ui';
     AccountAvatar,
     AccountTicket,
     AvatarPicker,
+    AvatarViewer,
     Backdrop,
     Button,
     FormField,
     Icon,
-    RouterLink,
+    Season,
+    SeasonSkeleton,
     SplitFlap,
   ],
   templateUrl: './profile-page.html',
@@ -34,6 +47,20 @@ export class ProfilePage {
   protected readonly t = this.translator.t;
   protected readonly account = inject(Account);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /**
+   * Back to the screen the pass was opened from (a game, the launcher); opened straight from an
+   * address, with nothing of the app behind it, to the launcher.
+   */
+  protected back(): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if ((state?.navigationId ?? 1) > 1) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['/']);
+    }
+  }
 
   /** The alias in split-flap tiles, as the departure board would spell it. */
   protected readonly flaps = computed(() => [...(this.account.me()?.alias.toUpperCase() ?? '')]);
@@ -45,6 +72,72 @@ export class ProfilePage {
       year: 'numeric',
     });
     return this.t().account.since(month.format(me.createdAt));
+  });
+
+  private readonly api = inject(AccountApi);
+  private readonly history = inject(DeviceHistory);
+  /** The account's season, read again whenever another account signs in (its games sent first). */
+  protected readonly stats = resource({
+    params: () => this.account.me()?.id,
+    loader: async ({ params: userId }) => {
+      // The season and this device's games go at once; only new games ask for the season again.
+      const [answer, synced] = await Promise.all([this.api.stats(), this.history.sync(userId)]);
+      const again = synced ? await this.api.stats() : answer;
+      return again.ok ? again.value : null;
+    },
+  });
+
+  /** How many of the guest's games on this device the account has not taken. */
+  protected readonly pending = resource({
+    params: () => this.account.me()?.id,
+    loader: async ({ params: userId }) => (await this.history.guestGames(userId)).length,
+  });
+  protected readonly importing = signal(false);
+  /** What the last import said, read out once. */
+  protected readonly importNote = signal('');
+
+  /** Brings this device's games to the account, then reads the season again. */
+  protected async importDevice(): Promise<void> {
+    const userId = this.account.me()?.id;
+    if (!userId || this.importing()) {
+      return;
+    }
+    this.importing.set(true);
+    const imported = await this.history.importGuest(userId);
+    this.importing.set(false);
+    const words = this.t().account.importing;
+    this.importNote.set(imported === null ? words.failed : words.done(imported));
+    this.pending.reload();
+    this.stats.reload();
+  }
+
+  /** Whether the account has played any game yet (unknown while the season loads). */
+  protected readonly hasGames = computed(() => {
+    const season = this.stats.value();
+    return season ? Object.keys(season.games).length > 0 : null;
+  });
+
+  /** The pass's totals over every game, and how many a room saw. */
+  protected readonly totals = computed(() => {
+    const games = Object.values(this.stats.value()?.games ?? {});
+    const sum = (pick: (game: (typeof games)[number]) => number) =>
+      games.reduce((total, game) => total + pick(game), 0);
+    const played = sum((game) => game.played);
+    const verified = sum((game) => game.verified);
+    const words = this.t().account.stats;
+    // Until the season arrives the flaps stay blank, then turn to its figures.
+    const ready = this.stats.value() !== undefined;
+    const digits = (n: number) => (ready ? [...String(n).padStart(2, '0')] : [' ', ' ']);
+    return {
+      played,
+      verified,
+      imported: played - verified,
+      figures: [
+        { label: words.played, digits: digits(played) },
+        { label: words.won, digits: digits(sum((game) => game.won)) },
+        { label: words.online, digits: digits(verified) },
+      ],
+    };
   });
 
   private readonly renameModel = signal({ alias: '' });
