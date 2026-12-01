@@ -1,3 +1,4 @@
+import type { PlayerFaceId } from '@ui';
 import type { ComputerLevel } from '@catalog';
 import type { FlapTile } from '@ui';
 import type { FormRow } from '../form-chart/form-row.model';
@@ -20,6 +21,8 @@ export interface LevelRowView {
   readonly level: ComputerLevel;
   readonly name: string;
   readonly bars: number;
+  /** The computer's face at this level. */
+  readonly face: PlayerFaceId;
   readonly wins: number;
   readonly draws: number;
   readonly losses: number;

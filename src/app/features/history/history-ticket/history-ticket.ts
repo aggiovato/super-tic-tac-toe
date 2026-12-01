@@ -10,7 +10,15 @@ import {
 import { Location, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Translator } from '@i18n';
-import { Button, DepartureBoard, type FlapTile, Icon, injectMediaQuery, LevelBars } from '@ui';
+import {
+  Button,
+  DepartureBoard,
+  type FlapTile,
+  Icon,
+  injectMediaQuery,
+  LevelBars,
+  PlayerFace,
+} from '@ui';
 import { COMPUTER_LEVELS, gameById, type GameId } from '@catalog';
 import { Preferences } from '@preferences';
 import { type GameRecord, GameRepository } from '@storage';
@@ -43,6 +51,7 @@ const TOTAL_STEPS = 10;
 @Component({
   selector: 'app-history-ticket',
   imports: [
+    PlayerFace,
     Button,
     DepartureBoard,
     FormChart,
@@ -252,6 +261,7 @@ export class HistoryTicket {
           level: row.level,
           name: name(row.level),
           bars: bars(row.level),
+          face: `computer-${row.level}` as const,
           wins: row.wins,
           draws: row.draws,
           losses: row.losses,

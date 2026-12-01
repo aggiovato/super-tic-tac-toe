@@ -203,6 +203,12 @@
   font-weight: 600;
 }
 
+/* The computer at this level, a face before its bars and name. */
+.name .face {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 /* A level's share of wins, draws and losses, by shape as in the charts. */
 .share {
   display: flex;

@@ -11,6 +11,9 @@
             (change)="chosen.emit(option.value)"
           />
           <span>
+            @if (option.face) {
+              <app-player-face class="face" [face]="option.face" />
+            }
             {{ option.label }}
             @if (option.bars) {
               <app-level-bars class="bars" [value]="option.bars" />
@@ -28,6 +31,9 @@
         [checked]="option.value === selected()"
         (changed)="chosen.emit(option.value)"
       >
+        @if (option.face) {
+          <app-player-face class="face" [face]="option.face" />
+        }
         {{ option.label }}
         @if (option.bars) {
           <app-level-bars class="bars" [value]="option.bars" />

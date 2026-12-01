@@ -74,3 +74,11 @@ legend {
     color: var(--color-fg-strong);
   }
 }
+
+/* The computer's face before its level's name: a small circle on the option's line. */
+.face {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: 0.35em;
+  vertical-align: middle;
+}
