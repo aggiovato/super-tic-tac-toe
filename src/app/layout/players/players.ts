@@ -5,6 +5,7 @@ import { LevelBars, SplitFlap } from '@ui';
 import { COMPUTER_LEVELS, gameById } from '@catalog';
 import { Preferences } from '@preferences';
 import { type Participant, ACTIVE_GAME } from '@match';
+import { Account, AccountAvatar } from '@account';
 import { playerLabel } from '../participant-name';
 import type { PlayerCard, PlayerMarks, PlayerStat } from './players.model';
 
@@ -21,7 +22,7 @@ const digits = (value: number): string[] => [...String(Math.min(value, 99)).padS
  */
 @Component({
   selector: 'app-players',
-  imports: [SplitFlap, LevelBars],
+  imports: [SplitFlap, LevelBars, AccountAvatar],
   templateUrl: './players.html',
   styleUrl: './players.css',
 })
@@ -37,6 +38,18 @@ export class Players {
   private readonly draws = computed(() => gameById(this.game.id).draws);
   private readonly preferences = inject(Preferences);
   protected readonly t = inject(Translator).t;
+  private readonly account = inject(Account);
+
+  /**
+   * The participant this device's account plays: against the computer the person, online the
+   * room's seat for this device; none between two people here (either could be the account's).
+   */
+  private readonly accountSide = computed((): Participant | null => {
+    if (!this.account.me()) return null;
+    const mode = this.store.mode();
+    if (mode === 'computer') return 0;
+    return mode === 'online' ? this.store.seat() : null;
+  });
 
   /**
    * Who may move now, by participant: the player to move, or whoever the game's own rules say
@@ -82,10 +95,15 @@ export class Players {
       aliases: this.store.aliases(),
     };
     const computer = (participant: Participant) => side.mode === 'computer' && participant === 1;
+    const me = this.account.me();
+    const accountSide = this.accountSide();
     const player = (participant: Participant): PlayerCard => {
       const symbol = glyph(this.store.symbolOf(participant));
+      const isAccount = me !== null && participant === accountSide;
       return {
-        label: playerLabel(t, names, side, participant),
+        // The account's player goes by its alias, with its avatar beside it.
+        label: isAccount ? me.alias : playerLabel(t, names, side, participant),
+        avatar: isAccount ? me.avatar : null,
         glyph: marks === 'none' ? null : symbol,
         ink: marks === 'ink' ? symbol : null,
         stat: stat
@@ -112,6 +130,7 @@ export class Players {
       turn: null,
       bars: null,
       levelName: null,
+      avatar: null,
       draws: true,
     };
     return [player(0), drawn, player(1)];

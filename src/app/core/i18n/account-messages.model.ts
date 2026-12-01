@@ -34,9 +34,11 @@ export interface AccountMessages {
   readonly verified: string;
   readonly unverified: string;
   readonly statsSoon: string;
+  /** The photo on the pass opens the avatar larger. */
+  readonly seeAvatar: string;
   /** Importing this device's finished games into the account. */
   readonly importing: {
-    /** How many games this device keeps that the account has not seen. */
+    /** How many games this device keeps that were played without an account. */
     readonly pending: (count: number) => string;
     readonly action: string;
     readonly busy: string;
@@ -79,5 +81,8 @@ export interface AccountMessages {
     readonly verified: string;
     readonly imported: string;
     readonly none: string;
+    /** The season's outline before any game. */
+    readonly empty: string;
+    readonly loading: string;
   };
 }

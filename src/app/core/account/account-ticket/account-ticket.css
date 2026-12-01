@@ -141,6 +141,11 @@ input[aria-invalid='true'] {
   margin: 0;
 }
 
+/* A note said keeps a breath of air above the tear, never against its dashed line. */
+.notes:has(> *) {
+  padding-bottom: var(--spacing-stack);
+}
+
 .sent,
 .problem {
   color: var(--color-fg-strong);

@@ -1,5 +1,5 @@
 import type { GameRecord, Seat } from '@storage';
-import { importedGameOf } from './device-history';
+import { importedGameOf, ownerOf } from './device-history';
 
 const record = (seats: [Seat, Seat], patch: Partial<GameRecord> = {}): GameRecord => ({
   id: 'rec-1',
@@ -49,5 +49,12 @@ describe('a device’s game as the account imports it', () => {
   it('leaves out games played online and games not finished', () => {
     expect(importedGameOf(record([me, { kind: 'remote' }]))).toBeNull();
     expect(importedGameOf(record([me, computer], { result: null, finishedAt: null }))).toBeNull();
+  });
+
+  it('knows whose a game is: the account signed in, a guest, or none (online)', () => {
+    expect(ownerOf(record([{ kind: 'local', playerId: 'u-ana' }, computer]))).toBe('u-ana');
+    expect(ownerOf(record([computer, { kind: 'local', playerId: 'u-ana' }]))).toBe('u-ana');
+    expect(ownerOf(record([me, computer]))).toBeNull();
+    expect(ownerOf(record([me, { kind: 'remote' }]))).toBeUndefined();
   });
 });

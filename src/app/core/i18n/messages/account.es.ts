@@ -41,12 +41,13 @@ export const accountEs: AccountMessages = {
   since: (monthYear) => `Desde ${monthYear}`,
   verified: 'Email verificado',
   unverified: 'Email sin verificar',
+  seeAvatar: 'Ver tu avatar',
   statsSoon: 'Tus partidas online aparecerán aquí.',
   importing: {
     pending: (count) =>
       count === 1
-        ? 'Este dispositivo guarda 1 partida que tu abono aún no tiene.'
-        : `Este dispositivo guarda ${count} partidas que tu abono aún no tiene.`,
+        ? 'Este dispositivo guarda 1 partida jugada sin cuenta. ¿Es tuya?'
+        : `Este dispositivo guarda ${count} partidas jugadas sin cuenta. ¿Son tuyas?`,
     action: 'Importar este dispositivo',
     busy: 'Importando…',
     done: (count) => (count === 1 ? '1 partida importada.' : `${count} partidas importadas.`),
@@ -82,6 +83,9 @@ export const accountEs: AccountMessages = {
     verified: 'online',
     imported: 'de un dispositivo',
     none: 'Aún no hay partidas de este juego.',
+    empty:
+      'Aquí verás tus cifras por juego y tus últimas partidas, en cuanto juegues una con la cuenta.',
+    loading: 'Cargando tu temporada…',
   },
   avatars: {
     neutral: 'Viajero sin rostro',

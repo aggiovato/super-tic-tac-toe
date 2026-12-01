@@ -56,6 +56,12 @@ describe('reading stored game records', () => {
       { kind: 'local' },
       { kind: 'computer', level: 'intermediate' },
     ]);
+    // Signed in, the device's player is the account.
+    expect(seatsOf('computer', 'beginner', ['Ana', ''], 'u-ana')[0]).toEqual({
+      kind: 'local',
+      name: 'Ana',
+      playerId: 'u-ana',
+    });
     expect(sideOf({ seats: [{ kind: 'local' }, { kind: 'local' }] })).toEqual({
       mode: 'local',
       level: 'beginner',

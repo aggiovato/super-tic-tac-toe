@@ -44,13 +44,14 @@ export const accountEn: AccountMessages = {
   importing: {
     pending: (count) =>
       count === 1
-        ? 'This device keeps 1 game your pass does not have yet.'
-        : `This device keeps ${count} games your pass does not have yet.`,
+        ? 'This device keeps 1 game played without an account. Is it yours?'
+        : `This device keeps ${count} games played without an account. Are they yours?`,
     action: 'Import this device',
     busy: 'Importing…',
     done: (count) => (count === 1 ? '1 game imported.' : `${count} games imported.`),
     failed: 'The import failed. Try again.',
   },
+  seeAvatar: 'See your avatar',
   statsSoon: 'Your online games will show here.',
   manage: 'Account',
   newAlias: 'New alias',
@@ -82,6 +83,8 @@ export const accountEn: AccountMessages = {
     verified: 'online',
     imported: 'from a device',
     none: 'No games of this one yet.',
+    empty: 'Your figures by game and your latest games show here once you play one signed in.',
+    loading: 'Loading your season…',
   },
   avatars: {
     neutral: 'Faceless traveller',

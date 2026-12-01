@@ -1,10 +1,18 @@
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Account, AccountApi, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
-import { DeviceHistory } from '../device-history/device-history';
+import {
+  Account,
+  AccountApi,
+  AccountAvatar,
+  DeviceHistory,
+  AccountTicket,
+  type AccountProblem,
+} from '@account';
 import { Season } from '../season/season';
+import { SeasonSkeleton } from '../season/season-skeleton';
 import { AvatarPicker } from '../avatar-picker/avatar-picker';
+import { AvatarViewer } from '../avatar-viewer/avatar-viewer';
 import { Translator } from '@i18n';
 import { isAlias } from '@protocol';
 import { Backdrop, Button, Icon, SplitFlap } from '@ui';
@@ -21,12 +29,14 @@ import { Backdrop, Button, Icon, SplitFlap } from '@ui';
     AccountAvatar,
     AccountTicket,
     AvatarPicker,
+    AvatarViewer,
     Backdrop,
     Button,
     FormField,
     Icon,
     RouterLink,
     Season,
+    SeasonSkeleton,
     SplitFlap,
   ],
   templateUrl: './profile-page.html',
@@ -51,20 +61,21 @@ export class ProfilePage {
   });
 
   private readonly api = inject(AccountApi);
-  /** The account's season, read again whenever another account signs in. */
+  private readonly history = inject(DeviceHistory);
+  /** The account's season, read again whenever another account signs in (its games sent first). */
   protected readonly stats = resource({
     params: () => this.account.me()?.id,
-    loader: async () => {
+    loader: async ({ params: userId }) => {
+      await this.history.sync(userId);
       const answer = await this.api.stats();
       return answer.ok ? answer.value : null;
     },
   });
 
-  private readonly history = inject(DeviceHistory);
-  /** How many of this device's games the account has not seen yet. */
+  /** How many of the guest's games on this device the account has not taken. */
   protected readonly pending = resource({
     params: () => this.account.me()?.id,
-    loader: async ({ params: userId }) => (await this.history.pending(userId)).length,
+    loader: async ({ params: userId }) => (await this.history.guestGames(userId)).length,
   });
   protected readonly importing = signal(false);
   /** What the last import said, read out once. */
@@ -77,13 +88,19 @@ export class ProfilePage {
       return;
     }
     this.importing.set(true);
-    const imported = await this.history.importAll(userId);
+    const imported = await this.history.importGuest(userId);
     this.importing.set(false);
     const words = this.t().account.importing;
     this.importNote.set(imported === null ? words.failed : words.done(imported));
     this.pending.reload();
     this.stats.reload();
   }
+
+  /** Whether the account has played any game yet (unknown while the season loads). */
+  protected readonly hasGames = computed(() => {
+    const season = this.stats.value();
+    return season ? Object.keys(season.games).length > 0 : null;
+  });
 
   /** The pass's totals over every game, and how many a room saw. */
   protected readonly totals = computed(() => {
@@ -93,7 +110,9 @@ export class ProfilePage {
     const played = sum((game) => game.played);
     const verified = sum((game) => game.verified);
     const words = this.t().account.stats;
-    const digits = (n: number) => [...String(n).padStart(2, '0')];
+    // Until the season arrives the flaps stay blank, then turn to its figures.
+    const ready = this.stats.value() !== undefined;
+    const digits = (n: number) => (ready ? [...String(n).padStart(2, '0')] : [' ', ' ']);
     return {
       played,
       verified,

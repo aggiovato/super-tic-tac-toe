@@ -1,3 +1,4 @@
+import { InjectionToken } from '@angular/core';
 import type { GameId } from '@catalog';
 import type { GameRecord, SeriesRecord } from './records.model';
 
@@ -29,3 +30,11 @@ export abstract class GameRepository {
   /** Finished games of `gameId`, newest first. */
   abstract finished(gameId: GameId): Promise<GameRecord[]>;
 }
+
+/**
+ * The account signed in on this device, read when a game is saved: its id goes on the device's
+ * seat, so the game is the account's. None by default (no accounts, tests).
+ */
+export const DEVICE_PLAYER = new InjectionToken<() => string | null>('DEVICE_PLAYER', {
+  factory: () => () => null,
+});

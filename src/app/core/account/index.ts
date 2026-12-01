@@ -6,3 +6,4 @@ export type { AccountProblem, AccountResult } from './account.model';
 export { AccountTicket, type AccountMode } from './account-ticket/account-ticket';
 export { PASSKEY_CLIENT, type PasskeyClient } from './passkey-client';
 export { AccountAvatar } from './account-avatar/account-avatar';
+export { DeviceHistory, provideAccountGames } from './device-history';

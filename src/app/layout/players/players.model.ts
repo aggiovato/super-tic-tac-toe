@@ -1,3 +1,5 @@
+import type { AvatarId } from '@protocol';
+
 /** How a game marks its players beside their names. */
 export type PlayerMarks = 'symbol' | 'ink' | 'none';
 
@@ -31,6 +33,8 @@ export interface PlayerCard {
   readonly active: boolean;
   /** Whose turn it is, on the tag under the card: shown only on the player to move. */
   readonly turn: string | null;
+  /** The avatar of the account playing this side on this device; null otherwise. */
+  readonly avatar: AvatarId | null;
   /** The draws, between the two players (only in games that can end drawn). */
   readonly draws: boolean;
 }
