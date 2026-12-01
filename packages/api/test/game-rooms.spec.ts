@@ -123,8 +123,8 @@ describe('creating and joining a room', () => {
       you: 0,
     });
     expect(state.seats).toEqual([
-      { taken: true, online: true },
-      { taken: false, online: false },
+      { taken: true, online: true, alias: null },
+      { taken: false, online: false, alias: null },
     ]);
   });
 

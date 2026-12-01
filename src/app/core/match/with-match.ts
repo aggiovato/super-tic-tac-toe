@@ -98,6 +98,7 @@ function initialMatch<S, M, R>(): MatchState<S, R> {
     scored: false,
     seat: null,
     awaitingRival: false,
+    aliases: [null, null],
   };
 }
 

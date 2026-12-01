@@ -144,4 +144,43 @@ describe('the chat of a room', () => {
     expect(service.say(0, { type: 'say', clientId: 'late', text: 'hola' })).toBeNull();
     expect(service.chat()).toEqual([]);
   });
+
+  it('names each seat by its account alias, and a guest by none', async () => {
+    const service = new GameRoomService(new MemoryGameRoomRepository(), () => 1_000);
+    await service.create(
+      { gameId: 'classic', variant: '', rulesVersion: 1 },
+      { userId: 'u-ana', alias: 'Ana' },
+    );
+    expect(service.view(0, new Set()).seats.map((seat) => seat.alias)).toEqual(['Ana', null]);
+    await service.join();
+    expect(service.view(1, new Set()).seats.map((seat) => seat.alias)).toEqual(['Ana', null]);
+  });
+
+  it('turns a finished game an account played into its verified result, by seat', async () => {
+    const service = new GameRoomService(new MemoryGameRoomRepository(), () => 5_000);
+    await service.create({ gameId: 'classic', variant: '', rulesVersion: 1 });
+    await service.join({ userId: 'u-bea', alias: 'Bea' });
+    expect(service.finishedGame()).toBeNull();
+    for (const [revision, cell] of [0, 3, 1, 4, 2].entries()) {
+      service.play(revision % 2 === 0 ? 0 : 1, move(`m${revision}`, revision, cell));
+    }
+    expect(service.finishedGame()).toEqual({
+      gameId: 'classic',
+      variant: '',
+      game: 1,
+      users: [null, 'u-bea'],
+      winner: 0,
+      moves: 5,
+      finishedAt: 5_000,
+    });
+  });
+
+  it('keeps no result of a game between two guests', async () => {
+    const { service } = await room();
+    await service.join();
+    for (const [revision, cell] of [0, 3, 1, 4, 2].entries()) {
+      service.play(revision % 2 === 0 ? 0 : 1, move(`m${revision}`, revision, cell));
+    }
+    expect(service.finishedGame()).toBeNull();
+  });
 });

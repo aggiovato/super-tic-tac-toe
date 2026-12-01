@@ -7,6 +7,8 @@ export interface PlaySide {
   readonly level: Level;
   /** Online, the participant playing on this device. */
   readonly seat?: Participant | null;
+  /** Online, each participant's account alias (null for a guest). */
+  readonly aliases?: readonly [string | null, string | null];
 }
 
 /**
@@ -16,16 +18,19 @@ export interface PlaySide {
 export function participantName(
   t: Messages,
   names: readonly [string, string],
-  { mode, level, seat }: PlaySide,
+  side: PlaySide,
   participant: Participant,
 ): string | null {
+  const { mode, level, seat } = side;
   if (mode === 'computer' && participant === 1) {
     return t.opponents[level];
   }
-  // Online, this device's player goes by the first name typed here; the rival's name is not
-  // known, so sentences use the symbol ("You" and "Rival" are labels, not subjects).
+  // Online, a player signed in goes by their account's alias; otherwise this device's player by
+  // the first name typed here, and a guest rival by none: sentences use the symbol ("You" and
+  // "Rival" are labels, not subjects).
   if (mode === 'online') {
-    return participant === seat ? names[0] || null : null;
+    const alias = side.aliases?.[participant] ?? null;
+    return alias ?? (participant === seat ? names[0] || null : null);
   }
   return names[participant] || null;
 }

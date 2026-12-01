@@ -158,6 +158,21 @@ the alias and email rules both ends keep live in `@protocol` (`account.model.ts`
 - CD gives each Worker `BREVO_API_KEY` as a secret (`deploy-api.yml`). The sender is
   `Super 3T <no-reply@aggiovato.dev>`, authenticated in Brevo.
 
+## Identity in rooms and verified results (phase 9)
+
+- Creating or joining a room reads the session cookie (`playerOf` in `src/index.ts`, handed to
+  `gameRoomsRoutes`): signed in, the seat keeps its account (`SeatPlayer`: user id and alias, the
+  room's `seats` table, columns added in place to rooms made before); a guest, or accounts out of
+  reach, take it with none. Every state names each seat's `alias` (`SeatView.alias`, null for a
+  guest).
+- Once a move ends a game an account played, the Durable Object writes its verified result
+  (`finishedGame` → `verifiedResultOf` → `PostgresResultRepository.record`) after broadcasting
+  the move, under `waitUntil`: source `online`, origin `<room id>#<game>` (a retried write is a
+  no-op), each seat's account or null, side 1 `guest` when no account held it, the winning seat.
+  A failure is logged; the room never depends on the database.
+- `ResultRepository` (`record`, `resultsOf`) on Postgres and memory, with its contract spec on
+  PGlite (`test/node/result-repository.contract.spec.ts`).
+
 ## Limits and heartbeat
 
 - `ROOM_REQUESTS` (a rate-limit binding): 20 `POST`s (create or join) per client address

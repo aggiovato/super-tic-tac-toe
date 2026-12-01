@@ -63,8 +63,8 @@ const state = (changes: Partial<GameRoomState> = {}): GameRoomState => ({
   result: null,
   score: { wins: [0, 0], draws: 0 },
   seats: [
-    { taken: true, online: true },
-    { taken: true, online: true },
+    { taken: true, online: true, alias: null },
+    { taken: true, online: true, alias: null },
   ],
   you: 1,
   ...changes,
@@ -226,13 +226,25 @@ describe('an online room', () => {
       state({
         you: 0,
         seats: [
-          { taken: true, online: true },
-          { taken: true, online: false },
+          { taken: true, online: true, alias: null },
+          { taken: true, online: false, alias: null },
         ],
         game: 3,
       }),
     );
-    expect(room.rival()).toEqual({ joined: true, online: false });
+    expect(room.rival()).toEqual({ joined: true, online: false, alias: null });
+    // A rival who joined signed in comes with their alias, as does the match's remote game.
+    last().receive(
+      state({
+        you: 0,
+        seats: [
+          { taken: true, online: true, alias: null },
+          { taken: true, online: true, alias: 'Leo' },
+        ],
+        game: 3,
+      }),
+    );
+    expect(room.rival()).toEqual({ joined: true, online: true, alias: 'Leo' });
     room.rematch();
     expect(last().sent).toEqual([{ type: 'rematch', game: 3 }]);
   });

@@ -116,7 +116,7 @@ export class OnlineRoom extends RemoteSeat {
   readonly rival = computed((): RivalPresence | null => {
     const state = this.server();
     const seat = state?.seats[state.you === 0 ? 1 : 0];
-    return seat ? { joined: seat.taken, online: seat.online } : null;
+    return seat ? { joined: seat.taken, online: seat.online, alias: seat.alias } : null;
   });
 
   /** The link that brings the other player to this room. */
@@ -142,6 +142,7 @@ export class OnlineRoom extends RemoteSeat {
       scored: state.result !== null,
       you: state.you,
       rivalIn: state.seats[state.you === 0 ? 1 : 0].taken,
+      aliases: [state.seats[0].alias, state.seats[1].alias],
     };
   });
 

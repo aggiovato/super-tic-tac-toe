@@ -6,3 +6,6 @@ export { SqliteGameRoomRepository } from './sqlite/game-room.sqlite-repository';
 export type { AccountRepository } from './account.repository';
 export { MemoryAccountRepository } from './memory/account.memory-repository';
 export { PostgresAccountRepository } from './postgres/account.postgres-repository';
+export type { ResultRepository } from './result.repository';
+export { MemoryResultRepository } from './memory/result.memory-repository';
+export { PostgresResultRepository } from './postgres/result.postgres-repository';

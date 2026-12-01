@@ -7,6 +7,7 @@ import type {
   GameRoomScore,
   GameRoomSetup,
   Seat,
+  SeatPlayer,
 } from '../models';
 
 /**
@@ -17,8 +18,10 @@ import type {
 export interface GameRoomRepository {
   setup(): GameRoomSetup | null;
   /** Stores a new room with the creator on seat 0 and its first game, X on seat 0. */
-  create(setup: GameRoomSetup, tokenHash: string, now: number): void;
-  addSeat(seat: Seat, tokenHash: string, now: number): void;
+  create(setup: GameRoomSetup, tokenHash: string, now: number, player?: SeatPlayer | null): void;
+  addSeat(seat: Seat, tokenHash: string, now: number, player?: SeatPlayer | null): void;
+  /** Who holds each seat with an account; null for a guest's seat or one not taken. */
+  players(): readonly [SeatPlayer | null, SeatPlayer | null];
   seatOf(tokenHash: string): Seat | null;
   takenSeats(): Seat[];
   currentGame(): GameRow;

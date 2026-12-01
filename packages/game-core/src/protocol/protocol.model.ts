@@ -59,6 +59,8 @@ export interface SeatView {
   readonly taken: boolean;
   /** Its player has a socket open now. */
   readonly online: boolean;
+  /** Its player's account alias, when they joined signed in; null for a guest or an empty seat. */
+  readonly alias: string | null;
 }
 
 /** The whole room as the server holds it: what every player receives after each change. */

@@ -19,6 +19,9 @@ new version and date.
   offers it to a guest and shows the alias once signed in; `/account` is the season pass, with the
   alias in flaps, the month it joined and the email's state, where the alias changes, the session
   ends and the account is deleted.
+- Online, a player who joined signed in is named by their alias instead of "Rival", on the
+  cards, in sentences and in the room's panel; each game they finish there is kept as a verified
+  result of their account.
 
 ### Changed
 

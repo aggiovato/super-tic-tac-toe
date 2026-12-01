@@ -33,7 +33,12 @@ export class FleetStatus {
   private readonly rivalName = computed(() => {
     const person = this.store.person();
     const rival: Participant = person === 0 ? 1 : 0;
-    const side = { mode: this.store.mode(), level: this.store.level(), seat: this.store.seat() };
+    const side = {
+      mode: this.store.mode(),
+      level: this.store.level(),
+      seat: this.store.seat(),
+      aliases: this.store.aliases(),
+    };
     return (
       participantName(this.t(), this.preferences.names(), side, rival) ?? this.t().online.rival
     );

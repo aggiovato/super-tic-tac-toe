@@ -45,3 +45,23 @@ export interface NewChatMessage {
   readonly seat: Seat;
   readonly text: string;
 }
+
+/** Who holds a seat with an account: they joined signed in. A guest holds theirs with none. */
+export interface SeatPlayer {
+  readonly userId: string;
+  readonly alias: string;
+}
+
+/** A room's game over, as the verified result its accounts keep: by seat (0, 1), never by symbol. */
+export interface FinishedGame {
+  readonly gameId: GameId;
+  readonly variant: string;
+  /** The game's number in the room's series, from 1. */
+  readonly game: number;
+  /** The account on each seat; null for a guest. */
+  readonly users: readonly [string | null, string | null];
+  /** The seat that won; null for a draw. */
+  readonly winner: Seat | null;
+  readonly moves: number;
+  readonly finishedAt: number;
+}

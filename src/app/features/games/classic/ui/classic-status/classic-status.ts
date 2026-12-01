@@ -33,6 +33,7 @@ export class ClassicStatus {
     mode: this.store.mode(),
     level: this.store.level(),
     seat: this.store.seat(),
+    aliases: this.store.aliases(),
   }));
   private readonly preferences = inject(Preferences);
 

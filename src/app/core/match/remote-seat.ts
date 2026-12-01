@@ -23,6 +23,8 @@ export interface RemoteGame {
   readonly you: Participant;
   /** The other seat is taken: until then nobody may move (the room refuses it). */
   readonly rivalIn: boolean;
+  /** Each seat's account alias, when its player joined signed in. */
+  readonly aliases: readonly [string | null, string | null];
 }
 
 /**

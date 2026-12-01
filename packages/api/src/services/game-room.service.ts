@@ -10,6 +10,8 @@ import type {
   GameRoomState,
   SayOutcome,
   Seat,
+  FinishedGame,
+  SeatPlayer,
 } from '../models';
 import type { GameRoomRepository } from '../repositories';
 import { hashOf, newToken } from '../security/tokens';
@@ -33,18 +35,18 @@ export class GameRoomService {
     return this.repository.setup() !== null;
   }
 
-  /** Sets the room up; the creator gets seat 0 and its token. */
-  async create(setup: GameRoomSetup): Promise<string> {
+  /** Sets the room up; the creator gets seat 0 and its token (and, signed in, their account). */
+  async create(setup: GameRoomSetup, player: SeatPlayer | null = null): Promise<string> {
     if (this.exists()) {
       throw new Error('The room already exists');
     }
     const token = newToken();
-    this.repository.create(setup, await hashOf(token), this.now());
+    this.repository.create(setup, await hashOf(token), this.now(), player);
     return token;
   }
 
-  /** Gives the guest seat 1, once. */
-  async join(): Promise<JoinOutcome> {
+  /** Gives the guest seat 1, once (and, signed in, their account). */
+  async join(player: SeatPlayer | null = null): Promise<JoinOutcome> {
     if (!this.exists()) {
       return { ok: false, reason: 'missing' };
     }
@@ -53,7 +55,7 @@ export class GameRoomService {
     }
     const token = newToken();
     const now = this.now();
-    this.repository.addSeat(1, await hashOf(token), now);
+    this.repository.addSeat(1, await hashOf(token), now, player);
     this.repository.touch(now);
     return { ok: true, seat: 1, token };
   }
@@ -151,6 +153,7 @@ export class GameRoomService {
         score: this.repository.score(),
         taken: this.repository.takenSeats(),
         online,
+        aliases: this.aliases(),
       },
       you,
     );
@@ -170,6 +173,37 @@ export class GameRoomService {
     }
     this.repository.wipe();
     return true;
+  }
+
+  /** Each seat's account alias, null for a guest's seat or an empty one. */
+  private aliases(): [string | null, string | null] {
+    const [first, second] = this.repository.players();
+    return [first?.alias ?? null, second?.alias ?? null];
+  }
+
+  /**
+   * The room's current game as a verified result once it is over and an account played it: who
+   * played each seat, who won and how many moves it took. Null while it goes on, or between two
+   * guests.
+   */
+  finishedGame(): FinishedGame | null {
+    const current = this.repository.currentGame();
+    const players = this.repository.players();
+    const setup = this.repository.setup();
+    if (current.result === null || !setup || (!players[0] && !players[1])) {
+      return null;
+    }
+    const game = current.game;
+    const winner = current.result === 'draw' ? null : current.result === 'won-0' ? 0 : 1;
+    return {
+      gameId: setup.gameId,
+      variant: setup.variant,
+      game,
+      users: [players[0]?.userId ?? null, players[1]?.userId ?? null],
+      winner,
+      moves: this.repository.moves(game).length,
+      finishedAt: this.now(),
+    };
   }
 
   private setup(): GameRoomSetup {
