@@ -66,7 +66,7 @@ export const accountEn: AccountMessages = {
     'night-owl': 'Night-train traveller',
     cartographer: 'Cartographer',
     sailor: 'Sailor',
-    codebreaker: 'Codebreaker',
-    photographer: 'Photographer',
+    codebreaker: 'Codebreaker with a key',
+    'codebreaker-2': 'Codebreaker with a dial',
   },
 };
