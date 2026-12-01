@@ -5,7 +5,7 @@ import { LevelBars, SplitFlap } from '@ui';
 import { COMPUTER_LEVELS, gameById } from '@catalog';
 import { Preferences } from '@preferences';
 import { type Participant, ACTIVE_GAME } from '@match';
-import { Account, AccountAvatar } from '@account';
+import { Account } from '@account';
 import { playerLabel } from '../participant-name';
 import type { PlayerCard, PlayerMarks, PlayerStat } from './players.model';
 
@@ -22,7 +22,7 @@ const digits = (value: number): string[] => [...String(Math.min(value, 99)).padS
  */
 @Component({
   selector: 'app-players',
-  imports: [SplitFlap, LevelBars, AccountAvatar],
+  imports: [SplitFlap, LevelBars],
   templateUrl: './players.html',
   styleUrl: './players.css',
 })
@@ -101,9 +101,8 @@ export class Players {
       const symbol = glyph(this.store.symbolOf(participant));
       const isAccount = me !== null && participant === accountSide;
       return {
-        // The account's player goes by its alias, with its avatar beside it.
+        // The account's player goes by its alias.
         label: isAccount ? me.alias : playerLabel(t, names, side, participant),
-        avatar: isAccount ? me.avatar : null,
         glyph: marks === 'none' ? null : symbol,
         ink: marks === 'ink' ? symbol : null,
         stat: stat
@@ -130,7 +129,6 @@ export class Players {
       turn: null,
       bars: null,
       levelName: null,
-      avatar: null,
       draws: true,
     };
     return [player(0), drawn, player(1)];

@@ -6,6 +6,8 @@ import type { AccountProblem, AccountResult } from './account.model';
 
 /** Set once someone signed in on this device: the ticket then opens on "Sign in". */
 const KNOWN = 'super3t.account-known';
+/** The last account seen signed in here: shown at once on the next start, then confirmed. */
+const LAST_ME = 'super3t.account-me';
 
 const done: AccountResult = { ok: true };
 const refused = (problem: AccountProblem): AccountResult => ({ ok: false, problem });
@@ -21,8 +23,12 @@ export class Account {
   private readonly passkeys = inject(PASSKEY_CLIENT);
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
 
-  /** The signed-in account; null for a guest (or until the API answered). */
-  readonly me = signal<Me | null>(null);
+  /**
+   * The signed-in account; null for a guest. Where someone signed in before it starts as the last
+   * account seen here, so its alias and avatar show from the first frame; the API then confirms it
+   * (or says the session ended, and it clears).
+   */
+  readonly me = signal<Me | null>(this.remembered());
   /** The API has answered at least once (or could not be reached): `me` can be trusted. */
   readonly ready = signal(false);
   /** Someone has signed in on this device before. */
@@ -41,7 +47,7 @@ export class Account {
   async refresh(): Promise<void> {
     const answer = await this.api.me();
     if (answer.ok) {
-      this.me.set(answer.value);
+      this.setMe(answer.value);
     }
     this.ready.set(true);
   }
@@ -107,13 +113,13 @@ export class Account {
     if (!answer.ok) {
       return refused(answer.error);
     }
-    this.me.set(answer.value);
+    this.setMe(answer.value);
     return done;
   }
 
   async signOut(): Promise<void> {
     await this.api.signOut();
-    this.me.set(null);
+    this.setMe(null);
   }
 
   async remove(): Promise<AccountResult> {
@@ -121,7 +127,7 @@ export class Account {
     if (!answer.ok) {
       return refused(answer.error);
     }
-    this.me.set(null);
+    this.setMe(null);
     return done;
   }
 
@@ -129,10 +135,40 @@ export class Account {
     if (!answer.ok) {
       return refused(answer.error);
     }
-    this.me.set(answer.value);
+    this.setMe(answer.value);
     this.known.set(true);
     this.write(KNOWN, '1');
     return done;
+  }
+
+  private setMe(me: Me | null): void {
+    this.me.set(me);
+    if (me) {
+      this.write(LAST_ME, JSON.stringify(me));
+    } else {
+      this.forget(LAST_ME);
+    }
+  }
+
+  /** The last account seen here, if someone signed in on this device and it can be read. */
+  private remembered(): Me | null {
+    if (this.read(KNOWN) !== '1') {
+      return null;
+    }
+    try {
+      const me = JSON.parse(this.read(LAST_ME) ?? 'null') as Me | null;
+      return me && typeof me.id === 'string' && typeof me.alias === 'string' ? me : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private forget(key: string): void {
+    try {
+      this.storage?.removeItem(key);
+    } catch {
+      // Private mode: nothing was kept.
+    }
   }
 
   private read(key: string): string | null {

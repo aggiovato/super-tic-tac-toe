@@ -2,7 +2,8 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { AccountAvatar } from '@account';
 import { Translator } from '@i18n';
 import type { AccountStats, GameStats, PlayedGame } from '@protocol';
-import { SplitFlap } from '@ui';
+import { LevelBars, SplitFlap } from '@ui';
+import { COMPUTER_LEVELS } from '@catalog';
 
 const NONE: GameStats = { played: 0, won: 0, lost: 0, drawn: 0, verified: 0 };
 const GAME_ORDER = ['super3t', 'fleet', 'crack', 'dots', 'classic'];
@@ -13,7 +14,7 @@ const GAME_ORDER = ['super3t', 'fleet', 'crack', 'dots', 'classic'];
  */
 @Component({
   selector: 'app-season',
-  imports: [AccountAvatar, SplitFlap],
+  imports: [AccountAvatar, LevelBars, SplitFlap],
   templateUrl: './season.html',
   styleUrl: './season.css',
 })
@@ -49,11 +50,21 @@ export class Season {
     const id = this.chosen();
     return this.stats()
       .latest.filter((game) => game.gameId === id)
-      .map((game) => ({ ...game, rivalName: this.rivalName(game), date: this.dateOf(game) }));
+      .map((game) => ({
+        ...game,
+        rivalName: this.rivalName(game),
+        date: this.dateOf(game),
+        bars: game.rival.kind === 'computer' ? this.barsOf(game.rival.level) : 0,
+      }));
   });
 
   protected nameOf(id: string): string {
     return (this.t().games as Record<string, string>)[id] ?? id;
+  }
+
+  /** A computer level as bars, weakest one; an unknown level shows one. */
+  private barsOf(level: string): number {
+    return Math.max(1, COMPUTER_LEVELS.indexOf(level as (typeof COMPUTER_LEVELS)[number]) + 1);
   }
 
   private digits(n: number): string[] {

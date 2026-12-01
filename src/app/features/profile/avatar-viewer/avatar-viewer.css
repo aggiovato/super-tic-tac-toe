@@ -41,9 +41,6 @@ h2:focus {
 }
 
 .large {
-  --avatar-frame: var(--border-emphasis);
-  --avatar-frame-color: var(--color-line-strong);
-
   display: block;
   width: min(100%, 22rem);
   aspect-ratio: 1;
@@ -52,7 +49,9 @@ h2:focus {
   box-shadow: var(--shadow-panel);
 }
 
+/* The ticket lays its actions out from the start: this one fills the row and sits at the end. */
 .actions {
   display: flex;
+  flex: 1;
   justify-content: flex-end;
 }

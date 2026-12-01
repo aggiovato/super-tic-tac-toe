@@ -27,6 +27,7 @@ const srcOf = (avatar: AvatarId): string =>
   styles: `
     :host {
       /* The frame drawn over the picture's edge, so a picture's uneven border never shows. */
+      /* One frame for every avatar: 2px Seagrass Dim; Chalk marks the one chosen. */
       --avatar-frame: var(--border-line);
       --avatar-frame-color: var(--color-line);
 

@@ -73,7 +73,7 @@ export class DeviceHistory {
   private readonly api = inject(AccountApi);
   private readonly repository = inject(GameRepository);
   private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
-  private syncing: Promise<unknown> | null = null;
+  private syncing: Promise<number | null> | null = null;
 
   /** This device's guest games the account has not taken, oldest first. */
   guestGames(userId: string): Promise<ImportedGame[]> {
@@ -86,12 +86,16 @@ export class DeviceHistory {
   }
 
   /** Sends the account's own games not sent yet, once at a time; quietly, it runs again later. */
-  sync(userId: string): Promise<unknown> {
+  sync(userId: string): Promise<number | null> {
     this.syncing ??= this.send('own', userId, userId).finally(() => (this.syncing = null));
     return this.syncing;
   }
 
-  private async send(kind: 'guest' | 'own', userId: string, owner: string | null) {
+  private async send(
+    kind: 'guest' | 'own',
+    userId: string,
+    owner: string | null,
+  ): Promise<number | null> {
     const games = await this.games(owner, this.mark(kind, userId));
     let imported = 0;
     for (let start = 0; start < games.length; start += IMPORT_BATCH) {

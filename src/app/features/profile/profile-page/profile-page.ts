@@ -66,9 +66,10 @@ export class ProfilePage {
   protected readonly stats = resource({
     params: () => this.account.me()?.id,
     loader: async ({ params: userId }) => {
-      await this.history.sync(userId);
-      const answer = await this.api.stats();
-      return answer.ok ? answer.value : null;
+      // The season and this device's games go at once; only new games ask for the season again.
+      const [answer, synced] = await Promise.all([this.api.stats(), this.history.sync(userId)]);
+      const again = synced ? await this.api.stats() : answer;
+      return again.ok ? again.value : null;
     },
   });
 

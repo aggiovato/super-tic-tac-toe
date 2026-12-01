@@ -34,10 +34,20 @@
     <ol class="latest">
       @for (game of latest(); track $index) {
         <li class="game">
-          @if (game.rival.kind === 'account') {
-            <app-account-avatar class="face" [avatar]="game.rival.avatar" [decorative]="true" />
-          } @else {
-            <span class="face blank" aria-hidden="true"></span>
+          @switch (game.rival.kind) {
+            @case ('account') {
+              <app-account-avatar class="face" [avatar]="game.rival.avatar" [decorative]="true" />
+            }
+            @case ('computer') {
+              <!-- The computer: its level as bars, in a circle like the people's photos. -->
+              <span class="face machine" aria-hidden="true">
+                <app-level-bars [value]="game.bars" />
+              </span>
+            }
+            @default {
+              <!-- A guest or someone on this device: the faceless traveller, set back. -->
+              <app-account-avatar class="face nobody" avatar="neutral" [decorative]="true" />
+            }
           }
           <span class="who">
             <span class="name">{{ game.rivalName }}</span>

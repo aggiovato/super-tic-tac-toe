@@ -10,9 +10,6 @@
         @if (card.glyph) {
           <app-split-flap class="mark" [char]="card.glyph" [maxSteps]="1" />
         }
-        @if (card.avatar) {
-          <app-account-avatar class="avatar" [avatar]="card.avatar" [decorative]="true" />
-        }
         <span class="truncate">{{ card.label }}</span>
         @if (card.bars) {
           <app-level-bars class="level" [value]="card.bars" />

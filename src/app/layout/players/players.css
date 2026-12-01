@@ -28,15 +28,6 @@
   font-weight: 600;
 }
 
-/* The account's avatar, a small circle before its alias. */
-.avatar {
-  --avatar-frame: var(--border-hairline);
-
-  width: 1.5em;
-  height: 1.5em;
-  border-radius: var(--radius-pill);
-}
-
 .card.active dt {
   color: var(--color-fg-strong);
 }

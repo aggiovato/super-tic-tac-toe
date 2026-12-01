@@ -101,9 +101,6 @@ h2 {
 
 /* A passport photo: square, rounded like a tile, a hairline frame, the panel's lift. */
 .face {
-  --avatar-frame: var(--border-emphasis);
-  --avatar-frame-color: var(--color-line-strong);
-
   width: 5.5rem;
   height: 5.5rem;
   border-radius: var(--radius-panel);
