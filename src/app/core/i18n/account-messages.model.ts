@@ -34,6 +34,15 @@ export interface AccountMessages {
   readonly verified: string;
   readonly unverified: string;
   readonly statsSoon: string;
+  /** Importing this device's finished games into the account. */
+  readonly importing: {
+    /** How many games this device keeps that the account has not seen. */
+    readonly pending: (count: number) => string;
+    readonly action: string;
+    readonly busy: string;
+    readonly done: (count: number) => string;
+    readonly failed: string;
+  };
   readonly manage: string;
   readonly newAlias: string;
   readonly save: string;

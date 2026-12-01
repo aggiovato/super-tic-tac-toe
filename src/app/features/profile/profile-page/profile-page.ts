@@ -2,6 +2,7 @@ import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Account, AccountApi, AccountAvatar, AccountTicket, type AccountProblem } from '@account';
+import { DeviceHistory } from '../device-history/device-history';
 import { Season } from '../season/season';
 import { AvatarPicker } from '../avatar-picker/avatar-picker';
 import { Translator } from '@i18n';
@@ -58,6 +59,31 @@ export class ProfilePage {
       return answer.ok ? answer.value : null;
     },
   });
+
+  private readonly history = inject(DeviceHistory);
+  /** How many of this device's games the account has not seen yet. */
+  protected readonly pending = resource({
+    params: () => this.account.me()?.id,
+    loader: async ({ params: userId }) => (await this.history.pending(userId)).length,
+  });
+  protected readonly importing = signal(false);
+  /** What the last import said, read out once. */
+  protected readonly importNote = signal('');
+
+  /** Brings this device's games to the account, then reads the season again. */
+  protected async importDevice(): Promise<void> {
+    const userId = this.account.me()?.id;
+    if (!userId || this.importing()) {
+      return;
+    }
+    this.importing.set(true);
+    const imported = await this.history.importAll(userId);
+    this.importing.set(false);
+    const words = this.t().account.importing;
+    this.importNote.set(imported === null ? words.failed : words.done(imported));
+    this.pending.reload();
+    this.stats.reload();
+  }
 
   /** The pass's totals over every game, and how many a room saw. */
   protected readonly totals = computed(() => {

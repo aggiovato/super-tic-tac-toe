@@ -130,4 +130,14 @@ describe.each(kinds)('the %s result repository', (_kind, fresh) => {
       classic: { played: 3, won: 1, lost: 1, drawn: 1, verified: 3 },
     });
   });
+
+  it('records several results at once, counting only the new ones', async () => {
+    const { results, accounts } = await fresh();
+    await accounts.createUser(ana);
+    await accounts.createUser(bea);
+    expect(await results.recordAll([])).toBe(0);
+    expect(await results.recordAll([result(1), result(2)])).toBe(2);
+    expect(await results.recordAll([result(2), result(3)])).toBe(1);
+    expect(await results.resultsOf(ana.id, 10)).toHaveLength(3);
+  });
 });

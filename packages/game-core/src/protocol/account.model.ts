@@ -50,6 +50,8 @@ export type AccountError =
   | 'invalid-alias'
   | 'invalid-email'
   | 'invalid-avatar'
+  /** An import whose games are not games this app keeps. */
+  | 'invalid-import'
   | 'alias-taken'
   | 'email-taken'
   /** A challenge or link that is gone, used or expired. */
@@ -98,3 +100,28 @@ export interface AccountStats {
 
 /** Where the signed-in account's stats are read. */
 export const STATS_PATH = '/api/me/stats';
+
+/**
+ * A finished game this device kept, sent to the account as unverified: the device's player is
+ * side 0; side 1 is someone on the same device (`local`) or the computer (`computer:<level>`).
+ */
+export interface ImportedGame {
+  /** The device's record id: a game is imported once. */
+  readonly recordId: string;
+  readonly gameId: string;
+  readonly variant: string;
+  readonly seat1: string;
+  /** 0 (the device's player) or 1 won, or null for a draw. */
+  readonly winner: 0 | 1 | null;
+  readonly moves: number;
+  readonly finishedAt: number;
+}
+
+/** At most this many games in one import; a longer history goes in several. */
+export const IMPORT_BATCH = 200;
+
+/** Where a device's history is imported, and what it answers: how many were new. */
+export const IMPORT_PATH = '/api/me/results/import';
+export interface ImportAnswer {
+  readonly imported: number;
+}

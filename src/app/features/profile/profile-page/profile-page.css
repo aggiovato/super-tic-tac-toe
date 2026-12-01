@@ -196,7 +196,7 @@ h2 {
 }
 
 .soon,
-.note {
+.import-note {
   margin: 0;
   font-size: var(--text-caption);
   line-height: var(--text-caption--line-height);
@@ -301,4 +301,30 @@ input:focus-visible {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+}
+
+/* This device's games the account has not seen: a line and the pass's one Apricot action. */
+.import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-stack-tight) var(--spacing-stack);
+  margin-top: var(--spacing-stack-tight);
+}
+
+.import p {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.import-note {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+.import-note:empty {
+  display: none;
 }

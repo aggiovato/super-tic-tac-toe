@@ -56,6 +56,15 @@
               : t().account.statsSoon
           }}
         </p>
+        @if ((pending.value() ?? 0) > 0) {
+          <div class="import">
+            <p>{{ t().account.importing.pending(pending.value() ?? 0) }}</p>
+            <button app-button="primary" [disabled]="importing()" (click)="importDevice()">
+              {{ importing() ? t().account.importing.busy : t().account.importing.action }}
+            </button>
+          </div>
+        }
+        <p class="import-note" aria-live="polite">{{ importNote() }}</p>
       </section>
 
       @if (stats.value(); as season) {

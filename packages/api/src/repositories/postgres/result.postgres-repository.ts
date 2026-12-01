@@ -45,6 +45,32 @@ export class PostgresResultRepository implements ResultRepository {
     return inserted.length > 0;
   }
 
+  async recordAll(results: readonly GameResultRow[]): Promise<number> {
+    if (results.length === 0) {
+      return 0;
+    }
+    const inserted = await this.db
+      .insert(gameResults)
+      .values(
+        results.map((result) => ({
+          id: result.id,
+          gameId: result.gameId,
+          variant: result.variant,
+          source: result.source,
+          origin: result.origin,
+          user0: result.users[0],
+          user1: result.users[1],
+          seat1: result.seat1,
+          winner: result.winner,
+          moves: result.moves,
+          finishedAt: new Date(result.finishedAt),
+        })),
+      )
+      .onConflictDoNothing({ target: [gameResults.source, gameResults.origin] })
+      .returning({ id: gameResults.id });
+    return inserted.length;
+  }
+
   async resultsOf(userId: string, limit: number): Promise<GameResultRow[]> {
     const rows = await this.db
       .select()

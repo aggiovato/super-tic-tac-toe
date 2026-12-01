@@ -100,8 +100,9 @@ export const DEPENDS = {
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],
   // The player's account: the session, the accounts' API (passkeys, email links), the sign-in ticket.
   '@account': ['@protocol', '@i18n', '@ui'],
-  // The account's own pages: the profile (/account) and opening an emailed link.
-  '@profile': ['@account', '@protocol', '@i18n', '@ui'],
+  // The account's own pages: the profile (/account), opening an emailed link, and importing this
+  // device's finished games into the account.
+  '@profile': ['@account', '@protocol', '@catalog', '@storage', '@i18n', '@ui'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.
   '@launcher': [
     '@account',

@@ -16,6 +16,14 @@ export class MemoryResultRepository implements ResultRepository {
     return Promise.resolve(!known);
   }
 
+  async recordAll(results: readonly GameResultRow[]): Promise<number> {
+    let added = 0;
+    for (const result of results) {
+      added += (await this.record(result)) ? 1 : 0;
+    }
+    return added;
+  }
+
   resultsOf(userId: string, limit: number): Promise<GameResultRow[]> {
     return Promise.resolve(
       this.rows

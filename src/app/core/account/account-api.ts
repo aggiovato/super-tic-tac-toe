@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import {
   type AccountError,
   type AccountStats,
+  type ImportAnswer,
+  type ImportedGame,
+  IMPORT_PATH,
   AUTH_PATH,
   type AvatarId,
   type LinkPurpose,
@@ -80,6 +83,11 @@ export class AccountApi {
   /** The signed-in account's season: figures by game and its latest games. */
   stats() {
     return this.call<AccountStats>('GET', STATS_PATH);
+  }
+
+  /** Sends a batch of this device's finished games; answers how many were new. */
+  importGames(games: readonly ImportedGame[]) {
+    return this.call<ImportAnswer>('POST', IMPORT_PATH, { games });
   }
 
   /** Changes the alias, the avatar, or both. */

@@ -60,4 +60,61 @@ describe('an account’s season', () => {
     });
     expect(season2.latest[0]?.rival).toEqual({ kind: 'guest' });
   });
+
+  describe('importing a device’s games', () => {
+    const NOW = Date.UTC(2026, 11, 1);
+    const game = (n: number, patch: Record<string, unknown> = {}) => ({
+      recordId: `rec-${n}`,
+      gameId: 'dots',
+      variant: '3',
+      seat1: 'computer:beginner',
+      winner: 0,
+      moves: 12,
+      finishedAt: NOW - n,
+      ...patch,
+    });
+
+    it('keeps each game once, unverified, the device’s player on side 0', async () => {
+      const { results, stats } = await season();
+      expect(
+        await stats.importGames('u-ana', [game(1), game(2, { seat1: 'local', winner: null })], NOW),
+      ).toEqual({
+        ok: true,
+        imported: 2,
+      });
+      expect(await stats.importGames('u-ana', [game(1), game(3)], NOW)).toEqual({
+        ok: true,
+        imported: 1,
+      });
+      const rows = await results.resultsOf('u-ana', 10);
+      expect(rows.map((row) => [row.source, row.origin, row.users, row.seat1])).toEqual([
+        ['import', 'rec-1', ['u-ana', null], 'computer:beginner'],
+        ['import', 'rec-2', ['u-ana', null], 'local'],
+        ['import', 'rec-3', ['u-ana', null], 'computer:beginner'],
+      ]);
+    });
+
+    it.each([
+      ['an unknown game', { gameId: 'chess' }],
+      ['a remote rival', { seat1: 'guest' }],
+      ['an unknown level', { seat1: 'computer:god' }],
+      ['a winner that is not a side', { winner: 2 }],
+      ['a game from the future', { finishedAt: NOW + 3_600_000 }],
+      ['a bad record id', { recordId: 'a b' }],
+    ])('refuses the whole batch with %s', async (_name, patch) => {
+      const { results, stats } = await season();
+      expect(await stats.importGames('u-ana', [game(1), game(2, patch)], NOW)).toEqual({
+        ok: false,
+        error: 'invalid-import',
+      });
+      expect(await results.resultsOf('u-ana', 10)).toEqual([]);
+    });
+
+    it('refuses a batch that is too long or not a list', async () => {
+      const { stats } = await season();
+      const many = Array.from({ length: 201 }, (_, n) => game(n));
+      expect((await stats.importGames('u-ana', many, NOW)).ok).toBe(false);
+      expect((await stats.importGames('u-ana', { games: [] }, NOW)).ok).toBe(false);
+    });
+  });
 });

@@ -25,6 +25,7 @@ export const accountEs: AccountMessages = {
     'invalid-alias': 'Alias no válido.',
     'invalid-email': 'Email no válido.',
     'invalid-avatar': 'Avatar no válido.',
+    'invalid-import': 'No se pudieron leer las partidas de este dispositivo.',
     'alias-taken': 'Ese alias ya existe.',
     'email-taken': 'Ese email ya tiene cuenta. Entra.',
     expired: 'El enlace caducó o ya se usó. Pide otro.',
@@ -41,6 +42,16 @@ export const accountEs: AccountMessages = {
   verified: 'Email verificado',
   unverified: 'Email sin verificar',
   statsSoon: 'Tus partidas online aparecerán aquí.',
+  importing: {
+    pending: (count) =>
+      count === 1
+        ? 'Este dispositivo guarda 1 partida que tu abono aún no tiene.'
+        : `Este dispositivo guarda ${count} partidas que tu abono aún no tiene.`,
+    action: 'Importar este dispositivo',
+    busy: 'Importando…',
+    done: (count) => (count === 1 ? '1 partida importada.' : `${count} partidas importadas.`),
+    failed: 'No se pudo importar. Prueba otra vez.',
+  },
   manage: 'Cuenta',
   newAlias: 'Nuevo alias',
   save: 'Guardar',

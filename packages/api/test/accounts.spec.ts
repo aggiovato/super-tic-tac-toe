@@ -222,4 +222,43 @@ describe('the accounts API', () => {
       ],
     });
   });
+
+  it('imports a signed-in device’s games, and refuses a guest or a bad batch', async () => {
+    const { call, mailer } = routes();
+    const games = [
+      {
+        recordId: 'rec-1',
+        gameId: 'classic',
+        variant: '',
+        seat1: 'local',
+        winner: 1,
+        moves: 7,
+        finishedAt: Date.now() - 1000,
+      },
+    ];
+    expect((await call('/me/results/import', { method: 'POST', json: { games } })).status).toBe(
+      401,
+    );
+    await call('/link', {
+      method: 'POST',
+      json: { email: 'cal@example.com', purpose: 'sign-up', alias: 'Cal' },
+    });
+    const cookie = cookieOf(
+      await call('/link/open', { method: 'POST', json: { token: mailer.lastToken() } }),
+    );
+    const first = await call('/me/results/import', { method: 'POST', json: { games }, cookie });
+    expect(await first.json()).toEqual({ imported: 1 });
+    const again = await call('/me/results/import', { method: 'POST', json: { games }, cookie });
+    expect(await again.json()).toEqual({ imported: 0 });
+    const bad = await call('/me/results/import', {
+      method: 'POST',
+      json: { games: [{ recordId: 'x' }] },
+      cookie,
+    });
+    expect(bad.status).toBe(400);
+    const season = await (
+      await call('/me/stats', { cookie })
+    ).json<{ latest: { outcome: string; verified: boolean }[] }>();
+    expect(season.latest).toMatchObject([{ outcome: 'lost', verified: false }]);
+  });
 });

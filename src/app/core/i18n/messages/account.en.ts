@@ -25,6 +25,7 @@ export const accountEn: AccountMessages = {
     'invalid-alias': 'Invalid alias.',
     'invalid-email': 'Invalid email.',
     'invalid-avatar': 'Invalid avatar.',
+    'invalid-import': 'This device’s games could not be read.',
     'alias-taken': 'That alias exists.',
     'email-taken': 'That email has an account. Sign in.',
     expired: 'The link expired or was used. Ask for another.',
@@ -40,6 +41,16 @@ export const accountEn: AccountMessages = {
   since: (monthYear) => `Since ${monthYear}`,
   verified: 'Email verified',
   unverified: 'Email not verified',
+  importing: {
+    pending: (count) =>
+      count === 1
+        ? 'This device keeps 1 game your pass does not have yet.'
+        : `This device keeps ${count} games your pass does not have yet.`,
+    action: 'Import this device',
+    busy: 'Importing…',
+    done: (count) => (count === 1 ? '1 game imported.' : `${count} games imported.`),
+    failed: 'The import failed. Try again.',
+  },
   statsSoon: 'Your online games will show here.',
   manage: 'Account',
   newAlias: 'New alias',

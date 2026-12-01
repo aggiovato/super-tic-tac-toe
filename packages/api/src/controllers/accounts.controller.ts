@@ -22,6 +22,7 @@ const STATUS: Record<AccountError, 400 | 401 | 403 | 409 | 410 | 429 | 503> = {
   'invalid-alias': 400,
   'invalid-email': 400,
   'invalid-avatar': 400,
+  'invalid-import': 400,
   'alias-taken': 409,
   'email-taken': 409,
   expired: 410,
@@ -210,6 +211,18 @@ function meRoutes(serviceOf: ServiceOf, statsOf: StatsOf): Routes {
     signedIn(c, async (_accounts, who) => {
       const stats = statsOf(c.env);
       return stats ? c.json(await stats.statsOf(who.id)) : fail(c, 'unavailable');
+    }),
+  );
+  /** A device's finished games, kept unverified: answers how many were new. */
+  me.post('/results/import', (c) =>
+    signedIn(c, async (_accounts, who) => {
+      const stats = statsOf(c.env);
+      if (!stats) {
+        return fail(c, 'unavailable');
+      }
+      const { games } = await body(c);
+      const answer = await stats.importGames(who.id, games);
+      return answer.ok ? c.json({ imported: answer.imported }) : fail(c, answer.error);
     }),
   );
   me.patch('/', (c) =>
