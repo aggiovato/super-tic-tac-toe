@@ -1,7 +1,9 @@
 <app-backdrop />
 <div class="page">
   <header class="head">
-    <a app-button="quiet" routerLink="/" class="back">← {{ t().account.home }}</a>
+    <button app-button="quiet" type="button" class="back" (click)="back()">
+      ← {{ t().account.back }}
+    </button>
     <h1>{{ t().account.pass }}</h1>
   </header>
 

@@ -1,6 +1,7 @@
+import { Location } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   Account,
   AccountApi,
@@ -34,7 +35,6 @@ import { Backdrop, Button, Icon, SplitFlap } from '@ui';
     Button,
     FormField,
     Icon,
-    RouterLink,
     Season,
     SeasonSkeleton,
     SplitFlap,
@@ -47,6 +47,20 @@ export class ProfilePage {
   protected readonly t = this.translator.t;
   protected readonly account = inject(Account);
   private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /**
+   * Back to the screen the pass was opened from (a game, the launcher); opened straight from an
+   * address, with nothing of the app behind it, to the launcher.
+   */
+  protected back(): void {
+    const state = this.location.getState() as { navigationId?: number } | null;
+    if ((state?.navigationId ?? 1) > 1) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['/']);
+    }
+  }
 
   /** The alias in split-flap tiles, as the departure board would spell it. */
   protected readonly flaps = computed(() => [...(this.account.me()?.alias.toUpperCase() ?? '')]);

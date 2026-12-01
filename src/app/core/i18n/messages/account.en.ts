@@ -37,6 +37,7 @@ export const accountEn: AccountMessages = {
   },
   opening: 'Opening your link…',
   home: 'Home',
+  back: 'Back',
   pass: 'Your pass',
   since: (monthYear) => `Since ${monthYear}`,
   verified: 'Email verified',

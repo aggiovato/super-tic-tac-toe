@@ -28,6 +28,8 @@ export interface AccountMessages {
   /** Opening an emailed link. */
   readonly opening: string;
   readonly home: string;
+  /** Back to the screen the pass was opened from. */
+  readonly back: string;
   /** The profile (/account). */
   readonly pass: string;
   readonly since: (monthYear: string) => string;
