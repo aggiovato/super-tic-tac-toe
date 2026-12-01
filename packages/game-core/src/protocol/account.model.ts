@@ -23,7 +23,7 @@ export const AVATARS = [
   'cartographer',
   'sailor',
   'codebreaker',
-  'codebreaker-2',
+  'photographer',
 ] as const;
 export type AvatarId = (typeof AVATARS)[number];
 export const DEFAULT_AVATAR: AvatarId = 'neutral';

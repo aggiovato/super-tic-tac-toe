@@ -100,6 +100,6 @@ export const accountEs: AccountMessages = {
     cartographer: 'Cartógrafo',
     sailor: 'Marinera',
     codebreaker: 'Descifradora',
-    'codebreaker-2': 'Descifrador',
+    photographer: 'Fotógrafa',
   },
 };
