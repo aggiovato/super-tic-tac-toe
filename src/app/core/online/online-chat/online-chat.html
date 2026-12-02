@@ -12,7 +12,9 @@
       <span class="glimpse-text">{{ text }}</span>
     </button>
   }
-  <div class="dock">
+  <!-- On phones, no button while the rival has not come: nobody to talk to, the room's bar takes
+       the row. -->
+  <div class="dock" [class.idle]="room.rival()?.joined === false">
     <button type="button" class="fab" [attr.aria-label]="t().chat.open(unread())" (click)="open()">
       <app-icon name="chat" />
       @if (unread() > 0) {

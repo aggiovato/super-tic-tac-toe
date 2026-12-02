@@ -26,6 +26,12 @@
   }
 }
 
+@media (max-width: 47.99rem), (max-aspect-ratio: 1249 / 1000) {
+  .dock.idle {
+    display: none;
+  }
+}
+
 .fab {
   position: relative;
   display: grid;

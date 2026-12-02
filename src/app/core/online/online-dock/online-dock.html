@@ -1,7 +1,14 @@
-@if (room && note(); as note) {
-  <section class="bar" [attr.aria-label]="t().online.title">
-    <p class="note" aria-live="polite">{{ note }}</p>
-    @switch (action()) {
+@if (room && shown(); as state) {
+  <section
+    class="bar"
+    [class.alone]="state.action === 'share'"
+    [attr.aria-label]="t().online.title"
+  >
+    @if (state.rival; as rival) {
+      <span [class]="'dot ' + rival" aria-hidden="true"></span>
+    }
+    <p class="note" aria-live="polite">{{ state.note }}</p>
+    @switch (state.action) {
       @case ('share') {
         <button app-button="primary" size="small" (click)="share()">
           {{ copied() ? t().online.copied : t().online.share }}

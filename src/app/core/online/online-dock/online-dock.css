@@ -27,6 +27,31 @@
   animation: dock-in var(--duration-frame) var(--ease-out);
 }
 
+/* The chat's button steps aside while the rival has not come: the bar reaches the right gutter. */
+.bar.alone {
+  right: var(--spacing-gutter);
+}
+
+/* The rival's presence, as on the panel: in the room filled, gone a ring, not in yet a dashed ring. */
+.dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--radius-pill);
+}
+
+.dot.here {
+  background: var(--color-online);
+}
+
+.dot.away {
+  border: var(--border-line) solid var(--color-fg);
+}
+
+.dot.notYet {
+  border: var(--border-line) dashed var(--color-line-strong);
+}
+
 .note {
   flex: 1;
   min-width: 0;
@@ -40,7 +65,7 @@
 }
 
 /* The action follows the bar's curve: a pill inside the pill, the same margin all round. */
-.bar > :not(.note) {
+.bar > :not(.note, .dot) {
   flex: none;
   border-radius: var(--radius-pill);
 }
