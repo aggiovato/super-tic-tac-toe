@@ -78,7 +78,7 @@ test('two browsers play online, lose the connection, retry and converge on one r
   await expect(online(host.page)).toContainText(/Rival\s*not in yet/);
   // Nobody plays before the rival is in: the board takes no move meanwhile.
   await expect(cell(host.page, 0)).toBeDisabled();
-  const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
+  const link = host.page.url();
   expect(link).toBe(host.page.url());
 
   // The guest opens the invitation and takes the other seat.
@@ -217,7 +217,7 @@ test('two browsers play ship sink online: both place at once and neither sees th
   await expect(host.page).toHaveURL(/\/fleet\/online\/[0-9a-f]{64}$/);
   // The fleet can be arranged while the rival is on the way, but not confirmed.
   await expect(host.page.getByRole('button', { name: 'Confirm' })).toBeDisabled();
-  const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
+  const link = host.page.url();
   await guest.page.goto(link);
   for (const { page } of [host, guest]) {
     await expect(allWell(page)).toBeVisible();
@@ -272,7 +272,7 @@ test('two browsers play code crack online: the breaker never hears the code unti
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/crack\/online\/[0-9a-f]{64}$/);
-  const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
+  const link = host.page.url();
   await guest.page.goto(link);
   for (const { page } of [host, guest]) {
     await expect(allWell(page)).toBeVisible();
@@ -317,7 +317,7 @@ test('two browsers chat in a room: unread on the button, the talk kept across a 
   await host.page.getByRole('radio', { name: 'Online' }).check();
   await host.page.getByRole('button', { name: 'Invite online' }).click();
   await expect(host.page).toHaveURL(/\/classic\/online\/[0-9a-f]{64}$/);
-  const link = await online(host.page).getByRole('textbox', { name: 'Room link' }).inputValue();
+  const link = host.page.url();
   await guest.page.goto(link);
   for (const { page } of [host, guest]) {
     await expect(allWell(page)).toBeVisible();

@@ -333,8 +333,20 @@
 }
 
 .game.focus .masthead,
-.game.focus app-online-chat {
+.game.focus app-online-chat,
+.game.focus app-online-dock {
   display: none;
+}
+
+/*
+ * Phones and upright tablets: the room's bar is docked at the bottom (OnlineDock), so the page
+ * does not repeat the panel under the score, where it needed a scroll and slid under the floating
+ * buttons.
+ */
+@media (max-width: 47.99rem), (max-aspect-ratio: 1249 / 1000) {
+  .controls app-online-panel {
+    display: none;
+  }
 }
 
 /*

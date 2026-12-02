@@ -21,6 +21,7 @@ export const onlineEs: OnlineMessages = {
   rivalAway: 'Rival desconectado. Esperando…',
   leave: 'Salir',
   retry: 'Reintentar',
+  dockWaiting: 'Esperando a tu rival',
   playHere: 'Jugar aquí',
   left: 'Saliste de la sala.',
   leftHint: 'Tu asiento sigue guardado.',

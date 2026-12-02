@@ -23,6 +23,8 @@ export interface OnlineMessages {
   readonly rivalAway: string;
   readonly leave: string;
   readonly retry: string;
+  /** On phones, the room's bar while the rival has not come (its action shares the link). */
+  readonly dockWaiting: string;
   readonly playHere: string;
   /** This device left the room and came back (the browser's back button, the link again). */
   readonly left: string;

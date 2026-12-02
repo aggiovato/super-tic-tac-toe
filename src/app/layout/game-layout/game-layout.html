@@ -30,6 +30,8 @@
     <ng-content select="[controls]" />
     <!-- Online, the room's panel only while something needs saying (the masthead button has it all). -->
     <app-online-panel when="needed" />
+    <!-- On phones, the room in a bar docked between the floating buttons instead of the panel. -->
+    <app-online-dock [attr.inert]="focus.on() ? '' : null" />
     <!-- Online, the chat with the rival: a floating button on phones, in this column on wide screens. -->
     <app-online-chat [attr.inert]="focus.on() ? '' : null" />
     <!-- A new version, offered in the flow under the save notice: never over the controls. -->

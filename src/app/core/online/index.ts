@@ -14,6 +14,7 @@ export type {
 export { RoomMemory } from './room-memory';
 export { RoomChat } from './room-chat';
 export { OnlinePanel } from './online-panel/online-panel';
+export { OnlineDock } from './online-dock/online-dock';
 export { OnlineChat } from './online-chat/online-chat';
 export { OnlineRoomButton } from './online-room-button/online-room-button';
 export { OnlineStart } from './online-start/online-start';

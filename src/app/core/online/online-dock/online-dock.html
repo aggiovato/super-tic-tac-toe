@@ -1,0 +1,27 @@
+@if (room && note(); as note) {
+  <section class="bar" [attr.aria-label]="t().online.title">
+    <p class="note" aria-live="polite">{{ note }}</p>
+    @switch (action()) {
+      @case ('share') {
+        <button app-button="primary" size="small" (click)="share()">
+          {{ copied() ? t().online.copied : t().online.share }}
+        </button>
+      }
+      @case ('rejoin') {
+        <button app-button="secondary" size="small" (click)="room.rejoin()">
+          {{ t().online.rejoin }}
+        </button>
+      }
+      @case ('retry') {
+        <button app-button="secondary" size="small" (click)="room.retry()">
+          {{ t().online.retry }}
+        </button>
+      }
+      @case ('local') {
+        <a app-button="secondary" size="small" [routerLink]="['/', gameId]" [replaceUrl]="true">
+          {{ t().online.playHere }}
+        </a>
+      }
+    }
+  </section>
+}
