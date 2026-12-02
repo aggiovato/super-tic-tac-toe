@@ -1,4 +1,5 @@
-import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { DeviceStore } from '@device';
+import { effect, inject, Injectable, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { DevicePlayer } from '@storage';
 import type { AvatarId, MailLang, Me } from '@protocol';
@@ -24,7 +25,7 @@ const refused = (problem: AccountProblem): AccountResult => ({ ok: false, proble
 export class Account {
   private readonly api = inject(AccountApi);
   private readonly passkeys = inject(PASSKEY_CLIENT);
-  private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
+  private readonly device = inject(DeviceStore);
 
   /**
    * The signed-in account; null for a guest. Where someone signed in before it starts as the last
@@ -184,35 +185,20 @@ export class Account {
     if (this.read(KNOWN) !== '1') {
       return null;
     }
-    try {
-      const me = JSON.parse(this.read(LAST_ME) ?? 'null') as Me | null;
-      return me && typeof me.id === 'string' && typeof me.alias === 'string' ? me : null;
-    } catch {
-      return null;
-    }
+    const me = this.device.readJson(LAST_ME) as Me | null;
+    return me && typeof me.id === 'string' && typeof me.alias === 'string' ? me : null;
   }
 
   private forget(key: string): void {
-    try {
-      this.storage?.removeItem(key);
-    } catch {
-      // Private mode: nothing was kept.
-    }
+    this.device.remove(key);
   }
 
   private read(key: string): string | null {
-    try {
-      return this.storage?.getItem(key) ?? null;
-    } catch {
-      return null;
-    }
+    return this.device.read(key);
   }
 
+  /** Where storage is blocked (private mode), the device just does not remember. */
   private write(key: string, value: string): void {
-    try {
-      this.storage?.setItem(key, value);
-    } catch {
-      // Private mode: the device just does not remember.
-    }
+    this.device.write(key, value);
   }
 }

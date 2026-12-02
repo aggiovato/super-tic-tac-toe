@@ -1,4 +1,5 @@
-import { DOCUMENT, inject, Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { DeviceStore } from '@device';
 import type { RememberedRoom, RoomCredentials } from './online.model';
 
 const KEY = 'super3t.online-rooms';
@@ -15,7 +16,7 @@ const ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;
  */
 @Injectable({ providedIn: 'root' })
 export class RoomMemory {
-  private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
+  private readonly device = inject(DeviceStore);
   private memory: Record<string, RoomCredentials> = {};
 
   get(roomId: string): RoomCredentials | null {
@@ -65,20 +66,15 @@ export class RoomMemory {
   }
 
   private read(): Record<string, RoomCredentials> {
-    try {
-      const raw = this.storage?.getItem(KEY);
-      return raw ? (JSON.parse(raw) as Record<string, RoomCredentials>) : this.memory;
-    } catch {
-      return this.memory;
-    }
+    const saved = this.device.readJson(KEY);
+    return saved && typeof saved === 'object'
+      ? (saved as Record<string, RoomCredentials>)
+      : this.memory;
   }
 
+  /** Kept on the device; where it cannot be (storage full or blocked), the seats last this visit. */
   private write(all: Record<string, RoomCredentials>): void {
     this.memory = all;
-    try {
-      this.storage?.setItem(KEY, JSON.stringify(all));
-    } catch {
-      // Storage full or blocked: the seat lasts for this visit.
-    }
+    this.device.writeJson(KEY, all);
   }
 }

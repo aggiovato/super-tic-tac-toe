@@ -1,3 +1,4 @@
+import { DeviceStore } from '@device';
 import { computed, DestroyRef, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 import {
   COMPUTER_LEVELS,
@@ -101,6 +102,7 @@ const DEFAULTS: PreferencesState = {
 @Injectable({ providedIn: 'root' })
 export class Preferences {
   private readonly document = inject(DOCUMENT);
+  private readonly device = inject(DeviceStore);
   private readonly state = signal<PreferencesState>(this.load());
 
   readonly names = computed(() => this.state().names);
@@ -201,20 +203,17 @@ export class Preferences {
 
   private update(change: Partial<PreferencesState>): void {
     this.state.update((state) => ({ ...state, ...change }));
-    try {
-      this.document.defaultView?.localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state()));
-    } catch {
-      // Storage may be blocked (private mode); the preference then lasts for this visit only.
-    }
+    // Where storage is blocked (private mode), the preference lasts for this visit only.
+    this.device.writeJson(STORAGE_KEY, this.state());
   }
 
   private load(): PreferencesState {
     try {
-      const raw = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
+      const saved = this.device.readJson(STORAGE_KEY) as
+        (Partial<PreferencesState> & LegacyPreferences) | null;
+      if (!saved || typeof saved !== 'object') {
         return DEFAULTS;
       }
-      const saved = JSON.parse(raw) as Partial<PreferencesState> & LegacyPreferences;
       const play = saved.play as Partial<Record<GameId, Partial<PlaySetup>>> | undefined;
       return {
         names: readNames(saved.names),
