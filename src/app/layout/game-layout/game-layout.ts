@@ -1,5 +1,4 @@
 import { GameFocus } from '../game-focus';
-import { WinnerFace } from '../winner-face/winner-face';
 import { AccountButton } from '@account';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
@@ -20,7 +19,6 @@ import { ACTIVE_GAME } from '@match';
 @Component({
   selector: 'app-game-layout',
   imports: [
-    WinnerFace,
     AccountButton,
     Backdrop,
     Button,

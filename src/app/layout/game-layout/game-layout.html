@@ -20,11 +20,7 @@
       <app-account-button [compact]="true" [gameId]="gameId" />
     </div>
   </header>
-  <div class="departures">
-    <ng-content select="[status]" />
-    <!-- Once a game is won, the winner's face beside the board. -->
-    <app-winner-face class="winner" />
-  </div>
+  <div class="departures"><ng-content select="[status]" /></div>
   <section class="arena" [attr.aria-label]="arenaLabel()"><ng-content select="[arena]" /></section>
   <footer class="controls">
     <ng-content select="[controls]" />

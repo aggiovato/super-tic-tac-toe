@@ -104,11 +104,6 @@
 
 .departures {
   grid-area: departures;
-  /* The board's row, and the winner's face at its end once a game is won. */
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--spacing-stack-tight);
 }
 
 .arena {
