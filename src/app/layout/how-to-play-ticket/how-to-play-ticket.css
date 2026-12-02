@@ -1,0 +1,54 @@
+/*
+ * How to play, every game's: the title in title type, a caption of intro, then the rules, each a
+ * 30-unit drawing at 2.9rem on a Raven Teal tile beside a sentence in Chalk. Unencapsulated, every
+ * selector under the host: the rules are the game's own markup, projected.
+ */
+app-how-to-play-ticket .how-title {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-weight: 600;
+  color: var(--color-fg-strong);
+}
+
+app-how-to-play-ticket .how-title:focus-visible {
+  outline: none;
+}
+
+app-how-to-play-ticket .intro {
+  margin: var(--spacing-stack-tight) 0 0;
+  font-size: var(--text-caption);
+  line-height: 1.35;
+}
+
+app-how-to-play-ticket .rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack);
+  margin: var(--spacing-stack) 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-how-to-play-ticket .rule {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+app-how-to-play-ticket .rule p {
+  margin: 0;
+  text-wrap: pretty;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-fg-strong);
+}
+
+app-how-to-play-ticket .mini {
+  flex: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface);
+}
