@@ -39,8 +39,8 @@ export class LauncherPage {
       ),
   });
 
-  /** The latest room this device holds a seat in. */
-  protected readonly room = inject(RoomMemory).recent(Date.now())[0] ?? null;
+  /** How many rooms this device holds a seat in. */
+  protected readonly rooms = inject(RoomMemory).recent(Date.now()).length;
 
   protected readonly otherLang = computed<Lang>(() =>
     this.translator.lang() === 'es' ? 'en' : 'es',

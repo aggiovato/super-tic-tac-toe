@@ -40,15 +40,15 @@ test('a returning player resumes the last game, and its title leads back home', 
   await expect(page.getByRole('button', { name: /^Cell 5, X/ })).toBeVisible();
 });
 
-test('a room this device holds a seat in is offered beside the trip', async ({ page }) => {
+test('the rooms this device holds a seat in are offered beside the trip', async ({ page }) => {
   await page.addInitScript(() => {
     const room = { gameId: 'fleet', seat: 0, token: 'seat', savedAt: Date.now(), left: true };
     localStorage.setItem('super3t.online-rooms', JSON.stringify({ r00m: room }));
   });
   await page.goto('/');
-  await expect(trip(page).getByRole('link', { name: 'Ship Sink room' })).toHaveAttribute(
+  await expect(trip(page).getByRole('link', { name: 'Your room' })).toHaveAttribute(
     'href',
-    '/fleet/online/r00m',
+    '/rooms',
   );
 });
 

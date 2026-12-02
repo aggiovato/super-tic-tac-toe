@@ -34,10 +34,9 @@
     }
   </div>
   <div class="actions">
-    @if (roomLink(); as link) {
-      <a app-button="secondary" class="room" [routerLink]="link">
-        <span class="ring" aria-hidden="true"></span
-        >{{ t().launcher.room(t().games[room()!.gameId]) }}
+    @if (rooms()) {
+      <a app-button="secondary" class="room" routerLink="/rooms">
+        <span class="ring" aria-hidden="true"></span>{{ t().rooms.openCount(rooms()) }}
       </a>
     }
     <a

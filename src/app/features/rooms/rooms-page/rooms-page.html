@@ -1,0 +1,83 @@
+<app-backdrop />
+<div class="page">
+  <header class="head">
+    <button app-button="quiet" type="button" class="back" (click)="back()">
+      ← {{ t().rooms.back }}
+    </button>
+    <h1>{{ t().rooms.title }}</h1>
+  </header>
+
+  <main class="main">
+    @if (rows().length) {
+      <ul class="rooms" role="list">
+        @for (row of rows(); track row.room.roomId) {
+          <li class="room" [class.gone]="row.gone">
+            <div class="top">
+              <span class="scene" aria-hidden="true">
+                <ng-container
+                  [ngComponentOutlet]="sceneOf(row.room)"
+                  [ngComponentOutletInputs]="square"
+                />
+              </span>
+              <div class="what">
+                <h2 class="name">{{ row.name }}</h2>
+                <p class="status">
+                  @if (row.rival) {
+                    <span class="dot" [class.on]="row.rival === 'online'" aria-hidden="true"></span>
+                  }
+                  {{ row.status }}
+                  @if (row.rival) {
+                    <span class="sr-only">
+                      ({{ row.rival === 'online' ? t().rooms.rivalOnline : t().rooms.rivalAway }})
+                    </span>
+                  }
+                </p>
+                <p class="meta">{{ row.meta }}</p>
+              </div>
+              @if (row.score; as score) {
+                <p class="score">{{ score }}</p>
+              }
+            </div>
+            <div class="actions">
+              @if (row.gone) {
+                <button app-button="quiet" size="small" (click)="drop(row)">
+                  {{ t().rooms.forget }}
+                </button>
+              } @else {
+                <button
+                  app-button="quiet"
+                  size="small"
+                  class="drop"
+                  [class.asking]="row.confirm.pending()"
+                  (click)="drop(row)"
+                >
+                  @if (row.mine) {
+                    {{ row.confirm.pending() ? t().rooms.closeConfirm : t().rooms.close }}
+                  } @else {
+                    {{ row.confirm.pending() ? t().rooms.leaveConfirm : t().rooms.leave }}
+                  }
+                </button>
+                @if (row.mine && row.waiting) {
+                  <button app-button="quiet" size="small" (click)="copy(row.room)">
+                    {{ copied() === row.room.roomId ? t().rooms.copied : t().rooms.copy }}
+                  </button>
+                }
+                <button app-button="secondary" size="small" class="enter" (click)="enter(row.room)">
+                  {{ t().rooms.enter }}
+                </button>
+              }
+            </div>
+            @if (failed() === row.room.roomId) {
+              <p class="failed" role="alert">{{ t().rooms.closeFailed }}</p>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <section class="empty">
+        <p class="lead">{{ t().rooms.empty }}</p>
+        <p>{{ t().rooms.emptyHint }}</p>
+      </section>
+    }
+  </main>
+</div>

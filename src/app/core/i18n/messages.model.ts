@@ -3,7 +3,7 @@ import type { RejectionReason as CrackRejection } from '@crack/core';
 import type { PlayMode } from '@preferences';
 import type { FleetProblem, ShipId, RejectionReason as FleetRejection } from '@fleet/core';
 import type { RejectionReason } from '@super3t/core';
-import type { AccountMessages } from './account-messages.model';
+import type { SectionMessages } from './section-messages.model';
 
 export type Lang = 'es' | 'en';
 
@@ -11,7 +11,7 @@ export type Lang = 'es' | 'en';
  * Every user-facing string. Both languages implement the whole interface. Board and cell numbers
  * arrive as shown to players (1–9); `who` is a player's name or symbol.
  */
-export interface Messages {
+export interface Messages extends SectionMessages {
   readonly langName: string;
   /** Words for the flap row: `free` and `wins` take 5 tiles, `draw` the whole row of 7. */
   readonly flap: { readonly free: string; readonly wins: string; readonly draw: string };
@@ -434,7 +434,6 @@ export interface Messages {
     /** One line per game; a game added to the catalog needs one in every language. */
     readonly blurbs: Readonly<Record<GameId, string>>;
   };
-  readonly account: AccountMessages;
   /** The screen every start lands on: the next trip (a game to resume or start) and every game. */
   readonly launcher: {
     /** The next trip's region. */
@@ -446,8 +445,6 @@ export interface Messages {
     readonly over: string;
     /** The series so far: a person's wins, the other side's, the draws. */
     readonly score: (first: number, second: number, draws: number) => string;
-    /** A room this device holds a seat in, to go back to. */
-    readonly room: (game: string) => string;
     /** The moving tape behind the games: the hall's announcement before the games' names. */
     readonly departures: string;
     /** The other language, offered from the launcher's head. */

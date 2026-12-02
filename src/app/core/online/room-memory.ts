@@ -41,6 +41,13 @@ export class RoomMemory {
     this.write({ ...kept, [roomId]: credentials });
   }
 
+  /** Forgets `roomId` and its seat on this device (leaving it for good, or a room gone). */
+  forget(roomId: string): void {
+    const kept = { ...this.read() };
+    delete kept[roomId];
+    this.write(kept);
+  }
+
   /** Marks the seat in `roomId` as left, or taken back; nothing when this device holds none. */
   setLeft(roomId: string, left: boolean): void {
     const saved = this.get(roomId);

@@ -64,16 +64,6 @@
 }
 
 /*
- * Narrow screens: the room button in the masthead says it all (its dot, and its popover, opened by
- * itself while the rival is to be invited); the page does not repeat the room's notes under the score.
- */
-@media (max-width: 47.99rem), (max-aspect-ratio: 1249 / 1000) {
-  .controls app-online-panel {
-    display: none;
-  }
-}
-
-/*
  * Upright phones up to the common tall ones: what surrounds the board tightens (half the gaps and
  * the page's block padding, departure tiles a step smaller), so the board at full width still fits
  * the screen on most phones, and on short ones the page scrolls less.
@@ -312,45 +302,39 @@
 }
 
 /*
- * Focus mode: the game alone. The masthead (and the games' menu and chat buttons that float from
- * it and the controls) fades while its row closes, so the departure board, the board and the score
- * rise into the room in one movement; the library folds away on wide screens. A quiet corner
- * button is the way back. No transform on the masthead: it would hold the floating buttons.
+ * Focus mode: the game alone. The masthead (with the games' menu and chat buttons that float from
+ * it and the controls) goes, and the library on wide screens; the move between the two layouts is
+ * one view transition (`GameFocus`), in which these parts glide by name. A quiet corner button is
+ * the way back.
  */
-.masthead {
-  max-height: 7rem;
-  transition:
-    max-height var(--duration-frame) var(--ease-out),
-    margin var(--duration-frame) var(--ease-out),
-    opacity var(--duration-quick) var(--ease-out),
-    visibility 0s linear;
+:host-context(.focus-shift) .departures {
+  view-transition-name: focus-departures;
 }
 
-app-online-chat {
-  transition:
-    opacity var(--duration-quick) var(--ease-out),
-    visibility 0s linear;
+:host-context(.focus-shift) .arena {
+  view-transition-name: focus-arena;
 }
 
-.game.focus .masthead {
-  max-height: 0;
-  /* Its row's gap closes with it. */
-  margin-bottom: calc(-1 * var(--focus-gap, var(--spacing-stack)));
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    max-height var(--duration-frame) var(--ease-out),
-    margin var(--duration-frame) var(--ease-out),
-    opacity var(--duration-quick) var(--ease-out),
-    visibility 0s linear var(--duration-frame);
+:host-context(.focus-shift) .controls {
+  view-transition-name: focus-controls;
 }
 
+:host-context(.focus-shift) .masthead {
+  view-transition-name: focus-masthead;
+}
+
+:host-context(.focus-shift) .focus-exit {
+  view-transition-name: focus-exit;
+}
+
+/* The transition draws the move: the library's own width easing would only blur its snapshots. */
+:host-context(.focus-shift) .game {
+  transition: none;
+}
+
+.game.focus .masthead,
 .game.focus app-online-chat {
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration-quick) var(--ease-out),
-    visibility 0s linear var(--duration-quick);
+  display: none;
 }
 
 /*
@@ -367,12 +351,6 @@ app-online-chat {
   .game.focus {
     min-height: 100dvh;
     align-content: center;
-  }
-}
-
-@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
-  .game {
-    --focus-gap: var(--spacing-stack-loose);
   }
 }
 
@@ -404,7 +382,6 @@ app-online-chat {
   color: var(--color-fg);
   box-shadow: var(--shadow-panel);
   cursor: pointer;
-  animation: focus-exit-in var(--duration-frame) var(--ease-out) var(--duration-quick) backwards;
 }
 
 @media (hover: hover) {
@@ -429,20 +406,4 @@ app-online-chat {
   border-radius: var(--radius-pill);
   background: var(--color-accent);
   box-shadow: 0 0 0 var(--border-line) var(--color-surface-panel);
-}
-
-@keyframes focus-exit-in {
-  from {
-    opacity: 0;
-    scale: 0.8;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :host-context(:root:not([data-motion='full'])) .masthead,
-  :host-context(:root:not([data-motion='full'])) app-online-chat,
-  :host-context(:root:not([data-motion='full'])) .focus-exit {
-    transition: none;
-    animation: none;
-  }
 }

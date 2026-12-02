@@ -3,7 +3,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Translator } from '@i18n';
 import { GAME_PREVIEWS } from '@library';
-import type { RememberedRoom } from '@online';
 import { Button, SplitFlap } from '@ui';
 import type { Trip } from '../launcher.model';
 
@@ -23,8 +22,8 @@ export class NextTrip {
   protected readonly t = inject(Translator).t;
 
   readonly trip = input.required<Trip>();
-  /** The latest room this device holds a seat in, if any. */
-  readonly room = input<RememberedRoom | null>(null);
+  /** How many rooms this device holds a seat in: a way to them beside the trip's action. */
+  readonly rooms = input(0);
 
   private readonly previews = inject(GAME_PREVIEWS);
   /** The game's scene from the library, framed square. */
@@ -76,10 +75,5 @@ export class NextTrip {
       : trip.status === 'playing'
         ? this.t().library.playing
         : null;
-  });
-
-  protected readonly roomLink = computed(() => {
-    const room = this.room();
-    return room ? ['/', room.gameId, 'online', room.roomId] : null;
   });
 }
