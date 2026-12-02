@@ -84,6 +84,15 @@ export interface GameRoomState {
   readonly you: Seat;
 }
 
+/**
+ * A room as the list of a device's rooms shows it: the state without the game's moves, for the
+ * seat whose token asked.
+ */
+export type GameRoomSummary = Omit<GameRoomState, 'type' | 'moves' | 'revision'>;
+
+/** The header a seat's token travels in when a request is not a socket's (summary, closing). */
+export const ROOM_TOKEN_HEADER = 'X-Room-Token';
+
 /** Why the server refused a move. */
 export type MoveRefusal =
   | 'waiting' /* the guest has not joined yet */
