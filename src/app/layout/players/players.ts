@@ -1,7 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import type { Player } from '@tictac';
 import { Translator } from '@i18n';
-import { LevelBars, SplitFlap } from '@ui';
+import { glyphOf, LevelBars, SplitFlap } from '@ui';
 import { COMPUTER_LEVELS, gameById } from '@catalog';
 import { Preferences } from '@preferences';
 import { type Participant, ACTIVE_GAME } from '@match';
@@ -9,7 +8,6 @@ import { Account } from '@account';
 import { playerLabel } from '../participant-name';
 import type { PlayerCard, PlayerMarks, PlayerStat } from './players.model';
 
-const glyph = (player: Player): 'x' | 'o' => (player === 'X' ? 'x' : 'o');
 /** Two flap digits, capped at 99. */
 const digits = (value: number): string[] => [...String(Math.min(value, 99)).padStart(2, '0')];
 
@@ -98,7 +96,7 @@ export class Players {
     const me = this.account.me();
     const accountSide = this.accountSide();
     const player = (participant: Participant): PlayerCard => {
-      const symbol = glyph(this.store.symbolOf(participant));
+      const symbol = glyphOf(this.store.symbolOf(participant));
       const isAccount = me !== null && participant === accountSide;
       return {
         // The account's player goes by its alias.

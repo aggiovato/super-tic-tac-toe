@@ -1,23 +1,24 @@
-<section class="departures" aria-labelledby="crack-status-heading">
-  <h2 id="crack-status-heading" class="sr-only">{{ t().departureLabel }}</h2>
-  <div class="row text-flap" [style.--tiles]="tiles().length + (clue() ? 3.4 : 0)">
-    <app-departure-board [tiles]="tiles()" [label]="why()" />
-    <!-- The last ticket's punches beside its digits, drawn as on the stub: its words are the
-         sentence's. -->
-    @if (clue(); as clue) {
-      <span class="clue" aria-hidden="true">
-        <span class="plate">
-          <span class="count">{{ clue.seats }}</span>
-          <app-crack-punch class="punch" kind="seat" />
-        </span>
-        <span class="plate">
-          <span class="count">{{ clue.coaches }}</span>
-          <app-crack-punch class="punch" kind="coach" />
-        </span>
+<app-game-status
+  [tiles]="tiles()"
+  [label]="why()"
+  [why]="why()"
+  [refused]="!!store.lastRejection()"
+  [announce]="why()"
+  [fit]="true"
+  [besideTiles]="clue() ? 3.4 : 0"
+>
+  <!-- The last ticket's punches beside its digits, drawn as on the stub: its words are the
+       sentence's. -->
+  @if (clue(); as clue) {
+    <span beside class="clue" aria-hidden="true">
+      <span class="plate">
+        <span class="count">{{ clue.seats }}</span>
+        <app-crack-punch class="punch" kind="seat" />
       </span>
-    }
-  </div>
-  <p class="why" [class.refused]="store.lastRejection()">{{ why() }}</p>
-</section>
-
-<p class="sr-only" role="status">{{ why() }}</p>
+      <span class="plate">
+        <span class="count">{{ clue.coaches }}</span>
+        <app-crack-punch class="punch" kind="coach" />
+      </span>
+    </span>
+  }
+</app-game-status>

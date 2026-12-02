@@ -1,0 +1,10 @@
+<section class="departures" [attr.aria-labelledby]="headingId">
+  <h2 [id]="headingId" class="sr-only">{{ t().departureLabel }}</h2>
+  <div class="row text-flap" [class.fit]="fit()" [style.--tiles]="tiles().length + besideTiles()">
+    <app-departure-board [tiles]="tiles()" [label]="label()" />
+    <ng-content select="[beside]" />
+  </div>
+  <p class="why" [class.refused]="refused()">{{ why() }}</p>
+</section>
+
+<p class="sr-only" role="status">{{ announce() }}</p>

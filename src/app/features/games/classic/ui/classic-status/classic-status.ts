@@ -1,19 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
 import { ClassicStore } from '@classic/state';
 import { Translator } from '@i18n';
-import { DepartureBoard, type FlapTile } from '@ui';
+import { type FlapTile, flapWord, glyphOf, RESULT_STEPS } from '@ui';
 import type { Participant } from '@match';
 import { Preferences } from '@preferences';
-import { participantName } from '@layout';
+import { participantName, GameStatus } from '@layout';
 import type { Player } from '@tictac';
 
 const WORD_LENGTH = 5;
-/** The result cascades through more characters than an ordinary turn. */
-const RESULT_STEPS = 14;
 
-const glyph = (player: Player): string => (player === 'X' ? 'x' : 'o');
+/** A word padded to the row's width, plain unless `accent`. */
 const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH): FlapTile[] =>
-  [...text.padEnd(length).slice(0, length)].map((char) => ({ char, accent, steps }));
+  flapWord(text, { accent, steps, length });
 
 /**
  * The classic game's status: a departure row (who plays, or the result), one sentence on the last
@@ -21,9 +19,8 @@ const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH
  */
 @Component({
   selector: 'app-classic-status',
-  imports: [DepartureBoard],
+  imports: [GameStatus],
   templateUrl: './classic-status.html',
-  styleUrl: './classic-status.css',
 })
 export class ClassicStatus {
   protected readonly store = inject(ClassicStore);
@@ -49,7 +46,7 @@ export class ClassicStatus {
     const flap = this.t().flap;
     if (status.kind === 'won') {
       return [
-        { char: glyph(status.winner), accent: true, steps: RESULT_STEPS },
+        { char: glyphOf(status.winner), accent: true, steps: RESULT_STEPS },
         { char: ' ', accent: false },
         ...word(flap.wins, true, RESULT_STEPS),
       ];
@@ -59,7 +56,7 @@ export class ClassicStatus {
       return word(flap.draw, false, RESULT_STEPS, WORD_LENGTH + 2);
     }
     return [
-      { char: glyph(turn), accent: false },
+      { char: glyphOf(turn), accent: false },
       { char: '→', accent: false },
       ...word(this.t().classic.flapTurn, true),
     ];

@@ -1,28 +1,7 @@
-:host {
-  container-type: inline-size;
-  display: block;
-}
-
 /*
- * The row always keeps the height of full-size tiles (a tile is 1.18em tall), so a change of
- * announcement never moves the sentence or the roll below. Past what the column holds at the flap
- * size (five digits and the clue plate), the tiles shrink to fit, centred in the row's full height.
+ * The clue plate beside the last ticket's digits: its counts and punches, shrinking with the tiles
+ * (`--row-size`, set by the status row).
  */
-.row {
-  /* Tiles shrink together with the clue plate beside them: the row's width in tiles is set here. */
-  --row-size: min(var(--text-flap), calc(100cqw / (var(--tiles) * 0.86)));
-
-  display: flex;
-  align-items: center;
-  gap: calc(var(--row-size) * 0.3);
-  height: calc(var(--text-flap) * 1.18);
-}
-
-app-departure-board {
-  font-size: var(--row-size);
-}
-
-/* Two flaps of the row's size, each a count and the punch it counts, cut through to the ground. */
 .clue {
   display: flex;
   gap: calc(var(--row-size) * 0.08);

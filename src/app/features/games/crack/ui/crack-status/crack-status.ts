@@ -2,16 +2,12 @@ import { Component, computed, inject } from '@angular/core';
 import { BREAKER, type Clue, guessesLeft, type Player, SETTER } from '@crack/core';
 import { CrackStore } from '@crack/state';
 import { Translator } from '@i18n';
-import { playerLabel } from '@layout';
+import { playerLabel, GameStatus } from '@layout';
 import { Preferences } from '@preferences';
-import { DepartureBoard, type FlapTile } from '@ui';
+import { type FlapTile, flapWord, RESULT_STEPS } from '@ui';
 import { CrackPunch } from '../crack-punch/crack-punch';
 
-/** The result cascades through more characters than an ordinary announcement. */
-const RESULT_STEPS = 14;
-
-const word = (text: string, extra: Partial<FlapTile> = {}): FlapTile[] =>
-  [...text].map((char) => ({ char, accent: false, ...extra }));
+const word = flapWord;
 
 /**
  * Code Crack's status: a departure row announcing the last ticket's digits, or the phase, or the
@@ -20,7 +16,7 @@ const word = (text: string, extra: Partial<FlapTile> = {}): FlapTile[] =>
  */
 @Component({
   selector: 'app-crack-status',
-  imports: [CrackPunch, DepartureBoard],
+  imports: [GameStatus, CrackPunch],
   templateUrl: './crack-status.html',
   styleUrl: './crack-status.css',
 })
