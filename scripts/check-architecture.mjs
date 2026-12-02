@@ -57,6 +57,7 @@ const gameLayers = (game) => ({
     '@library',
     '@history',
     '@online',
+    '@games',
     layer(game, 'core'),
     layer(game, 'challenge'),
     layer(game, 'session'),
@@ -106,6 +107,8 @@ export const DEPENDS = {
   '@account': ['@protocol', '@catalog', '@storage', '@i18n', '@ui'],
   // The account's own pages: the profile (/account) and opening an emailed link.
   '@profile': ['@account', '@protocol', '@catalog', '@i18n', '@ui'],
+  // What every game's UI shares that needs the match, the room and the history: its routes.
+  '@games': ['@catalog', '@match', '@online', '@history'],
   // This device's rooms (/rooms): enter, share, leave or close each.
   '@rooms': ['@online', '@protocol', '@catalog', '@i18n', '@ui', '@layout', '@library'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.
