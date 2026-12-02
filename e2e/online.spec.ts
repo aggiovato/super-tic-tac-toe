@@ -192,7 +192,9 @@ test('the history opens over a room; coming back to a room left asks first, leav
   await listed.getByRole('button', { name: 'Delete' }).click();
   await listed.getByRole('button', { name: 'Delete? Press again' }).click();
   await expect(host.page.getByText('You have no open rooms.')).toBeVisible();
-  await expect(online(guest.page)).toContainText(/expired|gone/i);
+  // Coming back, the guest's seat is refused: the room is asked, and says it is gone.
+  await guest.page.reload();
+  await expect(online(guest.page)).toContainText('The room expired.');
 
   await host.context.close();
   await guest.context.close();

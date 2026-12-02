@@ -260,9 +260,24 @@ export class OnlineRoom extends RemoteSeat {
       },
       message: (message) => this.receive(message),
       expired: () => this.problem.set('expired'),
+      // A refused socket says nothing of why: the room is asked whether it still exists, so a room
+      // closed or expired unheard (a dropped network, a sleeping phone) says so instead of retrying.
+      dropped: () => void this.checkGone(roomId, token),
     });
     this.socket.set(socket);
     socket.connect();
+  }
+
+  /** Stops trying a room that no longer exists, saying it expired; out of reach, keeps trying. */
+  private async checkGone(roomId: string, token: string): Promise<void> {
+    try {
+      if ((await this.api.summary(roomId, token)) === null && this.roomId() === roomId) {
+        this.socket()?.close();
+        this.problem.set('expired');
+      }
+    } catch {
+      // The server cannot be reached either: the socket keeps retrying.
+    }
   }
 
   private receive(message: ServerMessage): void {
