@@ -98,6 +98,24 @@
   }
 
   /*
+   * Focus mode on or off (`focus-shift` on the root, for that transition only): the departure
+   * board, the board and the score glide from where they were to where they go; what appears or
+   * goes (the masthead, the way back) fades; the rest of the page only cross-fades, no rise.
+   */
+  :root.focus-shift::view-transition-group(*) {
+    animation-duration: var(--duration-zoom);
+    animation-timing-function: var(--ease-out);
+  }
+
+  :root.focus-shift::view-transition-old(page) {
+    animation: focus-fade-out var(--duration-quick) var(--ease-out) both;
+  }
+
+  :root.focus-shift::view-transition-new(page) {
+    animation: focus-fade-in var(--duration-frame) var(--ease-out) both;
+  }
+
+  /*
    * The family's two feedback moments, shared by every game. Each board draws them on an overlay
    * of what closed or won: a `--border-emphasis` outline in the moment's colour with the
    * `--flash-halo` light around and inside it, starting at opacity 0.
@@ -160,6 +178,18 @@
 
   @keyframes page-out {
     to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes focus-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes focus-fade-in {
+    from {
       opacity: 0;
     }
   }
