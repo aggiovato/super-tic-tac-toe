@@ -1,12 +1,12 @@
 import { Component, inject, output, viewChild } from '@angular/core';
 import { Account, AccountAvatar } from '@account';
 import { Translator } from '@i18n';
-import { Button, Icon, Ticket } from '@ui';
+import { Button, Ticket, TicketHead } from '@ui';
 
 /** The avatar worn, large, on a centred ticket: its name under the tear and a way to change it. */
 @Component({
   selector: 'app-avatar-viewer',
-  imports: [AccountAvatar, Button, Icon, Ticket],
+  imports: [TicketHead, AccountAvatar, Button, Ticket],
   templateUrl: './avatar-viewer.html',
   styleUrl: './avatar-viewer.css',
 })

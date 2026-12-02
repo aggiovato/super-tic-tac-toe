@@ -1,4 +1,3 @@
-import { Location } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
@@ -16,7 +15,7 @@ import { AvatarPicker } from '../avatar-picker/avatar-picker';
 import { AvatarViewer } from '../avatar-viewer/avatar-viewer';
 import { Translator } from '@i18n';
 import { isAlias } from '@protocol';
-import { Backdrop, Button, Icon, SplitFlap } from '@ui';
+import { Backdrop, Button, Icon, SplitFlap, flapDigits, injectBack } from '@ui';
 
 /**
  * The profile (`/account`), the season pass: the alias on its own ticket with the month it joined
@@ -47,31 +46,15 @@ export class ProfilePage {
   protected readonly t = this.translator.t;
   protected readonly account = inject(Account);
   private readonly router = inject(Router);
-  private readonly location = inject(Location);
-
-  /**
-   * Back to the screen the pass was opened from (a game, the launcher); opened straight from an
-   * address, with nothing of the app behind it, to the launcher.
-   */
-  protected back(): void {
-    const state = this.location.getState() as { navigationId?: number } | null;
-    if ((state?.navigationId ?? 1) > 1) {
-      this.location.back();
-    } else {
-      void this.router.navigate(['/']);
-    }
-  }
+  /** Back to the screen the pass was opened from (a game, the launcher), or to the launcher. */
+  protected readonly back = injectBack();
 
   /** The alias in split-flap tiles, as the departure board would spell it. */
   protected readonly flaps = computed(() => [...(this.account.me()?.alias.toUpperCase() ?? '')]);
   protected readonly since = computed(() => {
     const me = this.account.me();
     if (!me) return '';
-    const month = new Intl.DateTimeFormat(this.translator.lang(), {
-      month: 'short',
-      year: 'numeric',
-    });
-    return this.t().account.since(month.format(me.createdAt));
+    return this.t().account.since(this.translator.monthYear(me.createdAt));
   });
 
   private readonly api = inject(AccountApi);
@@ -127,7 +110,7 @@ export class ProfilePage {
     const words = this.t().account.stats;
     // Until the season arrives the flaps stay blank, then turn to its figures.
     const ready = this.stats.value() !== undefined;
-    const digits = (n: number) => (ready ? [...String(n).padStart(2, '0')] : [' ', ' ']);
+    const digits = (n: number) => (ready ? flapDigits(n, 2, Infinity) : [' ', ' ']);
     return {
       played,
       verified,

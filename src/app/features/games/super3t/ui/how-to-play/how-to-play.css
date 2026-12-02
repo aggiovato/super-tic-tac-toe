@@ -1,31 +1,5 @@
 /* Super 3T's rules inside the shared ticket (`Ticket` in @kit): type and the mini-board drawings. */
 /* Focus lands on the title when the ticket opens (read first, no ring on a button nobody chose). */
-h2:focus-visible {
-  outline: none;
-}
-
-h2 {
-  font-size: var(--text-title);
-  line-height: var(--text-title--line-height);
-  font-weight: 600;
-  color: var(--color-fg-strong);
-}
-
-.intro {
-  margin-top: var(--spacing-stack-tight);
-  font-size: var(--text-caption);
-  line-height: 1.35;
-}
-
-.rules {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-stack);
-  margin: var(--spacing-stack) 0 var(--spacing-stack);
-  padding: 0;
-  list-style: none;
-}
-
 .rule {
   display: grid;
   /* Each rule sizes its own drawing: single boards sit beside their text, the pair takes more. */
@@ -66,6 +40,8 @@ h2 {
 }
 
 .mini {
+  background: none;
+  border-radius: 0;
   width: 2.9rem;
   height: 2.9rem;
   flex: none;

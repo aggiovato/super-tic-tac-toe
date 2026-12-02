@@ -3,17 +3,15 @@ import type { Player } from '@super3t/core';
 import { Translator } from '@i18n';
 import { Preferences } from '@preferences';
 import { Super3tStore, type Participant } from '@super3t/state';
-import { DepartureBoard, type FlapTile } from '@ui';
-import { participantName } from '@layout';
+import { type FlapTile, flapWord, glyphOf, RESULT_STEPS } from '@ui';
+import { participantName, GameStatus } from '@layout';
 
 const WORD_LENGTH = 5;
-/** The result cascades through more characters than an ordinary turn. */
-const RESULT_STEPS = 14;
 
 const other = (player: Player): Player => (player === 'X' ? 'O' : 'X');
-const glyph = (player: Player): string => (player === 'X' ? 'x' : 'o');
+/** A word padded to the row's width, plain unless `accent`. */
 const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH): FlapTile[] =>
-  [...text.padEnd(length).slice(0, length)].map((char) => ({ char, accent, steps }));
+  flapWord(text, { accent, steps, length });
 
 /**
  * What happens now: the departure row (who moves and where to, or the result), one sentence on
@@ -21,9 +19,8 @@ const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH
  */
 @Component({
   selector: 'app-departure-panel',
-  imports: [DepartureBoard],
+  imports: [GameStatus],
   templateUrl: './departure-panel.html',
-  styleUrl: './departure-panel.css',
 })
 export class DeparturePanel {
   protected readonly store = inject(Super3tStore);
@@ -50,7 +47,7 @@ export class DeparturePanel {
     const flap = this.t().flap;
     if (status.kind === 'won') {
       return [
-        { char: glyph(status.winner), accent: true, steps: RESULT_STEPS },
+        { char: glyphOf(status.winner), accent: true, steps: RESULT_STEPS },
         { char: ' ', accent: false },
         ...word(flap.wins, true, RESULT_STEPS),
       ];
@@ -61,7 +58,7 @@ export class DeparturePanel {
       return word(flap.draw, false, RESULT_STEPS, WORD_LENGTH + 2);
     }
     const head: FlapTile[] = [
-      { char: glyph(turn), accent: false },
+      { char: glyphOf(turn), accent: false },
       { char: '→', accent: false },
     ];
     if (target.kind === 'forced') {

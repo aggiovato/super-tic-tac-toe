@@ -1,4 +1,4 @@
-import { DOCUMENT, Location, NgComponentOutlet } from '@angular/common';
+import { DOCUMENT, NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Translator } from '@i18n';
@@ -6,7 +6,7 @@ import { TwoPress } from '@layout';
 import { GAME_PREVIEWS } from '@library';
 import { OnlineRooms, type RememberedRoom } from '@online';
 import type { GameRoomSummary } from '@protocol';
-import { Backdrop, Button } from '@ui';
+import { Backdrop, Button, injectBack } from '@ui';
 
 /** How a room stands, as the list reads it. */
 type Standing =
@@ -45,7 +45,8 @@ export class RoomsPage {
   protected readonly t = this.translator.t;
   private readonly rooms = inject(OnlineRooms);
   private readonly router = inject(Router);
-  private readonly location = inject(Location);
+  /** Back to where the list was opened from; with nothing behind, to the launcher. */
+  protected readonly back = injectBack();
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly previews = inject(GAME_PREVIEWS);
   /** The game's scene from the library, framed square (as the launcher's ticket). */
@@ -82,7 +83,7 @@ export class RoomsPage {
     return this.listed().map((room) => {
       const mine = room.seat === 0;
       const standing = standings?.get(room.roomId);
-      const when = this.ago(room.savedAt);
+      const when = this.translator.ago(room.savedAt);
       let confirm = this.confirms.get(room.roomId);
       if (!confirm) {
         confirm = new TwoPress();
@@ -164,26 +165,5 @@ export class RoomsPage {
     }
     this.confirms.delete(row.room.roomId);
     this.listed.set(this.rooms.mine());
-  }
-
-  /** Back to where the list was opened from; with nothing behind, to the launcher. */
-  protected back(): void {
-    const state = this.location.getState() as { navigationId?: number } | null;
-    if ((state?.navigationId ?? 1) > 1) {
-      this.location.back();
-    } else {
-      void this.router.navigate(['/']);
-    }
-  }
-
-  /** "hace 2 h", "hace 3 días": when this device last used the room. */
-  private ago(at: number): string {
-    const minutes = Math.round((Date.now() - at) / 60_000);
-    const format = new Intl.RelativeTimeFormat(this.translator.lang(), { numeric: 'auto' });
-    if (minutes < 60) return format.format(-minutes, 'minute');
-    const hours = Math.round(minutes / 60);
-    return hours < 24
-      ? format.format(-hours, 'hour')
-      : format.format(-Math.round(hours / 24), 'day');
   }
 }

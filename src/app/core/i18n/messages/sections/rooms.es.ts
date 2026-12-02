@@ -1,4 +1,4 @@
-import type { RoomsMessages } from '../rooms-messages.model';
+import type { RoomsMessages } from '../../sections/rooms.model';
 
 export const roomsEs: RoomsMessages = {
   title: 'Tus salas',

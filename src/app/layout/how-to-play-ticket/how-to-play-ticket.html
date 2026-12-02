@@ -1,0 +1,10 @@
+<app-ticket [centered]="true" [labelledBy]="titleId" (closed)="seen()">
+  <h2 class="how-title" [id]="titleId" tabindex="-1">{{ title() }}</h2>
+  <p class="intro">{{ intro() }}</p>
+  <ol class="rules">
+    <ng-content />
+  </ol>
+  <ng-content select="[after]" />
+  <button actions app-button="quiet" (click)="close()">{{ t().howToPlay.skip }}</button>
+  <button actions app-button="primary" (click)="close()">{{ t().howToPlay.play }}</button>
+</app-ticket>

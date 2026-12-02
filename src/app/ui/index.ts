@@ -6,6 +6,8 @@ export { Choice } from './choice/choice';
 export { ClosingMark } from './closing-mark/closing-mark';
 export { DepartureBoard } from './departure-board/departure-board';
 export type { FlapTile } from './departure-board/flap-tile.model';
+export { flapDigits, flapWord, glyphOf, RESULT_STEPS } from './departure-board/flap-words';
+export { injectBack } from './dom/back';
 export { ChoiceGroup } from './choice-group/choice-group';
 export type { ChoiceOption } from './choice-group/choice-option.model';
 export {
@@ -23,6 +25,7 @@ export { trackTear } from './dom/ticket-tear';
 export { Icon, type IconName } from './icon/icon';
 export { SplitFlap } from './split-flap/split-flap';
 export { Ticket } from './ticket/ticket';
+export { TicketHead } from './ticket-head/ticket-head';
 export { clampSegment, gridStrike, overshoot } from './strike-line/segment-geometry';
 export type { Segment } from './strike-line/segment.model';
 export { StrikeLine } from './strike-line/strike-line';

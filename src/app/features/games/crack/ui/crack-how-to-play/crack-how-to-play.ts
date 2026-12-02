@@ -1,7 +1,6 @@
+import { HowToPlayTicket } from '@layout';
 import { Component, inject, viewChild } from '@angular/core';
 import { Translator } from '@i18n';
-import { Preferences } from '@preferences';
-import { Button, Ticket } from '@ui';
 
 /**
  * How to play Code Crack: the shared departure ticket with four rules, each beside a small drawing
@@ -9,24 +8,15 @@ import { Button, Ticket } from '@ui';
  */
 @Component({
   selector: 'app-crack-how-to-play',
-  imports: [Button, Ticket],
+  imports: [HowToPlayTicket],
   templateUrl: './crack-how-to-play.html',
   styleUrl: './crack-how-to-play.css',
 })
 export class CrackHowToPlay {
   protected readonly t = inject(Translator).t;
-  private readonly preferences = inject(Preferences);
-  private readonly ticket = viewChild.required(Ticket);
+  private readonly ticket = viewChild.required(HowToPlayTicket);
 
   open(): void {
     this.ticket().open();
-  }
-
-  protected dismiss(): void {
-    this.ticket().close();
-  }
-
-  protected onClose(): void {
-    this.preferences.markTutorialSeen('crack');
   }
 }

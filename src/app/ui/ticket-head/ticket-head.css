@@ -1,0 +1,49 @@
+/*
+ * The stub: a grip centred over the title row (the title in title type, Chalk; the close cross at
+ * its end), reaching the ticket's edges and torn off from the body along a dashed Raven Lift line.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--spacing-stack-loose)) calc(-1 * var(--ticket-pad)) var(--spacing-stack);
+  padding: var(--spacing-stack-tight) var(--ticket-pad) var(--spacing-stack);
+  border-bottom: var(--border-line) dashed var(--color-surface-raised);
+}
+
+/* Over a body that scrolls: it stays at the top, on the panel's colour. */
+:host(.sticky) {
+  position: sticky;
+  top: calc(-1 * var(--spacing-stack-loose));
+  z-index: 1;
+  margin-bottom: 0;
+  background: var(--color-surface-panel);
+}
+
+.grip {
+  align-self: center;
+  width: 2.5rem;
+  height: 0.3rem;
+  margin-bottom: var(--spacing-stack-tight);
+  border-radius: var(--radius-pill);
+  background: var(--color-line);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-stack);
+  margin-inline-end: calc(-1 * var(--spacing-stack-tight));
+}
+
+h2 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+}
+
+h2:focus {
+  outline: none;
+}

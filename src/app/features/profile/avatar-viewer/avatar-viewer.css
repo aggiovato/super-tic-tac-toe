@@ -3,43 +3,6 @@
   --ticket-pad: 1.25rem;
 }
 
-.head {
-  display: flex;
-  flex-direction: column;
-  margin: calc(-1 * var(--spacing-stack-loose)) calc(-1 * var(--ticket-pad)) var(--spacing-stack);
-  padding: var(--spacing-stack-tight) var(--ticket-pad) var(--spacing-stack);
-  border-bottom: var(--border-line) dashed var(--color-surface-raised);
-}
-
-.grip {
-  align-self: center;
-  width: 2.5rem;
-  height: 0.3rem;
-  margin-bottom: var(--spacing-stack-tight);
-  border-radius: var(--radius-pill);
-  background: var(--color-line);
-}
-
-.title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-stack);
-  margin-inline-end: calc(-1 * var(--spacing-stack-tight));
-}
-
-h2 {
-  margin: 0;
-  color: var(--color-fg-strong);
-  font-size: var(--text-title);
-  font-weight: 600;
-  line-height: var(--text-title--line-height);
-}
-
-h2:focus {
-  outline: none;
-}
-
 .large {
   display: block;
   width: min(100%, 22rem);

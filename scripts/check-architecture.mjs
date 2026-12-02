@@ -57,6 +57,7 @@ const gameLayers = (game) => ({
     '@library',
     '@history',
     '@online',
+    '@games',
     layer(game, 'core'),
     layer(game, 'challenge'),
     layer(game, 'session'),
@@ -73,19 +74,20 @@ export const DEPENDS = {
   '@protocol': ['@catalog'],
   ...Object.assign({}, ...Object.keys(GAMES).map(gameLayers)),
   // src/app/core: app-wide infrastructure.
-  '@preferences': ['@catalog'],
+  '@preferences': ['@device', '@catalog'],
   '@storage': ['@catalog', '@preferences'],
   // Every game's copy lives here for now, so it reads each engine's types (rejection reasons).
-  '@i18n': ['@catalog', '@protocol', '@preferences', ...GAME_CORES],
+  '@i18n': ['@device', '@catalog', '@protocol', '@preferences', ...GAME_CORES],
   '@match': ['@tictac', '@catalog', '@preferences', '@storage'],
   // The Worker's messages: plain types, so a Worker imports nothing else of @match.
   '@match/worker': ['@tictac', '@catalog'],
   // Online play: the route's room behind the match's remote seat, and its panel.
-  '@online': ['@catalog', '@protocol', '@match', '@i18n', '@ui'],
+  '@online': ['@device', '@catalog', '@protocol', '@match', '@i18n', '@ui'],
   '@pwa': ['@match', '@i18n', '@ui'],
   // src/app: layout, shared UI and features.
   '@ui': ['@tictac', '@preferences'],
   '@layout': [
+    '@device',
     '@tictac',
     '@catalog',
     '@match',
@@ -101,11 +103,15 @@ export const DEPENDS = {
   ],
   '@library': ['@catalog', '@match', '@preferences', '@i18n', '@ui'],
   '@history': ['@catalog', '@storage', '@preferences', '@i18n', '@ui', '@layout', '@pwa'],
+  // What this device keeps between visits: no dependencies, below every block that remembers.
+  '@device': [],
   // The player's account: the session, the accounts' API (passkeys, email links), the sign-in ticket.
   // It also brings this device's finished games to the account (`@storage`).
-  '@account': ['@protocol', '@catalog', '@storage', '@i18n', '@ui'],
+  '@account': ['@device', '@protocol', '@catalog', '@storage', '@i18n', '@ui'],
   // The account's own pages: the profile (/account) and opening an emailed link.
   '@profile': ['@account', '@protocol', '@catalog', '@i18n', '@ui'],
+  // What every game's UI shares that needs the match, the room and the history: its routes.
+  '@games': ['@catalog', '@match', '@online', '@history'],
   // This device's rooms (/rooms): enter, share, leave or close each.
   '@rooms': ['@online', '@protocol', '@catalog', '@i18n', '@ui', '@layout', '@library'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.

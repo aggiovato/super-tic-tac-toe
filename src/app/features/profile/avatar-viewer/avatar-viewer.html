@@ -1,14 +1,11 @@
 @let avatar = account.me()?.avatar ?? 'neutral';
 <app-ticket labelledBy="avatar-viewer-title" [centered]="true" [dismissable]="true">
-  <header class="head">
-    <span class="grip" aria-hidden="true"></span>
-    <div class="title-row">
-      <h2 id="avatar-viewer-title" tabindex="-1">{{ t().account.avatars[avatar] }}</h2>
-      <button app-button="quiet" [attr.aria-label]="t().account.close" (click)="close()">
-        <app-icon name="close" />
-      </button>
-    </div>
-  </header>
+  <app-ticket-head
+    titleId="avatar-viewer-title"
+    [title]="t().account.avatars[avatar]"
+    [closeLabel]="t().account.close"
+    (closeAsked)="close()"
+  />
   <app-account-avatar class="large" [avatar]="avatar" />
   <div actions class="actions">
     <button app-button="secondary" (click)="changeIt()">{{ t().account.changeAvatar }}</button>

@@ -2,18 +2,16 @@ import { Component, computed, inject } from '@angular/core';
 import type { Player } from '@dots/core';
 import { DotsStore } from '@dots/state';
 import { Translator } from '@i18n';
-import { DepartureBoard, type FlapTile } from '@ui';
+import { type FlapTile, flapWord, glyphOf, RESULT_STEPS } from '@ui';
 import type { Participant } from '@match';
 import { Preferences } from '@preferences';
-import { participantName } from '@layout';
+import { participantName, GameStatus } from '@layout';
 
 const WORD_LENGTH = 5;
-/** The result cascades through more characters than an ordinary turn. */
-const RESULT_STEPS = 14;
 
-const glyph = (player: Player): string => (player === 'X' ? 'x' : 'o');
+/** A word padded to the row's width, plain unless `accent`. */
 const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH): FlapTile[] =>
-  [...text.padEnd(length).slice(0, length)].map((char) => ({ char, accent, steps }));
+  flapWord(text, { accent, steps, length });
 
 /**
  * The Dots and Boxes status: a departure row (who draws next, in their ink, or the result), one
@@ -22,9 +20,8 @@ const word = (text: string, accent = false, steps?: number, length = WORD_LENGTH
  */
 @Component({
   selector: 'app-dots-status',
-  imports: [DepartureBoard],
+  imports: [GameStatus],
   templateUrl: './dots-status.html',
-  styleUrl: './dots-status.css',
 })
 export class DotsStatus {
   protected readonly store = inject(DotsStore);
@@ -50,7 +47,7 @@ export class DotsStatus {
     if (status.kind === 'won') {
       // The win in Apricot, as on the board and in Super 3T.
       return [
-        { char: glyph(status.winner), accent: true, steps: RESULT_STEPS },
+        { char: glyphOf(status.winner), accent: true, steps: RESULT_STEPS },
         { char: ' ', accent: false },
         ...word(flap.wins, true, RESULT_STEPS),
       ];
@@ -61,7 +58,7 @@ export class DotsStatus {
     }
     // Who draws next, in their ink (the boxes are on the players' cards); every free line is
     // where they may draw, as every free cell in the classic game.
-    const ink = glyph(turn) as 'x' | 'o';
+    const ink = glyphOf(turn);
     const last = this.store.lastLine();
     const again = last !== null && last.closed > 0 && last.mover === turn;
     return [

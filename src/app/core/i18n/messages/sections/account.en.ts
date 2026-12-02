@@ -1,4 +1,4 @@
-import type { AccountMessages } from '../account-messages.model';
+import type { AccountMessages } from '../../sections/account.model';
 
 export const accountEn: AccountMessages = {
   title: 'Your account',

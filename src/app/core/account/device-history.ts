@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DeviceStore } from '@device';
 import { Injectable, inject } from '@angular/core';
 import { GAME_ID_LIST } from '@catalog';
 import { IMPORT_BATCH, type ImportedGame } from '@protocol';
@@ -63,7 +63,7 @@ export function importedGameOf(record: GameRecord): ImportedGame | null {
 export class DeviceHistory {
   private readonly api = inject(AccountApi);
   private readonly repository = inject(GameRepository);
-  private readonly storage = inject(DOCUMENT).defaultView?.localStorage ?? null;
+  private readonly device = inject(DeviceStore);
   private syncing: Promise<number | null> | null = null;
 
   /** This device's guest games the account has not taken, oldest first. */
@@ -97,13 +97,13 @@ export class DeviceHistory {
       }
       imported += answer.value.imported;
       const newest = batch[batch.length - 1]?.finishedAt ?? 0;
-      this.storage?.setItem(`super3t.imported.${kind}.${userId}`, String(newest));
+      this.device.write(`super3t.imported.${kind}.${userId}`, String(newest));
     }
     return imported;
   }
 
   private mark(kind: 'guest' | 'own', userId: string): number {
-    return Number(this.storage?.getItem(`super3t.imported.${kind}.${userId}`) ?? 0);
+    return Number(this.device.read(`super3t.imported.${kind}.${userId}`) ?? 0);
   }
 
   /** The finished games of `owner` after `since`, oldest first. */

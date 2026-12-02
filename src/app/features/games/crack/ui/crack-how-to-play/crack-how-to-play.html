@@ -1,40 +1,38 @@
-<app-ticket [centered]="true" labelledBy="crack-how-to-play-title" (closed)="onClose()">
-  <h2 id="crack-how-to-play-title" tabindex="-1">{{ t().crack.howToPlay.title }}</h2>
-  <p class="intro">{{ t().crack.howToPlay.intro }}</p>
-  <ol class="rules">
-    <li class="rule">
-      <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
-        <rect class="flap" x="3" y="9" width="7" height="12" rx="1" />
-        <rect class="flap" x="11.5" y="9" width="7" height="12" rx="1" />
-        <rect class="flap" x="20" y="9" width="7" height="12" rx="1" />
-        <path class="split" d="M3 15 h24" />
-      </svg>
-      <p>{{ t().crack.howToPlay.set }}</p>
-    </li>
-    <li class="rule">
-      <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
-        <rect class="stub" x="4" y="7" width="22" height="16" rx="2" />
-        <circle class="hole" cx="15" cy="15" r="4.5" />
-      </svg>
-      <p>{{ t().crack.howToPlay.seat }}</p>
-    </li>
-    <li class="rule">
-      <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
-        <rect class="stub" x="4" y="7" width="22" height="16" rx="2" />
-        <path class="notch" d="M10.4 11.4 H19.6 L15 19.2 Z" />
-      </svg>
-      <p>{{ t().crack.howToPlay.coach }}</p>
-    </li>
-    <li class="rule">
-      <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
-        <rect class="flap" x="3" y="9" width="7" height="12" rx="1" />
-        <rect class="flap" x="11.5" y="9" width="7" height="12" rx="1" />
-        <rect class="flap" x="20" y="9" width="7" height="12" rx="1" />
-        <path class="win" d="M5 15 l1.8 1.8 3-3.6 M13.5 15 l1.8 1.8 3-3.6 M22 15 l1.8 1.8 3-3.6" />
-      </svg>
-      <p>{{ t().crack.howToPlay.win }}</p>
-    </li>
-  </ol>
-  <button actions app-button="quiet" (click)="dismiss()">{{ t().howToPlay.skip }}</button>
-  <button actions app-button="primary" (click)="dismiss()">{{ t().howToPlay.play }}</button>
-</app-ticket>
+<app-how-to-play-ticket
+  gameId="crack"
+  [title]="t().crack.howToPlay.title"
+  [intro]="t().crack.howToPlay.intro"
+>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="flap" x="3" y="9" width="7" height="12" rx="1" />
+      <rect class="flap" x="11.5" y="9" width="7" height="12" rx="1" />
+      <rect class="flap" x="20" y="9" width="7" height="12" rx="1" />
+      <path class="split" d="M3 15 h24" />
+    </svg>
+    <p>{{ t().crack.howToPlay.set }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="stub" x="4" y="7" width="22" height="16" rx="2" />
+      <circle class="hole" cx="15" cy="15" r="4.5" />
+    </svg>
+    <p>{{ t().crack.howToPlay.seat }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="stub" x="4" y="7" width="22" height="16" rx="2" />
+      <path class="notch" d="M10.4 11.4 H19.6 L15 19.2 Z" />
+    </svg>
+    <p>{{ t().crack.howToPlay.coach }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="flap" x="3" y="9" width="7" height="12" rx="1" />
+      <rect class="flap" x="11.5" y="9" width="7" height="12" rx="1" />
+      <rect class="flap" x="20" y="9" width="7" height="12" rx="1" />
+      <path class="win" d="M5 15 l1.8 1.8 3-3.6 M13.5 15 l1.8 1.8 3-3.6 M22 15 l1.8 1.8 3-3.6" />
+    </svg>
+    <p>{{ t().crack.howToPlay.win }}</p>
+  </li>
+</app-how-to-play-ticket>

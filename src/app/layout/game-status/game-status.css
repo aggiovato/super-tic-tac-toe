@@ -1,0 +1,50 @@
+/*
+ * The status: the departure row over one sentence. The sentence keeps two lines in its own line
+ * height (so a phone's larger text keeps them too) and grows past them rather than running under
+ * what follows; a refused move's reads in Chalk.
+ */
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.departures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-tight);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+/*
+ * Fitted (long announcements): the row always keeps the height of full-size tiles (a tile is 1.18em
+ * tall), so a change of announcement never moves what is below. Past what the column holds at the
+ * flap size, the tiles (and what sits beside them) shrink to fit: a tile and its gap take about
+ * 0.86em.
+ */
+.row.fit {
+  --row-size: min(var(--text-flap), calc(100cqw / (var(--tiles) * 0.86)));
+
+  gap: calc(var(--row-size) * 0.3);
+  height: calc(var(--text-flap) * 1.18);
+}
+
+.row.fit app-departure-board {
+  font-size: var(--row-size);
+}
+
+.why {
+  max-width: 60ch;
+  min-height: 2lh;
+  margin: 0;
+  text-wrap: pretty;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+.why.refused {
+  color: var(--color-fg-strong);
+}

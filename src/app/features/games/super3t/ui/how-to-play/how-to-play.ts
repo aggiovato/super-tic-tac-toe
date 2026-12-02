@@ -1,8 +1,8 @@
+import { HowToPlayTicket } from '@layout';
 import { Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Translator } from '@i18n';
-import { Button, Ticket } from '@ui';
-import { Preferences } from '@preferences';
+
 import { Super3tStore } from '@super3t/state';
 
 /**
@@ -14,15 +14,14 @@ import { Super3tStore } from '@super3t/state';
  */
 @Component({
   selector: 'app-how-to-play',
-  imports: [Button, RouterLink, Ticket],
+  imports: [RouterLink, HowToPlayTicket],
   templateUrl: './how-to-play.html',
   styleUrl: './how-to-play.css',
 })
 export class HowToPlay {
   protected readonly t = inject(Translator).t;
-  private readonly preferences = inject(Preferences);
   protected readonly store = inject(Super3tStore);
-  private readonly ticket = viewChild.required(Ticket);
+  private readonly ticket = viewChild.required(HowToPlayTicket);
 
   open(): void {
     this.ticket().open();
@@ -30,9 +29,5 @@ export class HowToPlay {
 
   protected dismiss(): void {
     this.ticket().close();
-  }
-
-  protected onClose(): void {
-    this.preferences.markTutorialSeen('super3t');
   }
 }

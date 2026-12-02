@@ -1,3 +1,4 @@
+import { DeviceStore } from '@device';
 import { ApplicationRef, DOCUMENT, DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { Preferences } from '@preferences';
 
@@ -13,7 +14,7 @@ const KEY = 'super3t.focus';
 @Injectable({ providedIn: 'root' })
 export class GameFocus {
   private readonly document = inject(DOCUMENT);
-  private readonly storage = this.document.defaultView?.localStorage ?? null;
+  private readonly device = inject(DeviceStore);
   private readonly app = inject(ApplicationRef);
   private readonly preferences = inject(Preferences);
   readonly on = signal(this.read());
@@ -103,24 +104,17 @@ export class GameFocus {
     void transition.finished.finally(() => root.classList.remove('focus-shift'));
   }
 
+  /** On or off, remembered on the device (for this visit only where storage is blocked). */
   private set(on: boolean): void {
     this.on.set(on);
-    try {
-      if (on) {
-        this.storage?.setItem(KEY, '1');
-      } else {
-        this.storage?.removeItem(KEY);
-      }
-    } catch {
-      // Private mode: focus just is not remembered.
+    if (on) {
+      this.device.write(KEY, '1');
+    } else {
+      this.device.remove(KEY);
     }
   }
 
   private read(): boolean {
-    try {
-      return this.storage?.getItem(KEY) === '1';
-    } catch {
-      return false;
-    }
+    return this.device.read(KEY) === '1';
   }
 }

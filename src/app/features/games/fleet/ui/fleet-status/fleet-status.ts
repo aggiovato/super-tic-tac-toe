@@ -2,17 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { BOARD_SIZE, shotsInOrder } from '@fleet/core';
 import { FleetStore, type LastShot } from '@fleet/state';
 import { Translator } from '@i18n';
-import { participantName } from '@layout';
+import { participantName, GameStatus } from '@layout';
 import type { Participant } from '@match';
 import { Preferences } from '@preferences';
-import { DepartureBoard, type FlapTile } from '@ui';
+import { type FlapTile, flapWord, RESULT_STEPS } from '@ui';
 import { afloat, cellName } from '../fleet-views';
 
-/** The result cascades through more characters than an ordinary announcement. */
-const RESULT_STEPS = 14;
-
-const word = (text: string, extra: Partial<FlapTile> = {}): FlapTile[] =>
-  [...text].map((char) => ({ char, accent: false, ...extra }));
+const word = flapWord;
 
 /**
  * Ship Sink's status: a departure row announcing the last shot and what it did ("F4 TOCADO"), or
@@ -20,9 +16,8 @@ const word = (text: string, extra: Partial<FlapTile> = {}): FlapTile[] =>
  */
 @Component({
   selector: 'app-fleet-status',
-  imports: [DepartureBoard],
+  imports: [GameStatus],
   templateUrl: './fleet-status.html',
-  styleUrl: './fleet-status.css',
 })
 export class FleetStatus {
   protected readonly store = inject(FleetStore);
