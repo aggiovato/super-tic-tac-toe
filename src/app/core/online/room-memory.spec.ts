@@ -25,4 +25,20 @@ describe('the seats this device holds', () => {
     expect(store.recent(now).map((room) => room.roomId)).toEqual(['newer', 'older']);
     expect(store.recent(now)[0]).toMatchObject({ gameId: 'fleet', seat: 0 });
   });
+
+  it('forgets a room of a game this version cannot play, or kept without its seat', () => {
+    const now = Date.now();
+    localStorage.setItem(
+      'super3t.online-rooms',
+      JSON.stringify({
+        kept: { gameId: 'classic', seat: 0, token: 't', savedAt: now },
+        renamed: { gameId: 'super-3t', seat: 0, token: 't', savedAt: now },
+        broken: { gameId: 'dots', savedAt: now },
+      }),
+    );
+    const memory = TestBed.inject(RoomMemory);
+    expect(memory.recent(now).map((room) => room.roomId)).toEqual(['kept']);
+    const kept = JSON.parse(localStorage.getItem('super3t.online-rooms') ?? '{}') as object;
+    expect(Object.keys(kept)).toEqual(['kept']);
+  });
 });

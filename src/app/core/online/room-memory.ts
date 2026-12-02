@@ -1,3 +1,4 @@
+import { isGameId } from '@catalog';
 import { inject, Injectable } from '@angular/core';
 import { DeviceStore } from '@device';
 import type { RememberedRoom, RoomCredentials } from './online.model';
@@ -28,6 +29,7 @@ export class RoomMemory {
    * (likely gone: only their own activity, which this device does not see, would have kept them).
    */
   recent(now: number): RememberedRoom[] {
+    this.dropUnplayable();
     return Object.entries(this.read())
       .filter(([, saved]) => now - saved.savedAt < ROOM_TTL_MS)
       .sort(([, a], [, b]) => b.savedAt - a.savedAt)
@@ -62,6 +64,27 @@ export class RoomMemory {
     const saved = this.get(roomId);
     if (saved && (saved.readChat ?? 0) < id) {
       this.write({ ...this.read(), [roomId]: { ...saved, readChat: id } });
+    }
+  }
+
+  /**
+   * Forgets what this version cannot play: a room of a game since renamed or removed (Super 3T's
+   * rooms from before its id became `super3t`), or one kept without its seat. Listed, it could
+   * only fail; its server copy expires on its own.
+   */
+  private dropUnplayable(): void {
+    const all = this.read();
+    const kept = Object.fromEntries(
+      Object.entries(all).filter(
+        ([, saved]) =>
+          isGameId(saved.gameId) &&
+          typeof saved.token === 'string' &&
+          (saved.seat === 0 || saved.seat === 1) &&
+          typeof saved.savedAt === 'number',
+      ),
+    );
+    if (Object.keys(kept).length !== Object.keys(all).length) {
+      this.write(kept);
     }
   }
 

@@ -40,10 +40,17 @@
             </div>
             <div class="actions">
               @if (row.gone) {
-                <button app-button="quiet" size="small" (click)="drop(row)">
+                <button app-button="quiet" size="small" (click)="forget(row)">
                   {{ t().rooms.forget }}
                 </button>
               } @else {
+                @if (row.unreachable || failed() === row.room.roomId) {
+                  <!-- The server cannot be asked or refused to close it: the list never holds a room
+                       it cannot let go of. -->
+                  <button app-button="quiet" size="small" (click)="forget(row)">
+                    {{ t().rooms.forget }}
+                  </button>
+                }
                 <button
                   app-button="quiet"
                   size="small"

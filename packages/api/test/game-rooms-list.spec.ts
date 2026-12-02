@@ -1,4 +1,5 @@
-import { SELF } from 'cloudflare:test';
+import { runInDurableObject, SELF } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { HEARTBEAT_REPLY } from '@protocol';
 import type { GameRoomState, ServerMessage } from '../src/models';
@@ -103,5 +104,16 @@ describe('a device’s rooms', () => {
     expect((await withToken(`/game-rooms/${roomId}/summary`, hostToken)).status).toBe(404);
     expect((await withToken(`/game-rooms/${roomId}`, hostToken, 'DELETE')).status).toBe(404);
     x.socket.close();
+  });
+
+  it('reads a room it cannot play as gone, and its creator can still close it', async () => {
+    const { roomId, token } = await createRoom();
+    // A room made under a game id since renamed (super-3t became super3t).
+    const stub = env.GAME_ROOMS.get(env.GAME_ROOMS.idFromString(roomId));
+    await runInDurableObject(stub, (_room, state) => {
+      state.storage.sql.exec("UPDATE room SET game_id = 'super-3t' WHERE id = 1");
+    });
+    expect((await withToken(`/game-rooms/${roomId}/summary`, token)).status).toBe(404);
+    expect((await withToken(`/game-rooms/${roomId}`, token, 'DELETE')).status).toBe(204);
   });
 });
