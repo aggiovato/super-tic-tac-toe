@@ -5,6 +5,7 @@ export type {
   ChatServerMessage,
   ClientMessage,
   GameRoomState,
+  GameRoomSummary,
   MoveMessage,
   MoveRefusal,
   MoveReply,

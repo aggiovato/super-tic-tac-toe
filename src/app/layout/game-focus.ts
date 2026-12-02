@@ -1,4 +1,5 @@
-import { DOCUMENT, DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { ApplicationRef, DOCUMENT, DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { Preferences } from '@preferences';
 
 const KEY = 'super3t.focus';
 
@@ -13,6 +14,8 @@ const KEY = 'super3t.focus';
 export class GameFocus {
   private readonly document = inject(DOCUMENT);
   private readonly storage = this.document.defaultView?.localStorage ?? null;
+  private readonly app = inject(ApplicationRef);
+  private readonly preferences = inject(Preferences);
   readonly on = signal(this.read());
   /** Focus asked for the browser's full screen: leaving it is leaving focus. */
   private fullscreen = false;
@@ -21,7 +24,7 @@ export class GameFocus {
     const leftFullscreen = () => {
       if (this.fullscreen && !this.document.fullscreenElement) {
         this.fullscreen = false;
-        this.set(false);
+        this.shift(false);
       }
     };
     // Escape leaves focus when nothing else (a ticket, the browser's full screen) takes it first.
@@ -44,24 +47,60 @@ export class GameFocus {
     });
   }
 
+  /**
+   * Enters focus: the browser's full screen first (where it has one), so the window has its new
+   * size before anything moves; then the page glides into focus.
+   */
   enter(): void {
-    this.set(true);
     const root = this.document.documentElement;
     const installed = this.document.defaultView?.matchMedia('(display-mode: standalone)').matches;
-    if (!installed && root.requestFullscreen && !this.document.fullscreenElement) {
-      root.requestFullscreen({ navigationUI: 'hide' }).then(
-        () => (this.fullscreen = true),
-        () => undefined,
-      );
+    if (installed || !root.requestFullscreen || this.document.fullscreenElement) {
+      this.shift(true);
+      return;
     }
+    root.requestFullscreen({ navigationUI: 'hide' }).then(
+      () => {
+        this.fullscreen = true;
+        this.shift(true);
+      },
+      () => this.shift(true),
+    );
   }
 
+  /** Leaves focus: the browser's full screen first, then the page glides back. */
   exit(): void {
-    this.set(false);
     if (this.fullscreen && this.document.fullscreenElement) {
       this.fullscreen = false;
-      void this.document.exitFullscreen().catch(() => undefined);
+      void this.document.exitFullscreen().then(
+        () => this.shift(false),
+        () => this.shift(false),
+      );
+      return;
     }
+    this.shift(false);
+  }
+
+  /**
+   * Turns focus on or off in one view transition: the page before and after are captured, and the
+   * departure board, the board and the score each glide from where they were to where they go
+   * (`focus-shift` on the root names them) while the masthead fades. At once under reduced motion,
+   * or where the browser has no view transitions.
+   */
+  private shift(on: boolean): void {
+    if (this.on() === on) {
+      return;
+    }
+    const root = this.document.documentElement;
+    if (this.preferences.reducedMotion() || !this.document.startViewTransition) {
+      this.set(on);
+      return;
+    }
+    root.classList.add('focus-shift');
+    const transition = this.document.startViewTransition(() => {
+      this.set(on);
+      this.app.tick();
+    });
+    void transition.finished.finally(() => root.classList.remove('focus-shift'));
   }
 
   private set(on: boolean): void {

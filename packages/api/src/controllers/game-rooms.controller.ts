@@ -1,4 +1,5 @@
 import { gameById, isGameId } from '@catalog';
+import { ROOM_TOKEN_HEADER } from '@protocol';
 import { type Context, Hono } from 'hono';
 import type { SeatPlayer } from '../models';
 import { clientKey } from '../security/limits';
@@ -71,6 +72,30 @@ export function gameRoomsRoutes(playerOf: PlayerOf = () => Promise.resolve(null)
   });
 
   /** A player's socket to the room; its token names its seat. */
+  /**
+   * A room as a device's list shows it, for the seat whose token comes in `X-Room-Token` (never in
+   * the address, which logs keep): 404 when the room is gone or the token holds no seat in it.
+   */
+  gameRoomsController.get('/:id/summary', async (c) => {
+    const room = roomOf(c.env, c.req.param('id'));
+    const token = c.req.header(ROOM_TOKEN_HEADER) ?? '';
+    const summary = room && token ? await room.summary(token) : null;
+    return summary ? c.json(summary) : c.json({ error: 'gone' }, 404);
+  });
+
+  /** Closes a room for good: only its creator's token may (403 otherwise; 404 for no room). */
+  gameRoomsController.delete('/:id', async (c) => {
+    const room = roomOf(c.env, c.req.param('id'));
+    const token = c.req.header(ROOM_TOKEN_HEADER) ?? '';
+    if (!room || !token) {
+      return c.json({ error: 'gone' }, 404);
+    }
+    if (!(await room.summary(token))) {
+      return c.json({ error: 'gone' }, 404);
+    }
+    return (await room.close(token)) ? c.body(null, 204) : c.json({ error: 'not-yours' }, 403);
+  });
+
   gameRoomsController.get('/:id/socket', async (c) => {
     const room = roomOf(c.env, c.req.param('id'));
     if (!room) {

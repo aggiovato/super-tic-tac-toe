@@ -4,7 +4,9 @@ import {
   type CreatedGameRoom,
   type CreateGameRoomRequest,
   GAME_ROOMS_PATH,
+  type GameRoomSummary,
   type JoinRefusal,
+  ROOM_TOKEN_HEADER,
   type SeatGrant,
 } from '@protocol';
 
@@ -38,6 +40,40 @@ export class GameRoomsApi {
       return response.status === 404 ? 'missing' : 'full';
     }
     throw new RoomsUnreachable(response.status);
+  }
+
+  /** `roomId` as the seat of `token` sees it; null when the room is gone (or the seat is not). */
+  async summary(roomId: string, token: string): Promise<GameRoomSummary | null> {
+    const response = await this.send('GET', `${this.pathOf(roomId)}/summary`, token);
+    if (response.status === 404) {
+      return null;
+    }
+    if (!response.ok) {
+      throw new RoomsUnreachable(response.status);
+    }
+    return (await response.json()) as GameRoomSummary;
+  }
+
+  /** Closes `roomId` for good (its creator's token): true, or false when it was already gone. */
+  async close(roomId: string, token: string): Promise<boolean> {
+    const response = await this.send('DELETE', this.pathOf(roomId), token);
+    if (response.status === 204 || response.status === 404) {
+      return response.status === 204;
+    }
+    throw new RoomsUnreachable(response.status);
+  }
+
+  private pathOf(roomId: string): string {
+    return `${GAME_ROOMS_PATH}/${encodeURIComponent(roomId)}`;
+  }
+
+  /** A request with a seat's token in its header (never in the address). */
+  private async send(method: string, path: string, token: string): Promise<Response> {
+    try {
+      return await fetch(path, { method, headers: { [ROOM_TOKEN_HEADER]: token } });
+    } catch (error) {
+      throw new RoomsUnreachable(error);
+    }
   }
 
   private async post(path: string, body?: unknown): Promise<Response> {

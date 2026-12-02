@@ -8,6 +8,7 @@ import type {
   SayMessage,
   GameRoomSetup,
   GameRoomState,
+  GameRoomSummary,
   SayOutcome,
   Seat,
   FinishedGame,
@@ -157,6 +158,31 @@ export class GameRoomService {
       },
       you,
     );
+  }
+
+  /** The room for a list of rooms: its state as `you` see it, without the game's moves. */
+  summary(you: Seat, online: ReadonlySet<Seat>): GameRoomSummary {
+    const state = this.view(you, online);
+    return {
+      gameId: state.gameId,
+      variant: state.variant,
+      rulesVersion: state.rulesVersion,
+      game: state.game,
+      xSeat: state.xSeat,
+      result: state.result,
+      score: state.score,
+      seats: state.seats,
+      you: state.you,
+    };
+  }
+
+  /** Closes the room for good when `token` is its creator's (seat 0); false otherwise. */
+  async close(token: string): Promise<boolean> {
+    if ((await this.seatOf(token)) !== 0) {
+      return false;
+    }
+    this.repository.wipe();
+    return true;
   }
 
   /** When the room expires, a whole TTL after its last activity; null for no room. */

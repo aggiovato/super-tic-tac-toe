@@ -61,6 +61,7 @@
       "@history": ["./src/app/features/history/index.ts"],
       "@launcher": ["./src/app/features/launcher/index.ts"],
       "@profile": ["./src/app/features/profile/index.ts"],
+      "@rooms": ["./src/app/features/rooms/index.ts"],
       "@account": ["./src/app/core/account/index.ts"],
       "@pwa": ["./src/app/core/pwa/index.ts"],
       "@ui": ["./src/app/ui/index.ts"]

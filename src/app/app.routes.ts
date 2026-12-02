@@ -14,6 +14,7 @@ export const routes: Routes = [
     loadComponent: () => import('@launcher').then((m) => m.LauncherPage),
   },
   { path: 'account', loadChildren: () => import('@profile').then((m) => m.PROFILE_ROUTES) },
+  { path: 'rooms', loadChildren: () => import('@rooms').then((m) => m.ROOMS_ROUTES) },
   ...GAMES.map(({ id }) => ({ path: id, loadChildren: GAME_UI[id].routes })),
   { path: 'challenge/:id', redirectTo: 'super3t/challenge/:id' },
   { path: 'challenge', redirectTo: 'super3t/challenge' },

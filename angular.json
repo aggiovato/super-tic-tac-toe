@@ -32,7 +32,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "440kB",
+                  "maximumWarning": "445kB",
                   "maximumError": "550kB"
                 },
                 {

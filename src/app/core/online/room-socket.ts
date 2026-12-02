@@ -40,6 +40,8 @@ export class RoomSocket {
       readonly open: () => void;
       readonly message: (message: ServerMessage) => void;
       readonly expired: () => void;
+      /** The connection dropped for no known reason, before trying again. */
+      readonly dropped?: () => void;
     },
   ) {}
 
@@ -134,6 +136,7 @@ export class RoomSocket {
       return;
     }
     this.state.set('reconnecting');
+    this.handlers.dropped?.();
     const delay = Math.min(MAX_DELAY_MS, 500 * 2 ** this.failures);
     this.failures += 1;
     this.timer = setTimeout(() => this.connect(), delay);

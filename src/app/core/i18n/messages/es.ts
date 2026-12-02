@@ -1,5 +1,6 @@
 import type { Messages } from '../messages.model';
 import { accountEs } from './account.es';
+import { roomsEs } from './rooms.es';
 
 /** Spanish: the default for browsers set to any Spanish locale. */
 export const es: Messages = {
@@ -454,6 +455,7 @@ export const es: Messages = {
     },
   },
   account: accountEs,
+  rooms: roomsEs,
   launcher: {
     trip: 'Tu próximo viaje',
     play: 'Jugar',
@@ -461,7 +463,6 @@ export const es: Messages = {
     boardGame: (action, game) => `${action}: ${game}`,
     over: 'Terminada',
     score: (first, second, draws) => `${first}–${second}` + (draws ? ` · ${draws} tablas` : ''),
-    room: (game) => `Sala de ${game}`,
     departures: 'Próximas salidas',
     otherLang: 'English',
   },

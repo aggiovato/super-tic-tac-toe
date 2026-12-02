@@ -3,6 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { connect } from '../db';
 import type {
   GameRoomSetup,
+  GameRoomSummary,
   JoinOutcome,
   SayMessage,
   Seat,
@@ -64,6 +65,27 @@ export class GameRoom extends DurableObject<Env> {
       this.broadcast();
     }
     return outcome;
+  }
+
+  /** The room for a device's list, as the seat of `token` sees it; null for no room or seat. */
+  async summary(token: string): Promise<GameRoomSummary | null> {
+    const seat = await this.rooms.seatOf(token);
+    return seat === null ? null : this.rooms.summary(seat, this.online());
+  }
+
+  /**
+   * Closes the room for good, asked by its creator (seat 0's token): its state is wiped, its alarm
+   * cleared, and every socket hears what an expired room says. False for any other token.
+   */
+  async close(token: string): Promise<boolean> {
+    if (!(await this.rooms.close(token))) {
+      return false;
+    }
+    await this.ctx.storage.deleteAlarm();
+    for (const socket of this.ctx.getWebSockets()) {
+      socket.close(1000, 'The room expired');
+    }
+    return true;
   }
 
   /** A player's socket: its token names its seat; it receives the state at once. */

@@ -10,13 +10,13 @@ const status = (page: Page) => page.getByRole('status');
 const cell = (page: Page, at: number) =>
   page.getByRole('button', { name: new RegExp(`^Cell ${at + 1},`) });
 const online = (page: Page) => page.getByRole('region', { name: 'Online' });
-/** All well in the room: the masthead's room button says so (the panel then stays away). */
-const allWell = (page: Page) => page.getByRole('button', { name: 'Room: all well' });
-/** Opens the room's details from the masthead button. */
-/** What the room says, in the masthead button's name (on phones the page shows no panel). */
+/** All well in the room: the masthead's room link says so (the panel then stays away). */
+const allWell = (page: Page) => page.getByRole('link', { name: 'Room: all well' });
+/** What the room says, in the masthead link's name. */
 const roomSays = (page: Page, note: string) =>
-  expect(page.getByRole('button', { name: /^Room: / })).toHaveAccessibleName(`Room: ${note}`);
-const openRoom = (page: Page) => page.getByRole('button', { name: /^Room: / }).click();
+  expect(page.getByRole('link', { name: /^Room: / })).toHaveAccessibleName(`Room: ${note}`);
+/** Opens your rooms from the masthead link. */
+const openRooms = (page: Page) => page.getByRole('link', { name: /^Room: / }).click();
 const firstScore = (page: Page) => page.locator('app-players dd .sr-only').first();
 
 /**
@@ -183,12 +183,18 @@ test('the history opens over a room; coming back to a room left asks first, leav
   await cell(host.page, 4).click();
   await expect(cell(guest.page, 4)).toHaveAccessibleName(/^Cell 5, X/);
 
-  // "Leave the room" replaces its entry: the back button does not reopen it.
-  await openRoom(host.page);
-  await online(host.page).getByRole('link', { name: 'Leave' }).click();
-  await expect(host.page).toHaveURL(/\/classic$/);
-  await host.page.goBack();
-  await expect(host.page).not.toHaveURL(/online/);
+  // Your rooms: the room is listed against the guest; its creator deletes it, asked twice, and
+  // the guest hears it is gone.
+  await openRooms(host.page);
+  await expect(host.page).toHaveURL(/\/rooms$/);
+  const listed = host.page.getByRole('listitem').filter({ hasText: 'Classic' });
+  await expect(listed).toContainText('Against a guest');
+  await listed.getByRole('button', { name: 'Delete' }).click();
+  await listed.getByRole('button', { name: 'Delete? Press again' }).click();
+  await expect(host.page.getByText('You have no open rooms.')).toBeVisible();
+  // Coming back, the guest's seat is refused: the room is asked, and says it is gone.
+  await guest.page.reload();
+  await expect(online(guest.page)).toContainText('The room expired.');
 
   await host.context.close();
   await guest.context.close();

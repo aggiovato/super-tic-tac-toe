@@ -22,18 +22,10 @@ describe('the next trip', () => {
     TestBed.inject(Translator).setLang('en');
   });
 
-  function render(trip: Trip, room = false) {
+  function render(trip: Trip, rooms = 0) {
     const fixture = TestBed.createComponent(NextTrip);
     fixture.componentRef.setInput('trip', trip);
-    if (room) {
-      fixture.componentRef.setInput('room', {
-        roomId: 'r00m',
-        gameId: 'fleet',
-        seat: 0,
-        token: 't',
-        savedAt: 0,
-      });
-    }
+    fixture.componentRef.setInput('rooms', rooms);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -64,10 +56,11 @@ describe('the next trip', () => {
     expect(view.querySelector('a.board')?.getAttribute('aria-label')).toBe('Continue: Boxes');
   });
 
-  it('offers the room this device holds a seat in as the way back', () => {
-    const view = render({ kind: 'first', gameId: 'super3t' }, true);
-    const room = view.querySelector('a.room')!;
-    expect(room.textContent?.trim()).toBe('Ship Sink room');
-    expect(room.getAttribute('href')).toBe('/fleet/online/r00m');
+  it('offers the rooms this device holds a seat in, and none when it holds none', () => {
+    const view = render({ kind: 'first', gameId: 'super3t' }, 2);
+    const rooms = view.querySelector('a.room')!;
+    expect(rooms.textContent?.trim()).toBe('Your rooms (2)');
+    expect(rooms.getAttribute('href')).toBe('/rooms');
+    expect(render({ kind: 'first', gameId: 'super3t' }).querySelector('a.room')).toBeNull();
   });
 });

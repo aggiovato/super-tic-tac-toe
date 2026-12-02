@@ -20,7 +20,7 @@ const EDGE_PX = 8;
       class="trigger"
       (pointerenter)="pointerIn($event)"
       (pointerleave)="later()"
-      (focusin)="soon()"
+      (focusin)="focusIn($event)"
       (focusout)="later()"
     >
       <ng-content select="[trigger]" />
@@ -51,6 +51,13 @@ export class HoverCard {
 
   protected pointerIn(event: PointerEvent): void {
     if (event.pointerType === 'mouse') {
+      this.soon();
+    }
+  }
+
+  /** Only a keyboard's focus opens it: focus a tap or the page moves there leaves it shut. */
+  protected focusIn(event: FocusEvent): void {
+    if ((event.target as HTMLElement | null)?.matches(':focus-visible')) {
       this.soon();
     }
   }

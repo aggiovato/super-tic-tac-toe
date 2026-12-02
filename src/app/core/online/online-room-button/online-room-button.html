@@ -1,15 +1,12 @@
 @if (room) {
-  <button
+  <a
     app-button="quiet"
     size="small"
     class="room"
-    popovertarget="online-room-popover"
+    routerLink="/rooms"
     [attr.aria-label]="t().online.roomState(note())"
   >
     <span class="dot" [class.well]="allWell()" aria-hidden="true"></span>
     {{ t().online.room }}
-  </button>
-  <div #popover id="online-room-popover" class="popover" popover>
-    <app-online-panel when="always" />
-  </div>
+  </a>
 }
