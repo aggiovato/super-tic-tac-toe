@@ -2,7 +2,7 @@ import { Component, inject, output, signal, viewChild } from '@angular/core';
 import { Account, AccountAvatar } from '@account';
 import { Translator } from '@i18n';
 import { AVATARS, type AvatarId, DEFAULT_AVATAR } from '@protocol';
-import { Button, Icon, Ticket } from '@ui';
+import { Ticket, TicketHead } from '@ui';
 
 /**
  * The avatars as a gallery on a ticket: no photo (the neutral traveller) on its own row, then the
@@ -10,7 +10,7 @@ import { Button, Icon, Ticket } from '@ui';
  */
 @Component({
   selector: 'app-avatar-picker',
-  imports: [AccountAvatar, Button, Icon, Ticket],
+  imports: [TicketHead, AccountAvatar, Ticket],
   templateUrl: './avatar-picker.html',
   styleUrl: './avatar-picker.css',
 })

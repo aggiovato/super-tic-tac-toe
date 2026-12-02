@@ -1,13 +1,10 @@
 <app-ticket labelledBy="avatar-picker-title" [centered]="true" [dismissable]="true">
-  <header class="head">
-    <span class="grip" aria-hidden="true"></span>
-    <div class="title-row">
-      <h2 id="avatar-picker-title" tabindex="-1">{{ t().account.pickAvatar }}</h2>
-      <button app-button="quiet" [attr.aria-label]="t().account.close" (click)="close()">
-        <app-icon name="close" />
-      </button>
-    </div>
-  </header>
+  <app-ticket-head
+    titleId="avatar-picker-title"
+    [title]="t().account.pickAvatar"
+    [closeLabel]="t().account.close"
+    (closeAsked)="close()"
+  />
   <button
     type="button"
     class="bare"

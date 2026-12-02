@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, output, signal, viewChild } fr
 import { form, FormField, submit, validate } from '@angular/forms/signals';
 import { Translator } from '@i18n';
 import { isAlias, isEmailAddress } from '@protocol';
-import { Button, ChoiceGroup, type ChoiceOption, Icon, Ticket } from '@ui';
+import { Button, ChoiceGroup, type ChoiceOption, Ticket, TicketHead } from '@ui';
 import { Account } from '../account-session';
 import type { AccountProblem } from '../account.model';
 
@@ -20,7 +20,7 @@ const RESEND_SECONDS = 60;
  */
 @Component({
   selector: 'app-account-ticket',
-  imports: [Button, ChoiceGroup, FormField, Icon, Ticket],
+  imports: [TicketHead, Button, ChoiceGroup, FormField, Ticket],
   templateUrl: './account-ticket.html',
   styleUrl: './account-ticket.css',
 })

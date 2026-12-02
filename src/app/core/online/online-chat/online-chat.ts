@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CHAT_MAX, cleanChatText } from '@protocol';
 import { Translator } from '@i18n';
-import { Button, Icon, Ticket } from '@ui';
+import { Button, Icon, Ticket, TicketHead } from '@ui';
 import type { ChatEntry } from '../online.model';
 import { OnlineRoom } from '../online-room';
 
@@ -33,7 +33,7 @@ const GROUP_MS = 3 * 60 * 1000;
  */
 @Component({
   selector: 'app-online-chat',
-  imports: [Button, Icon, Ticket],
+  imports: [TicketHead, Button, Icon, Ticket],
   templateUrl: './online-chat.html',
   styleUrl: './online-chat.css',
 })

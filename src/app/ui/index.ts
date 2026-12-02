@@ -23,6 +23,7 @@ export { trackTear } from './dom/ticket-tear';
 export { Icon, type IconName } from './icon/icon';
 export { SplitFlap } from './split-flap/split-flap';
 export { Ticket } from './ticket/ticket';
+export { TicketHead } from './ticket-head/ticket-head';
 export { clampSegment, gridStrike, overshoot } from './strike-line/segment-geometry';
 export type { Segment } from './strike-line/segment.model';
 export { StrikeLine } from './strike-line/strike-line';
