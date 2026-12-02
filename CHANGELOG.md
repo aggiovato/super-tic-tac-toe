@@ -7,6 +7,20 @@ new version and date.
 
 ## [Unreleased]
 
+### Changed
+
+- On phones, an online room speaks from a bar docked at the bottom, between the games' button and
+  the chat's, instead of a panel under the score that needed a scroll: the rival's dot, one short
+  line and at most one action (share the invitation, go back in, try again, or play here instead of
+  a room that is gone). While the rival has not come, the chat's button steps aside; a blink of the
+  network no longer makes it flicker.
+
+### Fixed
+
+- A room that cannot be played any more (one made before Super 3T's rename) no longer stays stuck
+  in "Your rooms": it leaves the list by itself, its creator can still delete it, and a room the
+  server cannot be asked about, or that failed to close, can always be removed from the list.
+
 ## [0.10.1] - 2026-12-02
 
 ### Added
