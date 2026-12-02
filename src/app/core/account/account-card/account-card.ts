@@ -36,11 +36,7 @@ export class AccountCard {
   protected readonly since = computed(() => {
     const me = this.account.me();
     if (!me) return '';
-    const month = new Intl.DateTimeFormat(this.translator.lang(), {
-      month: 'short',
-      year: 'numeric',
-    });
-    return this.t().account.since(month.format(me.createdAt));
+    return this.t().account.since(this.translator.monthYear(me.createdAt));
   });
 
   protected readonly lines = computed((): readonly string[] => {

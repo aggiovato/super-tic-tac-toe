@@ -2,7 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { AccountAvatar } from '@account';
 import { Translator } from '@i18n';
 import type { AccountStats, GameStats, PlayedGame } from '@protocol';
-import { FaceCard, HoverCard, PlayerFace, type PlayerFaceId, SplitFlap } from '@ui';
+import { FaceCard, flapDigits, HoverCard, PlayerFace, type PlayerFaceId, SplitFlap } from '@ui';
 import { COMPUTER_LEVELS } from '@catalog';
 
 const NONE: GameStats = { played: 0, won: 0, lost: 0, drawn: 0, verified: 0 };
@@ -39,10 +39,10 @@ export class Season {
     const stats = (id && this.stats().games[id]) || NONE;
     const words = this.t().account.stats;
     return [
-      { label: words.played, digits: this.digits(stats.played) },
-      { label: words.won, digits: this.digits(stats.won) },
-      { label: words.lost, digits: this.digits(stats.lost) },
-      { label: words.drawn, digits: this.digits(stats.drawn) },
+      { label: words.played, digits: flapDigits(stats.played, 2, Infinity) },
+      { label: words.won, digits: flapDigits(stats.won, 2, Infinity) },
+      { label: words.lost, digits: flapDigits(stats.lost, 2, Infinity) },
+      { label: words.drawn, digits: flapDigits(stats.drawn, 2, Infinity) },
     ];
   });
 
@@ -72,10 +72,6 @@ export class Season {
   private faceOf(level: string): PlayerFaceId {
     const known = COMPUTER_LEVELS.find((candidate) => candidate === level) ?? 'beginner';
     return `computer-${known}`;
-  }
-
-  private digits(n: number): string[] {
-    return [...String(n).padStart(2, '0')];
   }
 
   private rivalName(game: PlayedGame): string {

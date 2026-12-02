@@ -20,6 +20,7 @@ import {
   HoverCard,
   LevelBars,
   PlayerFace,
+  flapDigits,
 } from '@ui';
 import { COMPUTER_LEVELS, gameById, type GameId } from '@catalog';
 import { Preferences } from '@preferences';
@@ -39,8 +40,6 @@ import type {
 } from './history-view.model';
 import { TicketTear } from './ticket-tear';
 
-/** Two flap digits, capped at 99. */
-const digits = (value: number): string[] => [...String(Math.min(value, 99)).padStart(2, '0')];
 /** The totals cascade further than an ordinary flap when the ticket opens. */
 const TOTAL_STEPS = 10;
 
@@ -114,7 +113,7 @@ export class HistoryTicket {
     const total = (key: TotalView['key'], caption: string, value: number): TotalView => ({
       key,
       caption,
-      tiles: (shown ? digits(value) : [' ', ' ']).map((char) => ({
+      tiles: (shown ? flapDigits(value) : [' ', ' ']).map((char) => ({
         char,
         accent: false,
         steps: TOTAL_STEPS,

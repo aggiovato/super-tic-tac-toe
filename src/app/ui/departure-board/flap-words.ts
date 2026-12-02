@@ -17,3 +17,8 @@ export function flapWord(
   const chars = length === undefined ? [...text] : [...text.padEnd(length).slice(0, length)];
   return chars.map((char) => ({ char, accent: false, ...tile }));
 }
+
+/** A count as flap digits, at least `width` of them, capped at 99 by default (two flaps). */
+export function flapDigits(value: number, width = 2, cap = 99): string[] {
+  return [...String(Math.min(value, cap)).padStart(width, '0')];
+}
