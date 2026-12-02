@@ -7,6 +7,24 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- Your rooms: the masthead's "Room" button and the launcher's ticket ("Your rooms (2)") lead to a
+  screen with every room this device holds a seat in, each with its game, how it stands (waiting
+  for your rival, or against whom with the score), whose it is and when it was last used. Enter one
+  (its seat taken back without asking), copy its invitation while the rival has not come, leave a
+  room you were invited to, or delete one you made, which closes it for both players.
+
+### Fixed
+
+- Focus mode glides in and out without jumps: the board and the score move to their place while
+  the masthead fades, and the browser's full screen settles first.
+- On phones the winner's face no longer takes room beside the departure board.
+- The account's card no longer opens by itself after leaving focus on a phone.
+- A room closed while a player was away now says it expired instead of reconnecting forever.
+- What a room needs (the invitation link, a problem, a room left) shows in the game's page on
+  phones too, instead of a panel over the board.
+
 ## [0.10.0] - 2026-12-02
 
 ### Added
@@ -27,6 +45,16 @@ new version and date.
 - An account wears an avatar: the neutral one until another of the station's travellers is chosen
   from a gallery on the season pass, whose photo it is. The launcher keeps the account in its head,
   avatar and alias (a guest's: "Entrar"), in sight without scrolling.
+- The season pass shows the season: totals in flaps (played, won, online), each game's figures
+  and the latest games with each rival's face (an account's avatar, the computer at its level, a
+  guest). Games played signed in go to the account by themselves; those played here before, as a
+  guest, can be imported, marked as from a device.
+- Focus mode in every game: the game alone, the rest of the page put away, in the browser's full
+  screen where it has one.
+- The account in every game's masthead, and a card under the mouse on it with the season and that
+  game's figures; the computer's faces carry one too, with how it plays and your record against it.
+- Faces for who plays without an account: the station's automaton at each level (in Settings and
+  the history) and two faceless travellers; the winner's face beside the departure board.
 
 ### Changed
 
