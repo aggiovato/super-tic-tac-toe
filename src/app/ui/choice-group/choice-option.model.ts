@@ -10,4 +10,6 @@ export interface ChoiceOption<T extends string> {
   readonly bars?: number;
   /** A face before the label (the computer at the option's level). */
   readonly face?: PlayerFaceId;
+  /** With a face, what its card says under the mouse (how the computer plays at the level). */
+  readonly note?: string;
 }

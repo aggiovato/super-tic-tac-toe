@@ -2,6 +2,9 @@ import { Component, input, output } from '@angular/core';
 import { Choice } from '../choice/choice';
 import { LevelBars } from '../level-bars/level-bars';
 import { PlayerFace } from '../player-face/player-face';
+import { HoverCard } from '../hover-card/hover-card';
+import { FaceCard } from '../face-card/face-card';
+import { NgTemplateOutlet } from '@angular/common';
 import type { ChoiceOption } from './choice-option.model';
 
 /**
@@ -10,7 +13,7 @@ import type { ChoiceOption } from './choice-option.model';
  */
 @Component({
   selector: 'app-choice-group',
-  imports: [Choice, LevelBars, PlayerFace],
+  imports: [NgTemplateOutlet, HoverCard, FaceCard, Choice, LevelBars, PlayerFace],
   templateUrl: './choice-group.html',
   styleUrl: './choice-group.css',
 })
