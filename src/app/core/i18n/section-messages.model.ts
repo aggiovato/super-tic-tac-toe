@@ -1,3 +1,4 @@
+import type { CatalogueMessages } from './sections/catalogue.model';
 import type { AccountMessages } from './sections/account.model';
 import type { ChallengeMessages } from './sections/challenge.model';
 import type { ChatMessages } from './sections/chat.model';
@@ -16,6 +17,7 @@ import type { SettingsMessages } from './sections/settings.model';
 /** The app's sections with copy of their own, each in its own file (`sections/`). */
 export interface SectionMessages {
   readonly account: AccountMessages;
+  readonly catalogue: CatalogueMessages;
   readonly rooms: RoomsMessages;
   readonly crack: CrackMessages;
   readonly fleet: FleetMessages;

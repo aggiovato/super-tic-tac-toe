@@ -62,6 +62,7 @@
       "@launcher": ["./src/app/features/launcher/index.ts"],
       "@profile": ["./src/app/features/profile/index.ts"],
       "@rooms": ["./src/app/features/rooms/index.ts"],
+      "@catalogue": ["./src/app/features/catalogue/index.ts"],
       "@device": ["./src/app/core/device/index.ts"],
       "@games": ["./src/app/features/game-routes/index.ts"],
       "@account": ["./src/app/core/account/index.ts"],

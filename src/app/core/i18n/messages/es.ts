@@ -1,5 +1,6 @@
 import type { Messages } from '../messages.model';
 import { accountEs } from './sections/account.es';
+import { catalogueEs } from './sections/catalogue.es';
 import { roomsEs } from './sections/rooms.es';
 import { challengeEs } from './sections/challenge.es';
 import { chatEs } from './sections/chat.es';
@@ -103,6 +104,7 @@ export const es: Messages = {
   focus: { enter: 'Modo foco', exit: 'Salir del modo foco', unread: 'mensajes sin leer' },
   library: libraryEs,
   account: accountEs,
+  catalogue: catalogueEs,
   rooms: roomsEs,
   launcher: launcherEs,
   settings: settingsEs,

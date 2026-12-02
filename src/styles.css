@@ -98,6 +98,54 @@
   }
 
   /*
+   * The carousel (the launcher and the catalogue, `carousel-forward` or `carousel-back` on the root
+   * for that transition): the page slides out as the next slides in, sideways on wide screens and
+   * up or down on phones, as two platforms side by side. Reduced motion skips the transition.
+   */
+  :root.carousel-forward::view-transition-old(page),
+  :root.carousel-back::view-transition-old(page),
+  :root.carousel-forward::view-transition-new(page),
+  :root.carousel-back::view-transition-new(page) {
+    animation-duration: 450ms;
+    animation-timing-function: var(--ease-out);
+    animation-fill-mode: both;
+  }
+
+  :root.carousel-forward::view-transition-old(page) {
+    animation-name: carousel-out-left;
+  }
+
+  :root.carousel-forward::view-transition-new(page) {
+    animation-name: carousel-in-right;
+  }
+
+  :root.carousel-back::view-transition-old(page) {
+    animation-name: carousel-out-right;
+  }
+
+  :root.carousel-back::view-transition-new(page) {
+    animation-name: carousel-in-left;
+  }
+
+  @media (max-width: 47.99rem) {
+    :root.carousel-forward::view-transition-old(page) {
+      animation-name: carousel-out-up;
+    }
+
+    :root.carousel-forward::view-transition-new(page) {
+      animation-name: carousel-in-below;
+    }
+
+    :root.carousel-back::view-transition-old(page) {
+      animation-name: carousel-out-down;
+    }
+
+    :root.carousel-back::view-transition-new(page) {
+      animation-name: carousel-in-above;
+    }
+  }
+
+  /*
    * Focus mode on or off (`focus-shift` on the root, for that transition only): the departure
    * board, the board and the score glide from where they were to where they go; what appears or
    * goes (the masthead, the way back) fades; the rest of the page only cross-fades, no rise.
@@ -179,6 +227,54 @@
   @keyframes page-out {
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes carousel-out-left {
+    to {
+      translate: -100% 0;
+    }
+  }
+
+  @keyframes carousel-in-right {
+    from {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes carousel-out-right {
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes carousel-in-left {
+    from {
+      translate: -100% 0;
+    }
+  }
+
+  @keyframes carousel-out-up {
+    to {
+      translate: 0 -100vh;
+    }
+  }
+
+  @keyframes carousel-in-below {
+    from {
+      translate: 0 100vh;
+    }
+  }
+
+  @keyframes carousel-out-down {
+    to {
+      translate: 0 100vh;
+    }
+  }
+
+  @keyframes carousel-in-above {
+    from {
+      translate: 0 -100vh;
     }
   }
 

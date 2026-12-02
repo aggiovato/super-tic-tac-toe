@@ -12,7 +12,8 @@ export type IconName =
   | 'zoom'
   | 'chat'
   | 'expand'
-  | 'shrink';
+  | 'shrink'
+  | 'arrow';
 
 /** Authored line icons in one stroke weight; decorative, so hidden from assistive tech. */
 @Component({
@@ -79,6 +80,10 @@ export type IconName =
         @case ('shrink') {
           <!-- The same corners turned in: the page comes back. -->
           <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+        }
+        @case ('arrow') {
+          <!-- Pointing right; turned by its parent where the way goes elsewhere. -->
+          <path d="M5 12h14M13 6l6 6-6 6" />
         }
         @case ('zoom') {
           <circle cx="10.5" cy="10.5" r="6.5" />

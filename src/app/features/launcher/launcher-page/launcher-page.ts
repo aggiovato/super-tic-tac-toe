@@ -1,4 +1,5 @@
 import { Component, computed, inject, resource } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { AccountButton } from '@account';
 import { type Lang, Translator } from '@i18n';
 import { BrandTitle } from '@layout';
@@ -6,7 +7,7 @@ import { RoomMemory } from '@online';
 import { Preferences } from '@preferences';
 import { UpdateNotice } from '@pwa';
 import { GameRepository } from '@storage';
-import { Backdrop, Button } from '@ui';
+import { Backdrop, Button, edgeSwipe, Icon } from '@ui';
 import { LauncherGames } from '../launcher-games/launcher-games';
 import { NextTrip } from '../next-trip/next-trip';
 import { tripOf } from '../trip';
@@ -19,7 +20,17 @@ import { tripOf } from '../trip';
  */
 @Component({
   selector: 'app-launcher-page',
-  imports: [AccountButton, Backdrop, BrandTitle, Button, LauncherGames, NextTrip, UpdateNotice],
+  imports: [
+    AccountButton,
+    Backdrop,
+    BrandTitle,
+    Button,
+    Icon,
+    LauncherGames,
+    NextTrip,
+    RouterLink,
+    UpdateNotice,
+  ],
   templateUrl: './launcher-page.html',
   styleUrl: './launcher-page.css',
 })
@@ -41,6 +52,9 @@ export class LauncherPage {
 
   /** How many rooms this device holds a seat in. */
   protected readonly rooms = inject(RoomMemory).recent(Date.now()).length;
+  private readonly router = inject(Router);
+  /** On a phone, pulling up past the page's end goes to the catalogue; the arrow follows the pull. */
+  protected readonly pull = edgeSwipe('up', () => void this.router.navigateByUrl('/games'));
 
   protected readonly otherLang = computed<Lang>(() =>
     this.translator.lang() === 'es' ? 'en' : 'es',

@@ -1,0 +1,60 @@
+<app-backdrop />
+<div class="page">
+  <header class="head">
+    <button app-button="quiet" type="button" class="back" (click)="back()">
+      <app-icon class="back-arrow" name="arrow" />{{ t().catalogue.back }}
+    </button>
+    <h1>{{ t().catalogue.title }}</h1>
+    <span class="count" aria-hidden="true">
+      @for (digit of count; track $index) {
+        <app-split-flap [char]="digit" [index]="$index" />
+      }
+    </span>
+  </header>
+
+  <ul class="games" role="list">
+    @for (game of games(); track game.id) {
+      <li class="slot" [style.--order]="$index">
+        <a class="ticket" [routerLink]="['/', game.id]" [attr.aria-label]="game.label">
+          @if (game.playing) {
+            <span class="stamp" aria-hidden="true">{{ t().catalogue.playing }}</span>
+          }
+          <span class="scene" aria-hidden="true">
+            <ng-container [ngComponentOutlet]="game.preview" [ngComponentOutletInputs]="square" />
+            <app-split-flap class="platform" [char]="game.platform" [index]="$index" />
+          </span>
+          <span class="stub" aria-hidden="true">
+            <span class="name">{{ game.name }}</span>
+            <span class="blurb">{{ game.blurb }}</span>
+            <span class="modes">
+              @for (mode of game.modes; track mode) {
+                <span class="mode">{{ mode }}</span>
+              }
+            </span>
+            <span class="facts">
+              <span class="minutes">{{ game.minutes }}</span>
+              <app-level-bars class="difficulty" [value]="game.difficulty" />
+              <span class="record">
+                @if (game.record; as record) {
+                  <span class="digits">
+                    @for (digit of record[0]; track $index) {
+                      <app-split-flap [char]="digit" [index]="$index" />
+                    }
+                  </span>
+                  <span class="dash">–</span>
+                  <span class="digits">
+                    @for (digit of record[1]; track $index) {
+                      <app-split-flap [char]="digit" [index]="$index" />
+                    }
+                  </span>
+                } @else {
+                  {{ t().catalogue.unplayed }}
+                }
+              </span>
+            </span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</div>

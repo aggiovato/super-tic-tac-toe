@@ -111,6 +111,8 @@ export const DEPENDS = {
   '@profile': ['@account', '@protocol', '@catalog', '@i18n', '@ui'],
   // What every game's UI shares that needs the match, the room and the history: its routes.
   '@games': ['@catalog', '@match', '@online', '@history'],
+  // Every game as a ticket (/games), the launcher's neighbour in the carousel.
+  '@catalogue': ['@catalog', '@storage', '@i18n', '@ui', '@library'],
   // This device's rooms (/rooms): enter, share, leave or close each.
   '@rooms': ['@online', '@protocol', '@catalog', '@i18n', '@ui', '@layout', '@library'],
   // The screen every start lands on: what to resume (this device's games and rooms) and every game.

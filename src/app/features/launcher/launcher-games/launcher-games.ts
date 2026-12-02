@@ -2,6 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GAMES } from '@catalog';
+import { featuredGames } from '../featured-games';
 import { Translator } from '@i18n';
 import { GAME_PREVIEWS } from '@library';
 import { SplitFlap } from '@ui';
@@ -25,9 +26,10 @@ export class LauncherGames {
   protected readonly square = { square: true };
 
   protected readonly games = computed(() =>
-    GAMES.map(({ id }, index) => ({
+    featuredGames().map(({ id }) => ({
       id,
-      platform: String(index + 1),
+      // Each game keeps its platform: its place in the whole catalog.
+      platform: String(GAMES.findIndex((game) => game.id === id) + 1),
       name: this.t().games[id],
       blurb: this.t().library.blurbs[id],
       preview: this.previews[id],

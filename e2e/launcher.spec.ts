@@ -76,3 +76,17 @@ test.describe('a link into a game', () => {
     await expect(page.getByRole('region', { name: 'Your next trip' })).toHaveCount(0);
   });
 });
+
+test('the launcher leads to the catalogue, every game a ticket that opens it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'All the games' }).click();
+  await expect(page).toHaveURL(/\/games$/);
+  await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
+  const tickets = page.getByRole('list').getByRole('link');
+  await expect(tickets).toHaveCount(5);
+  await expect(tickets.first()).toHaveAccessibleName(
+    /^Super 3T: ≈ 10 min, difficulty 3 of 3, Not played$/,
+  );
+  await tickets.filter({ hasText: 'Boxes' }).click();
+  await expect(page).toHaveURL(/\/dots$/);
+});

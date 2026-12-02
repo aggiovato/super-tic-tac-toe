@@ -24,6 +24,8 @@ export const SUPER3T_GAME = {
   online: true,
   levels: COMPUTER_LEVELS,
   featured: true,
+  minutes: 10,
+  difficulty: 3,
   rules: {
     legalMoves: super3t.legalMoves,
     replay: super3t.replay,
@@ -41,6 +43,8 @@ export const CLASSIC_GAME = {
   online: true,
   levels: COMPUTER_LEVELS,
   featured: false,
+  minutes: 1,
+  difficulty: 1,
   rules: {
     legalMoves: classic.legalMoves,
     replay: classic.replay,
@@ -61,6 +65,8 @@ export const DOTS_GAME = {
   online: true,
   levels: COMPUTER_LEVELS,
   featured: false,
+  minutes: 5,
+  difficulty: 2,
   rules: {
     legalMoves: dots.legalMoves,
     replay: dots.replay,
@@ -79,6 +85,8 @@ export const FLEET_GAME = {
   online: true,
   levels: COMPUTER_LEVELS,
   featured: false,
+  minutes: 10,
+  difficulty: 2,
   rules: {
     legalMoves: fleet.legalMoves,
     replay: fleet.replay,
@@ -108,6 +116,8 @@ export const CRACK_GAME = {
   online: true,
   levels: COMPUTER_LEVELS,
   featured: false,
+  minutes: 5,
+  difficulty: 2,
   rules: {
     legalMoves: crack.legalMoves,
     replay: crack.replay,
