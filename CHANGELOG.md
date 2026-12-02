@@ -7,6 +7,8 @@ new version and date.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-02
+
 ### Added
 
 - Your rooms: the masthead's "Room" button and the launcher's ticket ("Your rooms (2)") lead to a
@@ -377,7 +379,8 @@ First production release: Ultimate Tic Tac Toe for two people on one device.
 - Continuous integration with deploys to Netlify: a preview for every pull request and production
   for every version tag.
 
-[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/aggiovato/super3t/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/aggiovato/super3t/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/aggiovato/super3t/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/aggiovato/super3t/compare/v0.8.2...v0.8.3
