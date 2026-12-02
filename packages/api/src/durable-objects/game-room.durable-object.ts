@@ -70,22 +70,37 @@ export class GameRoom extends DurableObject<Env> {
   /** The room for a device's list, as the seat of `token` sees it; null for no room or seat. */
   async summary(token: string): Promise<GameRoomSummary | null> {
     const seat = await this.rooms.seatOf(token);
-    return seat === null ? null : this.rooms.summary(seat, this.online());
+    if (seat === null) {
+      return null;
+    }
+    try {
+      return this.rooms.summary(seat, this.online());
+    } catch (error) {
+      // A room this version cannot read (a game since renamed or removed) is gone to its players;
+      // its creator can still close it, and it expires as any other.
+      console.error('A room could not be summed up.', error);
+      return null;
+    }
   }
 
   /**
    * Closes the room for good, asked by its creator (seat 0's token): its state is wiped, its alarm
-   * cleared, and every socket hears what an expired room says. False for any other token.
+   * cleared, and every socket hears what an expired room says. It reads only the seats, never the
+   * game, so even a room this version cannot read can be closed.
    */
-  async close(token: string): Promise<boolean> {
+  async close(token: string): Promise<'closed' | 'not-yours' | 'gone'> {
+    const seat = await this.rooms.seatOf(token);
+    if (seat === null) {
+      return 'gone';
+    }
     if (!(await this.rooms.close(token))) {
-      return false;
+      return 'not-yours';
     }
     await this.ctx.storage.deleteAlarm();
     for (const socket of this.ctx.getWebSockets()) {
       socket.close(1000, 'The room expired');
     }
-    return true;
+    return 'closed';
   }
 
   /** A player's socket: its token names its seat; it receives the state at once. */

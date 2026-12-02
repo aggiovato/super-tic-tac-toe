@@ -90,10 +90,13 @@ export function gameRoomsRoutes(playerOf: PlayerOf = () => Promise.resolve(null)
     if (!room || !token) {
       return c.json({ error: 'gone' }, 404);
     }
-    if (!(await room.summary(token))) {
-      return c.json({ error: 'gone' }, 404);
+    const outcome = await room.close(token);
+    if (outcome === 'closed') {
+      return c.body(null, 204);
     }
-    return (await room.close(token)) ? c.body(null, 204) : c.json({ error: 'not-yours' }, 403);
+    return outcome === 'not-yours'
+      ? c.json({ error: outcome }, 403)
+      : c.json({ error: outcome }, 404);
   });
 
   gameRoomsController.get('/:id/socket', async (c) => {

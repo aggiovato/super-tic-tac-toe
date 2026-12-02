@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Translator } from '@i18n';
 import { Button } from '@ui';
 import { ONLINE_GAME, OnlineRoom } from '../online-room';
+import { shareInvitation } from '../share-invitation';
 import { roomNote } from '../room-note';
 
 /** How long "Link copied" stays on the button. */
@@ -92,17 +93,13 @@ export class OnlinePanel {
       return;
     }
     const game = this.gameId ? this.t().games[this.gameId] : '';
-    try {
-      if (this.canShare) {
-        await this.navigator?.share({ url, text: this.t().online.shareText(game) });
-        return;
-      }
-      await this.navigator?.clipboard.writeText(url);
+    // Sharing dismissed or the clipboard refused: the link stays in its field to copy by hand.
+    if (
+      (await shareInvitation(this.navigator, url, this.t().online.shareText(game))) === 'copied'
+    ) {
       this.copied.set(true);
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.copied.set(false), COPIED_MS);
-    } catch {
-      // Sharing dismissed or the clipboard refused: the link stays in its field to copy by hand.
     }
   }
 

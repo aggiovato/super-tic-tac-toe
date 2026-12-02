@@ -22,6 +22,8 @@ interface RoomRow {
   readonly score: string | null;
   readonly rival: 'online' | 'away' | null;
   readonly gone: boolean;
+  /** The server could not be asked: it may come back, but the room can be removed from the list. */
+  readonly unreachable: boolean;
   readonly waiting: boolean;
   readonly confirm: TwoPress;
 }
@@ -96,6 +98,7 @@ export class RoomsPage {
         meta: mine ? words.mine(when) : words.theirs(when),
         ...this.standingView(standing),
         gone: standing?.kind === 'gone',
+        unreachable: standing?.kind === 'unreachable',
         confirm,
       };
     });
@@ -147,13 +150,21 @@ export class RoomsPage {
     setTimeout(() => this.copied.set(null), 2000);
   }
 
+  /** Removes a room from this device's list only: one gone, out of reach, or that failed to close. */
+  protected forget(row: RoomRow): void {
+    this.failed.set(null);
+    this.rooms.leave(row.room.roomId);
+    this.confirms.delete(row.room.roomId);
+    this.listed.set(this.rooms.mine());
+  }
+
   /** Leaves (a guest's seat) or closes (the creator's room), on the second press. */
   protected async drop(row: RoomRow): Promise<void> {
-    if (!row.gone && !row.confirm.press()) {
+    if (!row.confirm.press()) {
       return;
     }
     this.failed.set(null);
-    if (row.mine && !row.gone) {
+    if (row.mine) {
       try {
         await this.rooms.close(row.room);
       } catch {

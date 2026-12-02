@@ -113,6 +113,7 @@ export class SettingsSheet {
       label: this.t().opponents[level],
       bars: i + 1,
       face: `computer-${level}` as const,
+      note: this.t().opponentNotes[level],
     })),
   );
 

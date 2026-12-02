@@ -21,6 +21,12 @@ export const onlineEn: OnlineMessages = {
   rivalAway: 'Rival offline. Waiting…',
   leave: 'Leave',
   retry: 'Try again',
+  dock: {
+    waiting: 'Rival not in yet',
+    away: 'Rival is away',
+    reconnecting: 'Offline…',
+    unreachable: 'Offline',
+  },
   playHere: 'Play here',
   left: 'You left the room.',
   leftHint: 'Your seat is kept.',

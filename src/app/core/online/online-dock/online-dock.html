@@ -1,0 +1,34 @@
+@if (room && shown(); as state) {
+  <section
+    class="bar"
+    [class.alone]="state.action === 'share'"
+    [attr.aria-label]="t().online.title"
+  >
+    @if (state.rival; as rival) {
+      <span [class]="'dot ' + rival" aria-hidden="true"></span>
+    }
+    <p class="note" aria-live="polite">{{ state.note }}</p>
+    @switch (state.action) {
+      @case ('share') {
+        <button app-button="primary" size="small" (click)="share()">
+          {{ copied() ? t().online.copied : t().online.share }}
+        </button>
+      }
+      @case ('rejoin') {
+        <button app-button="secondary" size="small" (click)="room.rejoin()">
+          {{ t().online.rejoin }}
+        </button>
+      }
+      @case ('retry') {
+        <button app-button="secondary" size="small" (click)="room.retry()">
+          {{ t().online.retry }}
+        </button>
+      }
+      @case ('local') {
+        <a app-button="secondary" size="small" [routerLink]="['/', gameId]" [replaceUrl]="true">
+          {{ t().online.playHere }}
+        </a>
+      }
+    }
+  </section>
+}

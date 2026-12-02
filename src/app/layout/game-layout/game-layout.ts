@@ -1,5 +1,4 @@
 import { GameFocus } from '../game-focus';
-import { WinnerFace } from '../winner-face/winner-face';
 import { AccountButton } from '@account';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
@@ -8,7 +7,7 @@ import { Backdrop, Button, Icon } from '@ui';
 import { Preferences } from '@preferences';
 import { GameLibrary } from '@library';
 import { UpdateNotice } from '@pwa';
-import { OnlineChat, OnlinePanel, OnlineRoom, OnlineRoomButton } from '@online';
+import { OnlineChat, OnlineDock, OnlinePanel, OnlineRoom, OnlineRoomButton } from '@online';
 import { ACTIVE_GAME } from '@match';
 
 /**
@@ -20,13 +19,13 @@ import { ACTIVE_GAME } from '@match';
 @Component({
   selector: 'app-game-layout',
   imports: [
-    WinnerFace,
     AccountButton,
     Backdrop,
     Button,
     Icon,
     GameLibrary,
     OnlineChat,
+    OnlineDock,
     OnlinePanel,
     OnlineRoomButton,
     RouterOutlet,

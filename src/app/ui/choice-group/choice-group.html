@@ -3,14 +3,8 @@
   @if (layout() === 'segmented') {
     <div class="track">
       @for (option of options(); track option.value) {
-        <label class="segment" [attr.lang]="option.lang">
-          <input
-            type="radio"
-            [attr.name]="name()"
-            [checked]="option.value === selected()"
-            (change)="chosen.emit(option.value)"
-          />
-          <span>
+        <ng-template #content>
+          <span class="content">
             @if (option.face) {
               <app-player-face class="face" [face]="option.face" />
             }
@@ -19,7 +13,38 @@
               <app-level-bars class="bars" [value]="option.bars" />
             }
           </span>
-        </label>
+        </ng-template>
+        @if (option.face; as face) {
+          <!-- With a face, the whole segment is its card's trigger (its radio covers it). -->
+          <app-hover-card class="slot">
+            <label trigger class="segment" [attr.lang]="option.lang">
+              <input
+                type="radio"
+                [attr.name]="name()"
+                [checked]="option.value === selected()"
+                (change)="chosen.emit(option.value)"
+              />
+              <ng-container [ngTemplateOutlet]="content" />
+            </label>
+            <app-face-card
+              card
+              [face]="face"
+              [name]="option.label"
+              [bars]="option.bars ?? 0"
+              [note]="option.note ?? ''"
+            />
+          </app-hover-card>
+        } @else {
+          <label class="segment" [attr.lang]="option.lang">
+            <input
+              type="radio"
+              [attr.name]="name()"
+              [checked]="option.value === selected()"
+              (change)="chosen.emit(option.value)"
+            />
+            <ng-container [ngTemplateOutlet]="content" />
+          </label>
+        }
       }
     </div>
   } @else {

@@ -23,6 +23,16 @@ export interface OnlineMessages {
   readonly rivalAway: string;
   readonly leave: string;
   readonly retry: string;
+  /**
+   * On phones, the room's bar: short lines that fit one line beside its action, for the states
+   * whose sentence is long (the rest say the panel's own).
+   */
+  readonly dock: {
+    readonly waiting: string;
+    readonly away: string;
+    readonly reconnecting: string;
+    readonly unreachable: string;
+  };
   readonly playHere: string;
   /** This device left the room and came back (the browser's back button, the link again). */
   readonly left: string;

@@ -35,7 +35,13 @@ function render() {
     now: () => 0,
   });
   TestBed.configureTestingModule({
-    providers: [{ provide: OnlineRoom, useValue: { chat } as unknown as OnlineRoom }],
+    providers: [
+      {
+        provide: OnlineRoom,
+        // A rival in the room: the chat's button shows (it steps aside while nobody else is in).
+        useValue: { chat, rival: () => ({ joined: true, online: true }) } as unknown as OnlineRoom,
+      },
+    ],
   });
   const fixture = TestBed.createComponent(OnlineChat);
   fixture.detectChanges();

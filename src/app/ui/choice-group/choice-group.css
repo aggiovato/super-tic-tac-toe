@@ -75,10 +75,35 @@ legend {
   }
 }
 
-/* The computer's face before its level's name: a small circle on the option's line. */
+/* A segment with a card: the card's host fills the track's cell, and the segment fills it. */
+.track > .slot {
+  display: grid;
+}
+
+.track > .slot .segment {
+  width: 100%;
+}
+
+/*
+ * What a segment says, on one line whatever its width: the face (a small circle), the name and
+ * the level's bars, close together, never wrapping.
+ */
+.segment .content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+
+/* The computer's face before its level's name. */
 .face {
-  width: 1.5rem;
-  height: 1.5rem;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* In the list layout, the face sits on the line of the choice's text. */
+app-choice .face {
   margin-inline-end: 0.35em;
   vertical-align: middle;
 }
