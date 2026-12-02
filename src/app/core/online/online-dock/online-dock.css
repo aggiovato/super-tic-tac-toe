@@ -39,8 +39,10 @@
   white-space: nowrap;
 }
 
+/* The action follows the bar's curve: a pill inside the pill, the same margin all round. */
 .bar > :not(.note) {
   flex: none;
+  border-radius: var(--radius-pill);
 }
 
 /* Upright tablets: no games' button at the left (the masthead has it), so the bar starts at the gutter. */
