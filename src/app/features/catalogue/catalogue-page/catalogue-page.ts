@@ -1,5 +1,5 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, inject, resource } from '@angular/core';
+import { Component, computed, DestroyRef, DOCUMENT, inject, resource } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GAMES, type GameId } from '@catalog';
 import { Translator } from '@i18n';
@@ -46,6 +46,7 @@ function recordOf(records: readonly GameRecord[]): Record {
  */
 @Component({
   selector: 'app-catalogue-page',
+  host: { '[class.arrived]': 'arrived' },
   imports: [Backdrop, Button, Icon, LevelBars, NgComponentOutlet, RouterLink, SplitFlap],
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
@@ -107,8 +108,22 @@ export class CataloguePage {
     });
   });
 
+  /**
+   * Reached through the carousel: the tickets travel with the page, already in place; their own
+   * entrance is for the catalogue opened straight from its address.
+   */
+  protected readonly arrived =
+    inject(DOCUMENT).documentElement.classList.contains('carousel-forward');
+
   constructor() {
-    // On a phone, pulling down at the top of the page goes back to the launcher.
+    // On a phone, pulling down at the top of the page goes back to the launcher. The browser's own
+    // pull-to-refresh is the same gesture: it is held off while the catalogue is open.
     edgeSwipe('down', () => this.back());
+    const document = inject(DOCUMENT);
+    const roots = [document.documentElement, document.body];
+    for (const root of roots) root.style.overscrollBehaviorY = 'contain';
+    inject(DestroyRef).onDestroy(() => {
+      for (const root of roots) root.style.removeProperty('overscroll-behavior-y');
+    });
   }
 }

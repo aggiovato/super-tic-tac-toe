@@ -126,7 +126,7 @@
 @media (min-width: 48rem) {
   .to-catalogue {
     top: 50%;
-    right: var(--spacing-gutter);
+    right: clamp(1.5rem, 3vw, 3rem);
     translate: 0 -50%;
   }
 }
@@ -155,7 +155,7 @@
 
 @media (max-width: 47.99rem) {
   .to-catalogue {
-    bottom: calc(var(--spacing-stack-tight) + env(safe-area-inset-bottom));
+    bottom: calc(var(--spacing-stack) * 1.5 + env(safe-area-inset-bottom));
     left: 50%;
     translate: -50% calc(var(--pull, 0) * -1rem);
   }
@@ -167,7 +167,7 @@
 
   /* The page keeps room at its end for the button. */
   .launcher {
-    padding-bottom: calc(var(--spacing-fab) + 2 * var(--spacing-stack-tight));
+    padding-bottom: calc(var(--spacing-fab) + var(--spacing-stack) * 2.5);
   }
 }
 
