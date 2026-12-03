@@ -1,0 +1,302 @@
+/*
+ * The games' catalogue: the whole departure hall. A head with the title and the count in flaps,
+ * then the tickets, on the raised surface so they stand off the hall, with room between them.
+ * Wide screens: a grid of upright tickets (from 15rem), the game's scene above (4:3) with its
+ * platform number, under the tear its name, its line, how it is played and a row of facts (about
+ * how long, how hard to learn, the record). Phones: one column of tickets lying down, the scene
+ * at the left and the stub at its right, torn along a vertical perforation. Opened straight from
+ * its address the tickets rise in one after another; reached through the carousel they travel with
+ * the page.
+ */
+:host {
+  display: block;
+  view-transition-name: page;
+  --ticket-pad: var(--spacing-stack);
+  --notch: 0.65rem;
+  /* Phones: the scene's side, which places the vertical perforation. */
+  --scene-side: 5.5rem;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-stack-loose);
+  max-width: 72rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--spacing-stack-tight) var(--spacing-gutter) var(--spacing-stack-loose);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+.back {
+  gap: calc(var(--spacing) * 1);
+  margin-inline-start: calc(-1 * var(--spacing-stack-tight));
+}
+
+/* The way back points to the launcher: left on wide screens, up on phones (it slid in from below). */
+.back-arrow {
+  rotate: 180deg;
+}
+
+@media (max-width: 47.99rem) {
+  .back-arrow {
+    rotate: -90deg;
+  }
+}
+
+h1 {
+  margin: 0;
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: var(--text-title--line-height);
+}
+
+.count {
+  --flap-fg: var(--color-fg-strong);
+
+  display: flex;
+  gap: 0.08em;
+  margin-inline-start: auto;
+  font-size: var(--text-title);
+}
+
+.games {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-stack);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .games {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--spacing-stack-loose) calc(var(--spacing-stack) * 1.5);
+  }
+}
+
+/* One after another, once the page has slid in: a short rise from below, already visible at rest. */
+.slot {
+  /* The ticket's container: its notches are placed by its width (a pseudo-element cannot query
+     its own element). */
+  container-type: inline-size;
+  animation: ticket-in var(--duration-zoom) var(--ease-out) backwards;
+  animation-delay: calc(var(--order) * 45ms);
+}
+
+/* Reached through the carousel: the tickets are already in place on the sliding page. */
+:host(.arrived) .slot {
+  animation: none;
+}
+
+@keyframes ticket-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+.ticket {
+  /* The tear falls where the stub starts: the 4:3 scene and its margins above it. */
+  --tear: calc(var(--ticket-pad) + (100cqw - 2 * var(--ticket-pad)) * 0.75 + var(--ticket-pad));
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--color-fg);
+  text-decoration: none;
+  filter: drop-shadow(0 0.375rem 1.25rem var(--color-shade));
+  transition: translate var(--duration-frame) var(--ease-out);
+}
+
+/* The card itself, notched at its perforation on both sides. */
+.ticket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear), transparent 98%, black) left / 51% 100%
+      no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear), transparent 98%, black) right / 51%
+      100% no-repeat;
+}
+
+@media (hover: hover) {
+  .ticket:hover {
+    translate: 0 -0.25rem;
+  }
+}
+
+.ticket:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+  border-radius: var(--radius-panel);
+}
+
+/* "En juego", stamped tilted over the ticket's corner as on the launcher. */
+.stamp {
+  position: absolute;
+  top: calc(-1 * var(--spacing-stack-tight));
+  right: var(--spacing-stack-tight);
+  z-index: 1;
+  padding: calc(var(--spacing) * 0.5) var(--spacing-stack-tight);
+  border: var(--border-hairline) solid var(--color-fg-strong);
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-panel);
+  color: var(--color-fg-strong);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  rotate: 4deg;
+}
+
+.scene {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin: var(--ticket-pad) var(--ticket-pad) 0;
+  overflow: hidden;
+  padding: calc(var(--spacing) * 2) 18%;
+  border-radius: var(--radius-tile);
+  background: var(--color-surface-done);
+}
+
+/* The game's platform, a flap tile in the scene's corner. */
+.platform {
+  --flap-fg: var(--color-fg-strong);
+
+  position: absolute;
+  top: calc(var(--spacing) * 1);
+  left: calc(var(--spacing) * 1);
+  font-size: var(--text-body);
+}
+
+/* Under the perforation: who the game is, how it is played, and its facts. */
+.stub {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+  /* The perforation runs between the notches, not through them. */
+  margin: var(--ticket-pad) var(--notch) 0;
+  padding: var(--ticket-pad) calc(var(--ticket-pad) - var(--notch));
+  border-top: var(--border-line) dashed var(--color-line);
+}
+
+.name {
+  color: var(--color-fg-strong);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body--line-height);
+}
+
+.blurb {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  text-wrap: pretty;
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+}
+
+.mode {
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  line-height: 1.3;
+}
+
+/* The facts, at the stub's foot: about how long, how hard (bars), the record. */
+.facts {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack-tight);
+  margin-top: auto;
+  padding-top: calc(var(--spacing) * 1);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+  margin-inline-start: auto;
+  color: var(--color-fg-strong);
+}
+
+.record .digits {
+  --flap-fg: var(--color-fg-strong);
+
+  display: flex;
+  gap: 0.06em;
+}
+
+/*
+ * Phones: the ticket lies down, one a row. The scene at the left (square), the stub at its right
+ * torn along a vertical perforation, its notches at the top and the bottom.
+ */
+@media (max-width: 47.99rem) {
+  .ticket {
+    --tear-x: calc(var(--scene-side) + 2 * var(--ticket-pad));
+
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .ticket::before {
+    mask:
+      radial-gradient(circle var(--notch) at var(--tear-x) 0, transparent 98%, black) top / 100% 51%
+        no-repeat,
+      radial-gradient(circle var(--notch) at var(--tear-x) 100%, transparent 98%, black) bottom /
+        100% 51% no-repeat;
+  }
+
+  .scene {
+    flex: none;
+    align-self: center;
+    width: var(--scene-side);
+    aspect-ratio: 1;
+    margin: var(--ticket-pad);
+    padding: calc(var(--spacing) * 1.5);
+  }
+
+  .platform {
+    font-size: var(--text-caption);
+  }
+
+  .stub {
+    min-width: 0;
+    margin: var(--notch) 0;
+    padding: calc(var(--ticket-pad) - var(--notch)) var(--ticket-pad);
+    border-top: 0;
+    border-left: var(--border-line) dashed var(--color-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .slot {
+    animation: none;
+  }
+
+  :host-context(:root:not([data-motion='full'])) .ticket {
+    transition: none;
+  }
+}

@@ -121,5 +121,9 @@ export interface GameDefinition<
   readonly levels: readonly ComputerLevel[];
   /** The main game: first in the library, as a banner. */
   readonly featured: boolean;
+  /** About how long one game lasts, in minutes (the catalogue says "≈ 5 min"). */
+  readonly minutes: number;
+  /** How hard it is to learn, from 1 (the classic game) to 3 (Super 3T). */
+  readonly difficulty: 1 | 2 | 3;
   readonly rules: GameRules<S, M>;
 }

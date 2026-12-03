@@ -1,5 +1,6 @@
 import type { Messages } from '../messages.model';
 import { accountEn } from './sections/account.en';
+import { catalogueEn } from './sections/catalogue.en';
 import { roomsEn } from './sections/rooms.en';
 import { challengeEn } from './sections/challenge.en';
 import { chatEn } from './sections/chat.en';
@@ -102,6 +103,7 @@ export const en: Messages = {
   focus: { enter: 'Focus mode', exit: 'Leave focus mode', unread: 'unread messages' },
   library: libraryEn,
   account: accountEn,
+  catalogue: catalogueEn,
   rooms: roomsEn,
   launcher: launcherEn,
   settings: settingsEn,

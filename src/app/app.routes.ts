@@ -12,7 +12,10 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     loadComponent: () => import('@launcher').then((m) => m.LauncherPage),
+    // The first page of the carousel; the catalogue is the next (`deck` 1).
+    data: { deck: 0 },
   },
+  { path: 'games', loadChildren: () => import('@catalogue').then((m) => m.CATALOGUE_ROUTES) },
   { path: 'account', loadChildren: () => import('@profile').then((m) => m.PROFILE_ROUTES) },
   { path: 'rooms', loadChildren: () => import('@rooms').then((m) => m.ROOMS_ROUTES) },
   ...GAMES.map(({ id }) => ({ path: id, loadChildren: GAME_UI[id].routes })),

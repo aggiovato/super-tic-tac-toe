@@ -1,5 +1,6 @@
 import {
   ApplicationConfig,
+  DOCUMENT,
   inject,
   isDevMode,
   provideBrowserGlobalErrorListeners,
@@ -20,13 +21,24 @@ import { GAME_PREVIEW_COMPONENTS } from './game-ui';
 import { provideGameRepository } from '@storage';
 import { routes } from './app.routes';
 
-/** Whether the deepest route of a navigation opens over its page (`data.overlay`). */
-function isOverlay(snapshot: ActivatedRouteSnapshot): boolean {
+/** The deepest route of a navigation. */
+function deepest(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
   let route = snapshot;
   while (route.firstChild) {
     route = route.firstChild;
   }
-  return route.data['overlay'] === true;
+  return route;
+}
+
+/** Whether the deepest route of a navigation opens over its page (`data.overlay`). */
+function isOverlay(snapshot: ActivatedRouteSnapshot): boolean {
+  return deepest(snapshot).data['overlay'] === true;
+}
+
+/** A page's place in the carousel (`data.deck`: the launcher 0, the catalogue 1), if it has one. */
+function deckOf(snapshot: ActivatedRouteSnapshot): number | null {
+  const deck: unknown = deepest(snapshot).data['deck'];
+  return typeof deck === 'number' ? deck : null;
 }
 
 export const appConfig: ApplicationConfig = {
@@ -47,6 +59,15 @@ export const appConfig: ApplicationConfig = {
           // A ticket opening or closing over the game (the history) is not a page change.
           if (inject(Preferences).reducedMotion() || isOverlay(from) || isOverlay(to)) {
             transition.skipTransition();
+            return;
+          }
+          // Between the carousel's pages, the page slides to the next one, or back (styles.css).
+          const [before, after] = [deckOf(from), deckOf(to)];
+          if (before !== null && after !== null && before !== after) {
+            const root = inject(DOCUMENT).documentElement;
+            const way = after > before ? 'carousel-forward' : 'carousel-back';
+            root.classList.add(way);
+            void transition.finished.finally(() => root.classList.remove(way));
           }
         },
       }),

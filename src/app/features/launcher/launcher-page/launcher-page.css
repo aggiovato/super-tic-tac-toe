@@ -91,3 +91,100 @@
     align-content: center;
   }
 }
+
+/*
+ * The way to the catalogue: a floating disc like the games' and chat's buttons, its arrow pointing
+ * where the next page comes from. Wide screens: at the right edge, half-way down; under the
+ * pointer the arrow nudges twice toward it. Phones: at the bottom, centred, the arrow down,
+ * bobbing once as the page settles; pulling past the page's end lifts it with the finger.
+ */
+.to-catalogue {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-fab);
+  height: var(--spacing-fab);
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+
+.to-catalogue:focus-visible {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+.to-catalogue app-icon {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .to-catalogue {
+    top: 50%;
+    right: clamp(1.5rem, 3vw, 3rem);
+    translate: 0 -50%;
+  }
+}
+
+@media (hover: hover) {
+  .to-catalogue:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .to-catalogue:hover app-icon {
+    animation: nudge-right 0.9s var(--ease-out);
+  }
+}
+
+@keyframes nudge-right {
+  20%,
+  60% {
+    translate: 0.25rem 0;
+  }
+
+  40%,
+  80% {
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .to-catalogue {
+    bottom: calc(var(--spacing-stack) * 1.5 + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% calc(var(--pull, 0) * -1rem);
+  }
+
+  .to-catalogue app-icon {
+    rotate: 90deg;
+    animation: nudge-down 1.2s var(--ease-out) 0.8s;
+  }
+
+  /* The page keeps room at its end for the button. */
+  .launcher {
+    padding-bottom: calc(var(--spacing-fab) + var(--spacing-stack) * 2.5);
+  }
+}
+
+@keyframes nudge-down {
+  25%,
+  65% {
+    translate: 0 0.25rem;
+  }
+
+  45%,
+  85% {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) .to-catalogue app-icon {
+    animation: none;
+  }
+}

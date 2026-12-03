@@ -7,6 +7,15 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- The games' catalogue: every game on its own page, as equal tickets with the game's scene and
+  platform, how it is played (the computer, two here, online), about how long it lasts, how hard
+  it is to learn and your record against the computer. A floating arrow on the launcher leads to
+  it, the page sliding in like a carousel (sideways on wide screens, from below on phones); on a
+  phone, pulling up past the launcher's end goes there too, and pulling down at the catalogue's top
+  comes back. The launcher keeps its five tickets.
+
 ## [0.10.2] - 2026-12-02
 
 ### Changed

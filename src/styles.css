@@ -17,16 +17,32 @@
     color-scheme: dark;
   }
 
-  html {
+  html,
+  /*
+   * The carousel's pages (the launcher, the catalogue) paint the same ground themselves: in the
+   * carousel each is a sheet that slides over the other, opaque, its torn paper on it (isolated, so
+   * the paper stays above the ground).
+   */
+  app-launcher-page,
+  app-catalogue-page {
     background:
       radial-gradient(ellipse 70% 55% at 25% 15%, var(--color-glow), transparent 70%),
       radial-gradient(ellipse 80% 55% at 95% 120%, var(--color-shade), transparent 70%),
       var(--color-surface);
     background-attachment: fixed;
+  }
+
+  html {
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  app-launcher-page,
+  app-catalogue-page {
+    isolation: isolate;
+    min-height: 100dvh;
   }
 
   /* Scrollbars: a thin Seagrass rail on a clear track, in every design. */
@@ -95,6 +111,62 @@
 
   ::view-transition-new(page) {
     animation: page-in var(--duration-frame) var(--ease-out) both;
+  }
+
+  /*
+   * The carousel (the launcher and the catalogue, `carousel-forward` or `carousel-back` on the root
+   * for that transition): one movement, as a sheet laid over the page. Going forward the next page
+   * slides in whole over the current one, which moves a third of the way and dims beneath it; going
+   * back the page on top slides away and uncovers the one beneath. Sideways on wide screens, up or
+   * down on phones; a sheet's curve, quick off the mark and settling softly. Reduced motion skips
+   * the transition.
+   */
+  :root.carousel-forward::view-transition-old(page),
+  :root.carousel-back::view-transition-old(page),
+  :root.carousel-forward::view-transition-new(page),
+  :root.carousel-back::view-transition-new(page) {
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-fill-mode: both;
+  }
+
+  /* Going back, the page leaving is the sheet on top. */
+  :root.carousel-back::view-transition-old(page) {
+    z-index: 1;
+  }
+
+  :root.carousel-forward::view-transition-old(page) {
+    animation-name: carousel-beneath-left;
+  }
+
+  :root.carousel-forward::view-transition-new(page) {
+    animation-name: carousel-in-right;
+  }
+
+  :root.carousel-back::view-transition-old(page) {
+    animation-name: carousel-out-right;
+  }
+
+  :root.carousel-back::view-transition-new(page) {
+    animation-name: carousel-from-beneath-left;
+  }
+
+  @media (max-width: 47.99rem) {
+    :root.carousel-forward::view-transition-old(page) {
+      animation-name: carousel-beneath-up;
+    }
+
+    :root.carousel-forward::view-transition-new(page) {
+      animation-name: carousel-in-below;
+    }
+
+    :root.carousel-back::view-transition-old(page) {
+      animation-name: carousel-out-down;
+    }
+
+    :root.carousel-back::view-transition-new(page) {
+      animation-name: carousel-from-beneath-up;
+    }
   }
 
   /*
@@ -179,6 +251,58 @@
   @keyframes page-out {
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes carousel-beneath-left {
+    to {
+      translate: -30% 0;
+      filter: brightness(0.6);
+    }
+  }
+
+  @keyframes carousel-in-right {
+    from {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes carousel-out-right {
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes carousel-from-beneath-left {
+    from {
+      translate: -30% 0;
+      filter: brightness(0.6);
+    }
+  }
+
+  @keyframes carousel-beneath-up {
+    to {
+      translate: 0 -30vh;
+      filter: brightness(0.6);
+    }
+  }
+
+  @keyframes carousel-in-below {
+    from {
+      translate: 0 100vh;
+    }
+  }
+
+  @keyframes carousel-out-down {
+    to {
+      translate: 0 100vh;
+    }
+  }
+
+  @keyframes carousel-from-beneath-up {
+    from {
+      translate: 0 -30vh;
+      filter: brightness(0.6);
     }
   }
 

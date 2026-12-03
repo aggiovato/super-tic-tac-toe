@@ -23,4 +23,13 @@
     <app-launcher-games class="games" />
     <app-update-notice class="update" />
   </main>
+  <!-- The way to every game: the next page of the carousel, to the right (below on phones). -->
+  <a
+    class="to-catalogue"
+    routerLink="/games"
+    [attr.aria-label]="t().catalogue.open"
+    [style.--pull]="pull()"
+  >
+    <app-icon name="arrow" />
+  </a>
 </div>
