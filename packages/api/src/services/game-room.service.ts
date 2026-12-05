@@ -1,4 +1,4 @@
-import { judgeMove, nextGame, gameRoomView } from '../domain/game-room-rules';
+import { judgeMove, nextGame, gameRoomView } from '../domain';
 import { CHAT_KEPT } from '@protocol';
 import type {
   ChatMessage,
@@ -15,7 +15,7 @@ import type {
   SeatPlayer,
 } from '../models';
 import type { GameRoomRepository } from '../repositories';
-import { hashOf, newToken } from '../security/tokens';
+import { hashOf, newToken } from '../security';
 
 /** A room with no join, move or rematch for this long is deleted. */
 export const GAME_ROOM_TTL_MS = 7 * 24 * 60 * 60 * 1000;

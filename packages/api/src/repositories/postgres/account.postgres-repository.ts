@@ -1,7 +1,7 @@
 import { and, eq, gt, isNull, lte, ne } from 'drizzle-orm';
 import type { Database } from '../../db';
 import { schema } from '../../db';
-import { aliasKey, emailKey } from '../../domain/alias';
+import { aliasKey, emailKey } from '../../domain';
 import type {
   AliasOutcome,
   AuthChallenge,
@@ -12,6 +12,7 @@ import type {
   SessionUser,
   User,
 } from '../../models';
+import { isUniqueViolation } from './postgres-errors';
 import type { AccountRepository } from '../account.repository';
 
 const { users, sessions, passkeys, authChallenges, emailLinks } = schema;
@@ -38,16 +39,6 @@ const toPasskey = (row: typeof passkeys.$inferSelect): Passkey => ({
   createdAt: row.createdAt.getTime(),
   lastUsedAt: time(row.lastUsedAt),
 });
-
-/** A unique index refused the row (Postgres error 23505), whichever driver raised it. */
-function isUniqueViolation(error: unknown): boolean {
-  for (let cause = error; cause instanceof Object; cause = (cause as { cause?: unknown }).cause) {
-    if ((cause as { code?: unknown }).code === '23505') {
-      return true;
-    }
-  }
-  return false;
-}
 
 /** Accounts in Postgres (Neon), through Drizzle. */
 export class PostgresAccountRepository implements AccountRepository {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { verifiedResultOf } from '../../src/services/verified-result';
+import { verifiedResultOf } from '../../src/domain';
 
 describe('a room’s verified result', () => {
   it('is the room and its game, by seat, with a guest on side 1 named so', () => {

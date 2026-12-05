@@ -1,3 +1,4 @@
+import { logError } from '../observability';
 import { gameById } from '@catalog';
 import type { Player } from '@tictac';
 import type {
@@ -139,7 +140,7 @@ function seenBy(
   if (!whole) {
     // Never the whole game instead (it would show the rival fleet), and never a throw that would
     // stop every broadcast: the seat gets no moves, and the room says why in its log.
-    console.error('The room holds moves its engine cannot replay', setup);
+    logError('room-unreplayable', undefined, { setup });
     return [];
   }
   return rules.hidden.redact(whole, player);

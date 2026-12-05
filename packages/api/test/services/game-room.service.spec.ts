@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage, MoveMessage, SayOutcome } from '../../src/models';
 import { MemoryGameRoomRepository } from '../../src/repositories';
-import { GAME_ROOM_TTL_MS, GameRoomService } from '../../src/services/game-room.service';
+import { GAME_ROOM_TTL_MS, GameRoomService } from '../../src/services';
 
 /** A room's service on a memory repository and a clock the test moves. */
 async function room(gameId: 'classic' | 'dots' = 'classic') {

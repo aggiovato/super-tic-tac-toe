@@ -1,6 +1,7 @@
 import { HEARTBEAT, HEARTBEAT_REPLY } from '@protocol';
 import { DurableObject } from 'cloudflare:workers';
-import { connect } from '../db';
+import { resultsOf } from '../composition';
+import { nextAlarmAt } from '../domain';
 import type {
   GameRoomSetup,
   GameRoomSummary,
@@ -10,18 +11,15 @@ import type {
   SeatPlayer,
   ServerMessage,
 } from '../models';
-import { parseClientMessage, type ReadMessage } from '../protocol/parse';
-import { SqliteGameRoomRepository } from '../repositories';
+import { logError } from '../observability';
+import { parseClientMessage, type ReadMessage } from '../protocol';
 import {
-  ChatBudget,
-  isSilent,
-  MAX_SOCKETS_PER_SEAT,
-  MessageBudget,
-  SWEEP_MS,
-} from '../security/limits';
-import { PostgresResultRepository } from '../repositories/postgres/result.postgres-repository';
-import { GameRoomService } from '../services/game-room.service';
-import { verifiedResultOf } from '../services/verified-result';
+  type ResultRepository,
+  SqliteGameRoomRepository,
+  SqliteResultOutbox,
+} from '../repositories';
+import { ChatBudget, isSilent, MAX_SOCKETS_PER_SEAT, MessageBudget, SWEEP_MS } from '../security';
+import { GameRoomService, ResultDelivery } from '../services';
 
 /** What a socket carries through hibernation: its seat and when it connected. */
 interface SocketInfo {
@@ -36,17 +34,24 @@ const seatOf = (socket: WebSocket) => infoOf(socket).seat;
  * One room as a Durable Object: transport only. It holds its players' sockets (hibernatable), turns
  * their messages into calls to the room's service (on its SQLite repository), sends every player
  * the whole state after each change, and keeps an alarm: the room's expiry, and while players are
- * connected a sweep that lets go of sockets gone silent (a lost network sends no close). It answers
- * the clients' heartbeat without waking, refuses a seat's fifth socket and closes a flooding one.
+ * connected a sweep that lets go of sockets gone silent (a lost network sends no close), and while
+ * a verified result waits in its outbox, that result's next delivery. It answers the clients'
+ * heartbeat without waking, refuses a seat's fifth socket and closes a flooding one.
  */
 export class GameRoom extends DurableObject<Env> {
   private readonly rooms: GameRoomService;
+  private readonly results: ResultDelivery;
+  /** The accounts' database, opened once per instance (undefined until asked; null: none). */
+  private database: ResultRepository | null | undefined;
+  /** The delivery under way, if one is: another waits for it rather than writing the same rows. */
+  private delivering: Promise<void> | null = null;
   private readonly budgets = new WeakMap<WebSocket, MessageBudget>();
   private readonly chatBudgets = new WeakMap<WebSocket, ChatBudget>();
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.rooms = new GameRoomService(new SqliteGameRoomRepository(ctx.storage.sql));
+    this.results = new ResultDelivery(new SqliteResultOutbox(ctx.storage.sql));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(HEARTBEAT, HEARTBEAT_REPLY));
   }
 
@@ -78,7 +83,7 @@ export class GameRoom extends DurableObject<Env> {
     } catch (error) {
       // A room this version cannot read (a game since renamed or removed) is gone to its players;
       // its creator can still close it, and it expires as any other.
-      console.error('A room could not be summed up.', error);
+      logError('room-unreadable', error, { room: this.ctx.id.toString() });
       return null;
     }
   }
@@ -100,6 +105,8 @@ export class GameRoom extends DurableObject<Env> {
     for (const socket of this.ctx.getWebSockets()) {
       socket.close(1000, 'The room expired');
     }
+    // A result still on its way keeps its alarm: the room delivers it though closed.
+    await this.schedule();
     return 'closed';
   }
 
@@ -150,15 +157,25 @@ export class GameRoom extends DurableObject<Env> {
     this.broadcast(socket);
   }
 
-  /** Expires the room once it was left alone for its whole TTL; else lets go of silent sockets. */
+  /**
+   * Delivers the verified results due; then expires the room once it was left alone for its whole
+   * TTL, or else lets go of silent sockets; and sets the next alarm (a result still waiting keeps
+   * one, even once the room is gone).
+   */
   override async alarm(): Promise<void> {
-    if (this.rooms.expireIfIdle()) {
-      for (const socket of this.ctx.getWebSockets()) {
-        socket.close(1000, 'The room expired');
+    // A delivery that fails outright never keeps the room from expiring or sweeping.
+    await this.deliverResults().catch((error: unknown) => {
+      logError('result-delivery-failed', error, { room: this.ctx.id.toString() });
+    });
+    if (this.rooms.exists()) {
+      if (this.rooms.expireIfIdle()) {
+        for (const socket of this.ctx.getWebSockets()) {
+          socket.close(1000, 'The room expired');
+        }
+      } else {
+        this.sweep();
       }
-      return;
     }
-    this.sweep();
     await this.schedule();
   }
 
@@ -187,23 +204,50 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   /**
-   * Once a move ends a game an account played, writes its verified result to the accounts'
-   * database, after the players heard the move. A failure is logged and the game goes on: the
-   * room itself never depends on the database.
+   * Once a move ends a game an account played, queues its verified result in the room's outbox
+   * (its own storage, at once) and delivers it after the players heard the move. A failed write
+   * stays queued and the alarm tries again. Without an accounts' database nothing is queued.
    */
   private recordIfOver(): void {
     const finished = this.rooms.finishedGame();
-    const url = this.env.HYPERDRIVE?.connectionString ?? this.env.DATABASE_URL;
-    if (!finished || !url) {
+    if (!finished || !this.resultsDatabase()) {
       return;
     }
-    const row = verifiedResultOf(this.ctx.id.toString(), finished);
+    this.results.queueFinished(this.ctx.id.toString(), finished);
     this.ctx.waitUntil(
-      new PostgresResultRepository(connect(url)).record(row).then(
-        () => undefined,
-        (error: unknown) => console.error('The room could not record its result.', error),
-      ),
+      this.deliverResults()
+        .catch((error: unknown) => {
+          logError('result-delivery-failed', error, { room: this.ctx.id.toString() });
+        })
+        .then(() => this.schedule()),
     );
+  }
+
+  /** The accounts' database for the results, opened on first use and kept for the instance. */
+  private resultsDatabase(): ResultRepository | null {
+    if (this.database === undefined) {
+      this.database = resultsOf(this.env);
+    }
+    return this.database;
+  }
+
+  /**
+   * Writes the verified results due to the accounts' database (`ResultDelivery`), one delivery at
+   * a time: asked again while one is under way (the alarm as a game ends), it waits for that one.
+   */
+  private deliverResults(): Promise<void> {
+    this.delivering ??= this.deliverDue().finally(() => {
+      this.delivering = null;
+    });
+    return this.delivering;
+  }
+
+  private async deliverDue(): Promise<void> {
+    const next = this.results.nextDueAt();
+    const database = next !== null && next <= Date.now() ? this.resultsDatabase() : null;
+    if (database) {
+      await this.results.deliver(database);
+    }
   }
 
   private async handle(socket: WebSocket, seat: Seat, message: ReadMessage): Promise<void> {
@@ -304,13 +348,18 @@ export class GameRoom extends DurableObject<Env> {
     }
   }
 
-  /** The next alarm: the room's expiry, or sooner the next sweep while players are connected. */
+  /** The next alarm (`nextAlarmAt`): the room's expiry, a sweep, a result's delivery. */
   private async schedule(): Promise<void> {
     const expiresAt = this.rooms.expiresAt();
-    if (expiresAt === null) {
-      return;
+    const at = nextAlarmAt({
+      expiresAt,
+      sweepAt:
+        expiresAt !== null && this.ctx.getWebSockets().length > 0 ? Date.now() + SWEEP_MS : null,
+      // Only with a database to deliver to: else a result due would ring the alarm without end.
+      deliveryAt: this.resultsDatabase() ? this.results.nextDueAt() : null,
+    });
+    if (at !== null) {
+      await this.ctx.storage.setAlarm(at);
     }
-    const sweep = this.ctx.getWebSockets().length > 0 ? Date.now() + SWEEP_MS : Infinity;
-    await this.ctx.storage.setAlarm(Math.min(expiresAt, sweep));
   }
 }

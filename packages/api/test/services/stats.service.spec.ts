@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GameResultRow, User } from '../../src/models';
 import { MemoryAccountRepository, MemoryResultRepository } from '../../src/repositories';
-import { StatsService } from '../../src/services/stats.service';
+import { StatsService } from '../../src/services';
 
 const user = (id: string, alias: string, avatar = 'neutral'): User => ({
   id,

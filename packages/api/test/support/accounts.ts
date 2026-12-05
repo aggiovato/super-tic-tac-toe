@@ -5,7 +5,7 @@ import type {
 import type { LinkMail, Mailer } from '../../src/email/mailer';
 import { MemoryAccountRepository } from '../../src/repositories';
 import type { PasskeyCeremonies } from '../../src/security/passkeys';
-import { AccountService } from '../../src/services/account.service';
+import { AuthService, ProfileService } from '../../src/services';
 
 /**
  * A device's passkey answers, faked: an answer is `{ id, ok }`, and it verifies when `ok` is true
@@ -58,19 +58,20 @@ export class MemoryMailer implements Mailer {
   }
 }
 
-/** The accounts' service on memory, faked passkeys, a mailbox and a clock the test moves. */
+/** The accounts' services on memory, faked passkeys, a mailbox and a clock the test moves. */
 export function accountsHarness() {
   let time = 1_000_000;
   let ids = 0;
   const repository = new MemoryAccountRepository();
   const ceremonies = fakeCeremonies();
   const mailer = new MemoryMailer();
-  const service = new AccountService(repository, ceremonies, mailer, {
+  const auth = new AuthService(repository, ceremonies, mailer, {
     clock: () => time,
     newId: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
   });
   return {
-    service,
+    auth,
+    profile: new ProfileService(repository),
     repository,
     ceremonies,
     mailer,
@@ -82,3 +83,13 @@ export function accountsHarness() {
 }
 
 export const RP = { origin: 'https://super3t.aggiovato.dev', id: 'super3t.aggiovato.dev' };
+
+/** An account made with a passkey on a fresh harness: its session, and the harness. */
+export async function signedUp(alias = 'Ana', email = 'ana@example.com') {
+  const harness = accountsHarness();
+  const options = await harness.auth.registerOptions(RP, alias, email);
+  if (!options.ok) throw new Error(options.error);
+  const session = await harness.auth.register(RP, options.challengeId, { id: 'key-1', ok: true });
+  if (!session.ok) throw new Error(session.error);
+  return { ...harness, session };
+}

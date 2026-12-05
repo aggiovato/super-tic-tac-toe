@@ -7,6 +7,19 @@ new version and date.
 
 ## [Unreleased]
 
+### Fixed
+
+- A finished online game always reaches the accounts' history: a result the database could not
+  take (away for a moment, or its answer lost) waits in the room and is written again later, once
+  only, even if the room has since expired or been closed.
+
+### Changed
+
+- The API in one shape for every part: each layer a folder entered through its index, what each may
+  import checked by the lint, one composition root that reads the Worker's bindings and builds the
+  services, the accounts split into getting in and the profile, and errors logged as structured
+  events that an alert can watch.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added

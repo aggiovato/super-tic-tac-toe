@@ -1,11 +1,10 @@
 import { type AccountError, type LinkPurpose, type MailLang, type Me } from '@protocol';
 import { type Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
-import type { OpenedSession } from '../services/account.service';
-import { AccountService } from '../services/account.service';
-import type { StatsService } from '../services/stats.service';
-import { type OriginRules, relyingPartyOf } from '../security/origins';
-import type { RelyingParty } from '../security/passkeys';
+import type { OpenedSession } from '../models';
+import { logError } from '../observability';
+import { type OriginRules, type RelyingParty, relyingPartyOf } from '../security';
+import type { AccountServices } from '../services';
 
 /** What the accounts' routes read from the Worker's bindings (structural, so Node tests can pass one). */
 export interface AccountEnv extends OriginRules {
@@ -58,8 +57,8 @@ function startSession(c: Context, session: OpenedSession) {
 
 const tokenOf = (c: Context) => getCookie(c, COOKIE, 'host');
 
-type ServiceOf = (env: AccountEnv) => AccountService | null;
-type StatsOf = (env: AccountEnv) => StatsService | null;
+/** The request's account services, or null when there is no database (503). */
+type ServicesOf = (env: AccountEnv) => AccountServices | null;
 type Routes = Hono<{ Bindings: AccountEnv; Variables: { rp: RelyingParty } }>;
 
 /** Only from the app's own pages (its `Origin`): the relying party passkeys are verified for. */
@@ -89,29 +88,29 @@ const signOutCookie = (c: Context) =>
  * Runs `use` with the request's service, or answers 503 when the database is out of reach: none
  * configured, or one that fails (it is logged).
  */
-function withAccounts(serviceOf: ServiceOf) {
-  return async (c: AccountContext, use: (accounts: AccountService) => Promise<Response>) => {
-    const accounts = serviceOf(c.env);
-    if (!accounts) {
+function withAccounts(servicesOf: ServicesOf) {
+  return async (c: AccountContext, use: (services: AccountServices) => Promise<Response>) => {
+    const services = servicesOf(c.env);
+    if (!services) {
       return fail(c, 'unavailable');
     }
     try {
-      return await use(accounts);
+      return await use(services);
     } catch (error) {
-      console.error('The accounts could not reach their database.', error);
+      logError('accounts-database-unreachable', error, { path: c.req.path });
       return fail(c, 'unavailable');
     }
   };
 }
 
 /** Sign up, sign in, links and sign out, under /api/auth. */
-function authRoutes(serviceOf: ServiceOf): Routes {
+function authRoutes(servicesOf: ServicesOf): Routes {
   const auth: Routes = new Hono();
-  const run = withAccounts(serviceOf);
+  const run = withAccounts(servicesOf);
   auth.use('*', fromApp, limited);
 
   auth.post('/register/options', (c) =>
-    run(c, async (accounts) => {
+    run(c, async ({ auth: accounts }) => {
       const { alias, email } = await body(c);
       const outcome = await accounts.registerOptions(c.var.rp, alias, email);
       return outcome.ok
@@ -120,24 +119,24 @@ function authRoutes(serviceOf: ServiceOf): Routes {
     }),
   );
   auth.post('/register', (c) =>
-    run(c, async (accounts) => {
+    run(c, async ({ auth: accounts }) => {
       const { challengeId, response } = await body(c);
       const outcome = await accounts.register(c.var.rp, text(challengeId), response);
       return outcome.ok ? startSession(c, outcome) : fail(c, outcome.error);
     }),
   );
   auth.post('/sign-in/options', (c) =>
-    run(c, async (accounts) => c.json(await accounts.signInOptions(c.var.rp))),
+    run(c, async ({ auth: accounts }) => c.json(await accounts.signInOptions(c.var.rp))),
   );
   auth.post('/sign-in', (c) =>
-    run(c, async (accounts) => {
+    run(c, async ({ auth: accounts }) => {
       const { challengeId, response } = await body(c);
       const outcome = await accounts.signIn(c.var.rp, text(challengeId), response);
       return outcome.ok ? startSession(c, outcome) : fail(c, outcome.error);
     }),
   );
   auth.post('/link', (c) =>
-    run(c, async (accounts) => {
+    run(c, async ({ auth: accounts }) => {
       const { email, purpose, alias, lang } = await body(c);
       const outcome = await accounts.requestLink({
         origin: c.var.rp.origin,
@@ -150,7 +149,7 @@ function authRoutes(serviceOf: ServiceOf): Routes {
     }),
   );
   auth.post('/link/open', (c) =>
-    run(c, async (accounts) => {
+    run(c, async ({ auth: accounts }) => {
       const { token } = await body(c);
       const outcome = await accounts.useLink(text(token));
       return outcome.ok ? startSession(c, outcome) : fail(c, outcome.error);
@@ -158,11 +157,11 @@ function authRoutes(serviceOf: ServiceOf): Routes {
   );
   auth.post('/sign-out', async (c) => {
     const token = tokenOf(c);
-    const accounts = serviceOf(c.env);
-    if (token && accounts) {
+    const services = servicesOf(c.env);
+    if (token && services) {
       // Signed out on this device whatever the database says: the cookie goes either way.
-      await accounts.signOut(token).catch((error: unknown) => {
-        console.error('The session could not be ended in the database.', error);
+      await services.auth.signOut(token).catch((error: unknown) => {
+        logError('session-end-failed', error);
       });
     }
     signOutCookie(c);
@@ -172,29 +171,29 @@ function authRoutes(serviceOf: ServiceOf): Routes {
 }
 
 /** The signed-in account, under /api/me: read it (renewing the session), rename it, delete it. */
-function meRoutes(serviceOf: ServiceOf, statsOf: StatsOf): Routes {
+function meRoutes(servicesOf: ServicesOf): Routes {
   const me: Routes = new Hono();
-  const run = withAccounts(serviceOf);
+  const run = withAccounts(servicesOf);
   me.on(['PATCH', 'DELETE'], '*', fromApp);
 
   /** Runs `use` for the signed-in account, or answers 401. */
   const signedIn = (
     c: AccountContext,
-    use: (accounts: AccountService, who: Me) => Promise<Response>,
+    use: (services: AccountServices, who: Me) => Promise<Response>,
   ) => {
     const token = tokenOf(c);
     if (!token) {
       return Promise.resolve(fail(c, 'signed-out'));
     }
-    return run(c, async (accounts) => {
-      const found = await accounts.session(token);
+    return run(c, async (services) => {
+      const found = await services.auth.session(token);
       if (!found) {
         return fail(c, 'signed-out');
       }
       if (found.renewedTo) {
         startSession(c, { token, expiresAt: found.renewedTo, me: found.me });
       }
-      return use(accounts, found.me);
+      return use(services, found.me);
     });
   };
 
@@ -208,33 +207,26 @@ function meRoutes(serviceOf: ServiceOf, statsOf: StatsOf): Routes {
   });
   /** The account's season: its figures by game and its latest games. */
   me.get('/stats', (c) =>
-    signedIn(c, async (_accounts, who) => {
-      const stats = statsOf(c.env);
-      return stats ? c.json(await stats.statsOf(who.id)) : fail(c, 'unavailable');
-    }),
+    signedIn(c, async ({ stats }, who) => c.json(await stats.statsOf(who.id))),
   );
   /** A device's finished games, kept unverified: answers how many were new. */
   me.post('/results/import', (c) =>
-    signedIn(c, async (_accounts, who) => {
-      const stats = statsOf(c.env);
-      if (!stats) {
-        return fail(c, 'unavailable');
-      }
+    signedIn(c, async ({ stats }, who) => {
       const { games } = await body(c);
       const answer = await stats.importGames(who.id, games);
       return answer.ok ? c.json({ imported: answer.imported }) : fail(c, answer.error);
     }),
   );
   me.patch('/', (c) =>
-    signedIn(c, async (accounts, who) => {
+    signedIn(c, async ({ profile }, who) => {
       const { alias, avatar } = await body(c);
-      const outcome = await accounts.update(who.id, { alias, avatar });
+      const outcome = await profile.update(who.id, { alias, avatar });
       return outcome.ok ? c.json({ me: outcome.me }) : fail(c, outcome.error);
     }),
   );
   me.delete('/', (c) =>
-    signedIn(c, async (accounts, who) => {
-      await accounts.deleteAccount(who.id);
+    signedIn(c, async ({ profile }, who) => {
+      await profile.deleteAccount(who.id);
       signOutCookie(c);
       return c.body(null, 204);
     }),
@@ -243,13 +235,11 @@ function meRoutes(serviceOf: ServiceOf, statsOf: StatsOf): Routes {
 }
 
 /**
- * The accounts' HTTP routes: `auth` under /api/auth, `me` under /api/me. `serviceOf` opens the
- * database for a request, or gives null when there is none (503). Changes are accepted only from
- * the app's own pages (`Origin`, 403), and signing up or in is limited per client address (429).
+ * The accounts' HTTP routes: `auth` under /api/auth, `me` under /api/me. `servicesOf` gives the
+ * request's services on its database, or null when there is none (503). Changes are accepted only
+ * from the app's own pages (`Origin`, 403), and signing up or in is limited per client address
+ * (429).
  */
-export function accountRoutes(
-  serviceOf: ServiceOf,
-  statsOf: StatsOf = () => null,
-): { auth: Routes; me: Routes } {
-  return { auth: authRoutes(serviceOf), me: meRoutes(serviceOf, statsOf) };
+export function accountRoutes(servicesOf: ServicesOf): { auth: Routes; me: Routes } {
+  return { auth: authRoutes(servicesOf), me: meRoutes(servicesOf) };
 }
