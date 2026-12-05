@@ -9,7 +9,6 @@ export type Lang = 'es' | 'en';
  * arrive as shown to players (1–9); `who` is a player's name or symbol.
  */
 export interface Messages extends SectionMessages {
-  readonly langName: string;
   /** Words for the flap row: `free` and `wins` take 5 tiles, `draw` the whole row of 7. */
   readonly flap: { readonly free: string; readonly wins: string; readonly draw: string };
   readonly departureLabel: string;

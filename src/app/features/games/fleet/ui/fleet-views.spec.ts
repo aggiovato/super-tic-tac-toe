@@ -1,6 +1,6 @@
 import { shotsInOrder, viewOf } from '@fleet/core';
 import { FLEET_A, FLEET_B, play, SINK_B } from '@fleet/core/testing';
-import { MESSAGES } from '@i18n';
+import { MESSAGES } from '@i18n/testing';
 import { battleViews } from './fleet-views';
 
 const FLEETS = { X: FLEET_A, O: FLEET_B };

@@ -1,19 +1,33 @@
 import { DeviceStore } from '@device';
 import { DOCUMENT, computed, effect, inject, Injectable, signal } from '@angular/core';
-import { MESSAGES } from './messages';
-import type { Lang } from './messages.model';
+import { detectLang, LANG_KEY, LANGS } from './lang';
+import { LOADED_MESSAGES, loadMessages } from './load-messages';
+import type { Lang, Messages } from './messages.model';
 
-const STORAGE_KEY = 'super3t.lang';
-
-/** Current language and its messages. Follows the browser until the player picks one. */
+/**
+ * Current language and its messages. Follows the browser until the person picks one. It starts
+ * with the messages `main.ts` loaded for the opening language (`LOADED_MESSAGES`); switching to a
+ * language not yet loaded fetches it first, then switches, so a sentence is never half in one.
+ */
 @Injectable({ providedIn: 'root' })
 export class Translator {
   private readonly document = inject(DOCUMENT);
   private readonly device = inject(DeviceStore);
+  private readonly loaded = signal<Partial<Record<Lang, Messages>>>(inject(LOADED_MESSAGES));
 
-  readonly languages: readonly Lang[] = ['es', 'en'];
+  /** The language last asked for, which a slower load must not override. */
+  private wanted: Lang | null = null;
+
+  readonly languages: readonly Lang[] = LANGS;
   readonly lang = signal<Lang>(this.initialLang());
-  readonly t = computed(() => MESSAGES[this.lang()]);
+  readonly t = computed((): Messages => {
+    const loaded = this.loaded();
+    const messages = loaded[this.lang()] ?? LANGS.map((lang) => loaded[lang]).find(Boolean);
+    if (!messages) {
+      throw new Error('No messages were loaded before the app started');
+    }
+    return messages;
+  });
 
   constructor() {
     effect(() => {
@@ -21,19 +35,31 @@ export class Translator {
     });
   }
 
+  /** Switches the language, fetching its messages first when they are not at hand. */
   setLang(lang: Lang): void {
-    this.lang.set(lang);
     // Where storage is blocked (private mode), the choice lasts for this visit only.
-    this.device.write(STORAGE_KEY, lang);
+    this.device.write(LANG_KEY, lang);
+    this.wanted = lang;
+    if (this.loaded()[lang]) {
+      this.lang.set(lang);
+      return;
+    }
+    void loadMessages(lang).then((messages) => {
+      this.loaded.update((loaded) => ({ ...loaded, [lang]: messages }));
+      // Only if no other language was chosen meanwhile.
+      if (this.wanted === lang) {
+        this.lang.set(lang);
+      }
+    });
   }
 
   private initialLang(): Lang {
-    const saved = this.device.read(STORAGE_KEY);
-    if (saved === 'es' || saved === 'en') {
-      return saved;
-    }
-    const browser = this.document.defaultView?.navigator.language ?? 'en';
-    return browser.toLowerCase().startsWith('es') ? 'es' : 'en';
+    const lang = detectLang(
+      this.device.read(LANG_KEY),
+      this.document.defaultView?.navigator.language,
+    );
+    // The opening language is the one loaded; should they ever differ, the loaded one wins.
+    return this.loaded()[lang] ? lang : (LANGS.find((other) => this.loaded()[other]) ?? lang);
   }
 
   /** "dic 2026": a month and year in the page's language. */

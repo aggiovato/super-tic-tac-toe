@@ -69,7 +69,7 @@
         },
         "test": {
           "builder": "@angular/build:unit-test",
-          "options": {}
+          "options": { "providersFile": "src/test-providers.ts" }
         }
       }
     }

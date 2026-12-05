@@ -18,7 +18,6 @@ import { settingsEn } from './sections/settings.en';
 
 /** English: the default for every other locale. */
 export const en: Messages = {
-  langName: 'English',
   flap: { free: 'FREE', wins: 'WINS', draw: 'DRAW' },
   departureLabel: 'Next turn',
   opening: 'Close three boards in a row. Your cell picks the rival’s board.',
