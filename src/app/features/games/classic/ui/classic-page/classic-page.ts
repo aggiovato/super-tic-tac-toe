@@ -30,8 +30,10 @@ import { ClassicStatus } from '../classic-status/classic-status';
     SettingsSheet,
   ],
   templateUrl: './classic-page.html',
-  // On an upright phone the arena keeps room for the board at full width (square).
-  styles: ':host { --game-arena-min: calc(100vw - 2 * var(--spacing-gutter)); }',
+  // On an upright phone the arena keeps room for the board (square): as wide as the page, or on a
+  // short phone as big as the height leaves (never under 14rem), so the players stay on screen.
+  styles:
+    ':host { --game-arena-min: min(100vw - 2 * var(--spacing-gutter), max(14rem, 100dvh - 21rem)); }',
 })
 export class ClassicPage {
   protected readonly t = inject(Translator).t;
