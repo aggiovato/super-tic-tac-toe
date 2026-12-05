@@ -7,8 +7,6 @@ new version and date.
 
 ## [Unreleased]
 
-## [0.11.0] - 2026-12-04
-
 ### Added
 
 - Disc Drop, four in a row as a railway yard: drop a coach down one of seven tracks, where it rolls
@@ -22,6 +20,11 @@ new version and date.
 - The catalogue goes back to the launcher with the launcher's own arrow, mirrored (at the left
   edge, at the top on phones), instead of a back link; between the two the ground holds still and
   only the pages slide, side by side, as on a carousel.
+
+## [0.11.0] - 2026-12-04
+
+### Added
+
 - The games' catalogue: every game on its own page, as equal tickets with the game's scene and
   platform, how it is played (the computer, two here, online), about how long it lasts, how hard
   it is to learn and your record against the computer. A floating arrow on the launcher leads to
