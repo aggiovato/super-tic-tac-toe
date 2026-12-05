@@ -1,0 +1,22 @@
+/* Stop Spell's rules inside the shared ticket: the board's flaps at the size of Super 3T's drawings. */
+.mini .tile {
+  fill: var(--color-surface-panel);
+}
+
+.mini .split {
+  stroke: var(--color-surface);
+  stroke-width: 0.6;
+}
+
+.mini .glyph {
+  fill: var(--color-fg-strong);
+  font-size: 7.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* The last minute, in the departure's accent; the word complete, in the win's. */
+.mini .glyph.last,
+.mini .glyph.win {
+  fill: var(--color-win);
+}

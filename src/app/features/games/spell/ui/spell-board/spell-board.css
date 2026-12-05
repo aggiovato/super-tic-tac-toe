@@ -1,0 +1,152 @@
+/*
+ * The departure board: a Raven Deep panel at the panel radius and lift, as every board of the
+ * family. The destination's flaps share its width (up to 14), the clock and the misses beneath.
+ */
+/* The board meets the sentence above it; what height is left gathers below, by the keyboard. */
+:host {
+  display: grid;
+  place-items: start center;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.board {
+  display: grid;
+  gap: var(--spacing-stack);
+  width: min(100%, 44rem);
+  padding: var(--spacing-panel-pad);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-panel);
+}
+
+.caption {
+  font-size: var(--text-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-disabled);
+}
+
+.destination,
+.clock,
+.misses {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+/* The word's flaps: as big as the board's width allows for its places, the word the board's
+   lead (a short one large, a long one still fitting). */
+.word {
+  display: flex;
+  justify-content: center;
+  gap: min(0.375rem, 1cqi);
+  font-size: min(4.5rem, calc(100cqi / var(--across) * 1.05));
+}
+
+.slot {
+  display: flex;
+}
+
+.place {
+  --flap-fg: var(--color-fg-strong);
+}
+
+/* The setter's own letters not found yet: seen by them, stepped back. */
+.place.ghost {
+  --flap-fg: var(--color-fg-disabled);
+}
+
+/* The next place to type, ringed in the departure's accent while the word is set. */
+.place.next {
+  border-radius: var(--radius-tile);
+  box-shadow: 0 0 0 var(--border-line) var(--color-target);
+}
+
+/* Waiting for the word: one dashed rule where it will be, as tall as a word's flaps, no count. */
+.word.waiting {
+  align-items: center;
+  height: calc(min(4.5rem, 100cqi / 5 * 1.05) * 1.18);
+}
+
+.waiting .rule {
+  width: 60%;
+  border-top: var(--border-line) dashed var(--color-line);
+}
+
+.tail {
+  display: grid;
+  gap: var(--spacing-stack);
+  transition: opacity var(--duration-quick) var(--ease-out);
+}
+
+/* Before the spelling begins the clock and the misses wait, quiet. */
+.tail.idle {
+  opacity: 0.45;
+}
+
+.clock {
+  justify-items: start;
+}
+
+.minutes {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+  font-size: var(--text-score);
+}
+
+.unit {
+  padding-inline-start: 0.25rem;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.minutes.last .unit {
+  color: var(--color-accent);
+}
+
+.misses .letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+}
+
+/* A missed letter: struck through, the shape cue beside its quiet colour. */
+.missed {
+  position: relative;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.75rem;
+  color: var(--color-fg-disabled);
+}
+
+.missed::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.15em;
+  right: -0.15em;
+  height: var(--border-line);
+  background: currentColor;
+  rotate: -18deg;
+}
+
+@container (min-width: 30rem) {
+  .tail {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'misses clock';
+    align-items: end;
+  }
+
+  .clock {
+    grid-area: clock;
+    justify-items: end;
+  }
+
+  .misses {
+    grid-area: misses;
+  }
+}

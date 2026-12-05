@@ -38,6 +38,7 @@ describe('GameLibrary', () => {
       '/dots',
       '/classic',
       '/drop',
+      '/spell',
     ]);
     expect(links[0].classList).toContain('banner');
   });
@@ -50,6 +51,7 @@ describe('GameLibrary', () => {
       null,
       null,
       'page',
+      null,
       null,
     ]);
     expect(links[4].querySelector('.badge')).not.toBeNull();

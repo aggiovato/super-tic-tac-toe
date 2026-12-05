@@ -3,6 +3,7 @@ import * as crack from '@crack/core';
 import * as dots from '@dots/core';
 import * as drop from '@drop/core';
 import * as fleet from '@fleet/core';
+import * as spell from '@spell/core';
 import * as super3t from '@super3t/core';
 import type { GameDefinition } from './game-definition.model';
 import { COMPUTER_LEVELS } from './levels';
@@ -161,6 +162,46 @@ export const DROP_GAME = {
   },
 } as const satisfies GameDefinition<'drop', drop.Move, drop.GameState>;
 
+export const SPELL_GAME = {
+  id: 'spell',
+  rulesVersion: spell.RULES_VERSION,
+  // The misses allowed; an empty or unknown value (older saves) is the default.
+  variants: spell.VARIANTS,
+  variantOf: (raw: string | undefined) => spell.variantOf(raw),
+  // A hidden word, yet playable on one device: the setter types it behind a pass-the-phone
+  // curtain and the speller never sees it until the end.
+  modes: BOTH_MODES,
+  // The word is spelt out before the train leaves, or it is not.
+  draws: false,
+  online: true,
+  levels: COMPUTER_LEVELS,
+  featured: false,
+  minutes: 5,
+  difficulty: 1,
+  rules: {
+    legalMoves: spell.legalMoves,
+    replay: spell.replay,
+    sameMove: spell.sameMove,
+    apply: spell.applyMove,
+    // No undo: taking a miss back would give its minute back while the speller keeps what it
+    // taught them, so the train would never leave.
+    hidden: {
+      redact: spell.redactMoves,
+      replayView: spell.replayView,
+    },
+    // Against the computer it always sets the word and the person spells it, with the misses its
+    // level allows (8, 7, 6); between people the roles swap each game.
+    againstComputer: {
+      variant: (variant, level) =>
+        // Between people the usual misses, whatever a game against the computer left.
+        level === null
+          ? spell.variantOf('')
+          : spell.computerVariantOf(COMPUTER_LEVELS.indexOf(level)),
+      fixedSides: true,
+    },
+  },
+} as const satisfies GameDefinition<'spell', spell.Move, spell.GameState>;
+
 /** The games of the app, in the order the library lists them. */
 export const GAMES = [
   SUPER3T_GAME,
@@ -169,6 +210,7 @@ export const GAMES = [
   DOTS_GAME,
   CLASSIC_GAME,
   DROP_GAME,
+  SPELL_GAME,
 ] as const;
 
 /** A game of the app; each has its own route and its own way of playing. */

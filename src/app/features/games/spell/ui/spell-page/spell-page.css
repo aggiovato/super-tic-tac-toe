@@ -1,0 +1,25 @@
+/*
+ * On an upright phone the board takes what the status row, the keyboard and the players leave
+ * (about 26rem), never below 9rem: a short board, as the word is one row of flaps.
+ */
+:host {
+  --game-arena-min: max(9rem, 100dvh - 30rem);
+}
+
+/* The score and the action share a line, as in Code Crack. */
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-stack);
+}
+
+.score-row app-players {
+  flex: 1;
+  min-width: 0;
+}
+
+.score-row app-game-actions {
+  position: static;
+  flex: none;
+  min-height: 0;
+}

@@ -166,6 +166,7 @@ train names).
 | shot / outcome  | A Ship Sink move at a cell of the rival's waters / what it did: `water`, `hit` or `sunk`.           |
 | view            | What one player of a hidden-information game knows (a state with `viewer` set); nothing more sent.  |
 | code / clue     | Code Crack: the digits the setter hides / what a guess learns: `seats` (in place), `coaches`.       |
+| word / speller  | Stop Spell: the destination the setter hides / who guesses it letter by letter (`SPELLER`, X).      |
 | track / train   | Disc Drop: a column the coaches roll down / four or more of a player's coaches in a line (the win). |
 | preferences     | What a person chose on this device (`@preferences`); the Settings sheet edits them.                 |
 
@@ -265,6 +266,7 @@ Loaded automatically for the files you touch:
 | `fleet`         | `packages/game-core/src/fleet/**`, `features/games/fleet/**`                  | Ship Sink rules, hidden information, the view    |
 | `crack`         | `packages/game-core/src/crack/**`, `features/games/crack/**`                  | Code Crack rules, the hidden code, three levels  |
 | `drop`          | `packages/game-core/src/drop/**`, `features/games/drop/**`                    | Disc Drop rules, the yard, three levels          |
+| `spell`         | `packages/game-core/src/spell/**`, `features/games/spell/**`                  | Stop Spell rules, the hidden word, the words     |
 | `storage`       | `src/app/core/storage/**`, `match/**`                                         | Records, saving, restoring, history              |
 | `pwa`           | `ngsw-config.json`, headers, updates                                          | Service worker, offline cache, update notice     |
 | `api`           | `packages/api/**`                                                             | API Worker: structure, room protocol, tests      |

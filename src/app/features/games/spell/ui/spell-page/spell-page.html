@@ -1,0 +1,33 @@
+<app-spell-how-to-play />
+<app-game-layout [arenaLabel]="t().spell.board">
+  <app-brand-title masthead />
+  <div masthead class="flex items-center gap-1">
+    <app-games-menu />
+    <app-history-link />
+    <app-settings-sheet>
+      <app-spell-settings (howToPlay)="howToPlay().open()" />
+    </app-settings-sheet>
+  </div>
+  <app-spell-status status />
+  @if (store.curtain()) {
+    <app-spell-curtain arena />
+  } @else {
+    <app-spell-board arena />
+  }
+  @if (keyboard()) {
+    <app-spell-keyboard controls />
+  }
+  <!-- The score and the one primary action on one line, in the thumb's reach: setting the word
+       while it is typed, then the shared rematch. -->
+  <div controls class="score-row">
+    <app-players marks="none" />
+    <app-game-actions [action]="setting()">
+      @if (setting()) {
+        <button app-button="primary" [disabled]="!store.complete()" (click)="store.submit()">
+          {{ t().spell.set }}
+        </button>
+      }
+    </app-game-actions>
+  </div>
+  <app-save-notice controls />
+</app-game-layout>

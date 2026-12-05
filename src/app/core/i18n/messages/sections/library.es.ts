@@ -14,5 +14,6 @@ export const libraryEs: LibraryMessages = {
     fleet: 'Hunde la flota rival.',
     crack: 'Descifra el código del tren rival.',
     drop: 'Suelta vagones y forma un tren de cuatro.',
+    spell: 'Deletrea el destino antes de que salga el tren.',
   },
 };
