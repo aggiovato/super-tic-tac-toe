@@ -7,6 +7,8 @@ new version and date.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-05
+
 ### Added
 
 - Disc Drop, four in a row as a railway yard: drop a coach down one of seven tracks, where it rolls
@@ -427,7 +429,8 @@ First production release: Ultimate Tic Tac Toe for two people on one device.
 - Continuous integration with deploys to Netlify: a preview for every pull request and production
   for every version tag.
 
-[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/aggiovato/super3t/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/aggiovato/super3t/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/aggiovato/super3t/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/aggiovato/super3t/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/aggiovato/super3t/compare/v0.10.0...v0.10.1
