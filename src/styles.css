@@ -17,32 +17,16 @@
     color-scheme: dark;
   }
 
-  html,
-  /*
-   * The carousel's pages (the launcher, the catalogue) paint the same ground themselves: in the
-   * carousel each is a sheet that slides over the other, opaque, its torn paper on it (isolated, so
-   * the paper stays above the ground).
-   */
-  app-launcher-page,
-  app-catalogue-page {
+  html {
     background:
       radial-gradient(ellipse 70% 55% at 25% 15%, var(--color-glow), transparent 70%),
       radial-gradient(ellipse 80% 55% at 95% 120%, var(--color-shade), transparent 70%),
       var(--color-surface);
     background-attachment: fixed;
-  }
-
-  html {
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     -webkit-tap-highlight-color: transparent;
-  }
-
-  app-launcher-page,
-  app-catalogue-page {
-    isolation: isolate;
-    min-height: 100dvh;
   }
 
   /* Scrollbars: a thin Seagrass rail on a clear track, in every design. */
@@ -115,28 +99,25 @@
 
   /*
    * The carousel (the launcher and the catalogue, `carousel-forward` or `carousel-back` on the root
-   * for that transition): one movement, as a sheet laid over the page. Going forward the next page
-   * slides in whole over the current one, which moves a third of the way and dims beneath it; going
-   * back the page on top slides away and uncovers the one beneath. Sideways on wide screens, up or
-   * down on phones; a sheet's curve, quick off the mark and settling softly. Reduced motion skips
-   * the transition.
+   * for that transition): two slides on one rail. The page going slides away whole as the next
+   * comes in whole beside it, so they never overlap and the ground (the page wash on the root, the
+   * torn paper in its own `backdrop` group) stays still under them. Sideways on wide screens, up
+   * or down on phones (the catalogue lies below the launcher there), on a curve that leaves and
+   * settles gently. Reduced motion skips the transition.
    */
   :root.carousel-forward::view-transition-old(page),
   :root.carousel-back::view-transition-old(page),
   :root.carousel-forward::view-transition-new(page),
   :root.carousel-back::view-transition-new(page) {
-    animation-duration: 520ms;
-    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
     animation-fill-mode: both;
-  }
-
-  /* Going back, the page leaving is the sheet on top. */
-  :root.carousel-back::view-transition-old(page) {
-    z-index: 1;
+    /* No cross-fade: each slide stays whole while it moves. */
+    mix-blend-mode: normal;
   }
 
   :root.carousel-forward::view-transition-old(page) {
-    animation-name: carousel-beneath-left;
+    animation-name: carousel-out-left;
   }
 
   :root.carousel-forward::view-transition-new(page) {
@@ -148,12 +129,12 @@
   }
 
   :root.carousel-back::view-transition-new(page) {
-    animation-name: carousel-from-beneath-left;
+    animation-name: carousel-in-left;
   }
 
   @media (max-width: 47.99rem) {
     :root.carousel-forward::view-transition-old(page) {
-      animation-name: carousel-beneath-up;
+      animation-name: carousel-out-up;
     }
 
     :root.carousel-forward::view-transition-new(page) {
@@ -165,8 +146,20 @@
     }
 
     :root.carousel-back::view-transition-new(page) {
-      animation-name: carousel-from-beneath-up;
+      animation-name: carousel-in-above;
     }
+  }
+
+  /*
+   * The torn paper (`Backdrop`) is the ground's, not the page's: a group of its own under the
+   * page's, the same on both sides of a page change, so it holds still.
+   */
+  ::view-transition-group(backdrop) {
+    z-index: 0;
+  }
+
+  ::view-transition-group(page) {
+    z-index: 1;
   }
 
   /*
@@ -254,10 +247,9 @@
     }
   }
 
-  @keyframes carousel-beneath-left {
+  @keyframes carousel-out-left {
     to {
-      translate: -30% 0;
-      filter: brightness(0.6);
+      translate: -100% 0;
     }
   }
 
@@ -273,17 +265,15 @@
     }
   }
 
-  @keyframes carousel-from-beneath-left {
+  @keyframes carousel-in-left {
     from {
-      translate: -30% 0;
-      filter: brightness(0.6);
+      translate: -100% 0;
     }
   }
 
-  @keyframes carousel-beneath-up {
+  @keyframes carousel-out-up {
     to {
-      translate: 0 -30vh;
-      filter: brightness(0.6);
+      translate: 0 -100vh;
     }
   }
 
@@ -299,10 +289,9 @@
     }
   }
 
-  @keyframes carousel-from-beneath-up {
+  @keyframes carousel-in-above {
     from {
-      translate: 0 -30vh;
-      filter: brightness(0.6);
+      translate: 0 -100vh;
     }
   }
 

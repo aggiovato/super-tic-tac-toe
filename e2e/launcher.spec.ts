@@ -83,7 +83,12 @@ test('the launcher leads to the catalogue, every game a ticket that opens it', a
   await expect(page).toHaveURL(/\/games$/);
   await expect(page.getByRole('heading', { name: 'Games', level: 1 })).toBeVisible();
   const tickets = page.getByRole('list').getByRole('link');
-  await expect(tickets).toHaveCount(5);
+  await expect(tickets).toHaveCount(6);
+  // The launcher's arrow, mirrored, turns the page back; and forward again.
+  await page.getByRole('button', { name: 'Back to the start' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('link', { name: 'All the games' }).click();
+  await expect(tickets).toHaveCount(6);
   await expect(tickets.first()).toHaveAccessibleName(
     /^Super 3T: ≈ 10 min, difficulty 3 of 3, Not played$/,
   );

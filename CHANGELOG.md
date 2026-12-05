@@ -9,6 +9,17 @@ new version and date.
 
 ### Added
 
+- Disc Drop, four in a row as a railway yard: drop a coach down one of seven tracks, where it rolls
+  to the last one and bumps the buffers, and make a train of four across, down or diagonal before
+  your rival. Two people on one device, the computer at three levels or online; the coach in each
+  player's ink with its X or O cut out, the keyboard picking a track by its number. It joins the
+  catalogue as its sixth game.
+
+### Changed
+
+- The catalogue goes back to the launcher with the launcher's own arrow, mirrored (at the left
+  edge, at the top on phones), instead of a back link; between the two the ground holds still and
+  only the pages slide, side by side, as on a carousel.
 - The games' catalogue: every game on its own page, as equal tickets with the game's scene and
   platform, how it is played (the computer, two here, online), about how long it lasts, how hard
   it is to learn and your record against the computer. A floating arrow on the launcher leads to

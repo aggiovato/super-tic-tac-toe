@@ -7,7 +7,7 @@ import { RoomMemory } from '@online';
 import { Preferences } from '@preferences';
 import { UpdateNotice } from '@pwa';
 import { GameRepository } from '@storage';
-import { Backdrop, Button, edgeSwipe, Icon } from '@ui';
+import { Backdrop, Button, DeckArrow, edgeSwipe } from '@ui';
 import { LauncherGames } from '../launcher-games/launcher-games';
 import { NextTrip } from '../next-trip/next-trip';
 import { tripOf } from '../trip';
@@ -25,7 +25,7 @@ import { tripOf } from '../trip';
     Backdrop,
     BrandTitle,
     Button,
-    Icon,
+    DeckArrow,
     LauncherGames,
     NextTrip,
     RouterLink,
