@@ -18,7 +18,6 @@ import { settingsEs } from './sections/settings.es';
 
 /** Spanish: the default for browsers set to any Spanish locale. */
 export const es: Messages = {
-  langName: 'Español',
   flap: { free: 'LIBRE', wins: 'GANA', draw: 'TABLAS' },
   departureLabel: 'Siguiente turno',
   opening: 'Cierra tres tableros en línea. Tu casilla elige el tablero del rival.',

@@ -63,7 +63,7 @@ const kinds: [string, () => Promise<{ results: ResultRepository; accounts: Accou
     ],
   ];
 
-describe.each(kinds)('the %s result repository', (_kind, fresh) => {
+describe.each(kinds)('the %s result repository', (kind, fresh) => {
   it('keeps a result once per source and origin, whoever writes it again', async () => {
     const { results, accounts } = await fresh();
     await accounts.createUser(ana);
@@ -140,4 +140,18 @@ describe.each(kinds)('the %s result repository', (_kind, fresh) => {
     expect(await results.recordAll([result(2), result(3)])).toBe(1);
     expect(await results.resultsOf(ana.id, 10)).toHaveLength(3);
   });
+
+  // Postgres alone: memory has no accounts to point at.
+  it.runIf(kind === 'postgres')(
+    'keeps a result naming an account deleted since, without it',
+    async () => {
+      const { results, accounts } = await fresh();
+      await accounts.createUser(ana);
+      await accounts.createUser(bea);
+      await accounts.deleteUser(ana.id);
+      expect(await results.record(result(1))).toBe(true);
+      const [kept] = await results.resultsOf(bea.id, 10);
+      expect(kept?.users).toEqual([null, bea.id]);
+    },
+  );
 });

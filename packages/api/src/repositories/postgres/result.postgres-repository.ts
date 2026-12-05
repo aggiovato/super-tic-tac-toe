@@ -1,11 +1,12 @@
 import type { GameStats } from '@protocol';
-import { and, desc, eq, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import type { Database } from '../../db';
 import { schema } from '../../db';
 import type { GameResultRow } from '../../models';
-import type { ResultRepository } from '../result.repository';
+import { ResultRejected, type ResultRepository } from '../result.repository';
+import { isForeignKeyViolation, isIntegrityViolation } from './postgres-errors';
 
-const { gameResults } = schema;
+const { gameResults, users } = schema;
 
 const toRow = (row: typeof gameResults.$inferSelect): GameResultRow => ({
   id: row.id,
@@ -25,6 +26,38 @@ export class PostgresResultRepository implements ResultRepository {
   constructor(private readonly db: Database) {}
 
   async record(result: GameResultRow): Promise<boolean> {
+    try {
+      return await this.insert(result);
+    } catch (error) {
+      if (!isForeignKeyViolation(error)) {
+        throw isIntegrityViolation(error) ? new ResultRejected(error) : error;
+      }
+    }
+    // An account deleted since the game ended: the result is kept without it.
+    try {
+      return await this.insert({ ...result, users: await this.existing(result.users) });
+    } catch (error) {
+      throw isIntegrityViolation(error) ? new ResultRejected(error) : error;
+    }
+  }
+
+  /** The accounts that still exist among `ids`, the others null. */
+  private async existing(
+    ids: GameResultRow['users'],
+  ): Promise<readonly [string | null, string | null]> {
+    const named = ids.filter((id): id is string => id !== null);
+    const found = new Set(
+      named.length === 0
+        ? []
+        : (await this.db.select({ id: users.id }).from(users).where(inArray(users.id, named))).map(
+            (row) => row.id,
+          ),
+    );
+    const keep = (id: string | null) => (id !== null && found.has(id) ? id : null);
+    return [keep(ids[0]), keep(ids[1])];
+  }
+
+  private async insert(result: GameResultRow): Promise<boolean> {
     const inserted = await this.db
       .insert(gameResults)
       .values({

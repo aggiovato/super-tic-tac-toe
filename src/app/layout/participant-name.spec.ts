@@ -1,4 +1,4 @@
-import { MESSAGES } from '@i18n';
+import { MESSAGES } from '@i18n/testing';
 import { participantName, playerLabel } from './participant-name';
 
 const t = MESSAGES.en;

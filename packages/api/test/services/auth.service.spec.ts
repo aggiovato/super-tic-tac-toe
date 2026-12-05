@@ -1,24 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { SESSION_MS } from '../../src/services/account.service';
-import { accountsHarness, RP } from '../support/accounts';
+import { SESSION_MS } from '../../src/services';
+import { accountsHarness, RP, signedUp } from '../support/accounts';
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
 
-/** An account made with a passkey: its session, and the harness. */
-async function signedUp(alias = 'Ana', email = 'ana@example.com') {
-  const harness = accountsHarness();
-  const options = await harness.service.registerOptions(RP, alias, email);
-  if (!options.ok) throw new Error(options.error);
-  const session = await harness.service.register(RP, options.challengeId, {
-    id: 'key-1',
-    ok: true,
-  });
-  if (!session.ok) throw new Error(session.error);
-  return { ...harness, session };
-}
-
-describe('the accounts service', () => {
+describe('getting into an account', () => {
   it('creates an account with a passkey and signs it in', async () => {
     const { session, repository } = await signedUp();
     expect(session.me).toMatchObject({
@@ -30,7 +17,7 @@ describe('the accounts service', () => {
   });
 
   it('refuses a bad or taken alias or email before asking the device', async () => {
-    const { service, ceremonies } = await signedUp();
+    const { auth: service, ceremonies } = await signedUp();
     expect(await service.registerOptions(RP, 'a b', 'x@y.es')).toEqual({
       ok: false,
       error: 'invalid-alias',
@@ -51,7 +38,7 @@ describe('the accounts service', () => {
   });
 
   it('takes a registration once, before it expires, and only with an answer that verifies', async () => {
-    const { service, later } = accountsHarness();
+    const { auth: service, later } = accountsHarness();
     const first = await service.registerOptions(RP, 'Ana', 'ana@example.com');
     if (!first.ok) throw new Error(first.error);
     expect(await service.register(RP, first.challengeId, { id: 'k', ok: false })).toEqual({
@@ -73,7 +60,7 @@ describe('the accounts service', () => {
   });
 
   it('signs in with a known passkey, counting its use', async () => {
-    const { service, repository, session } = await signedUp();
+    const { auth: service, repository, session } = await signedUp();
     const { challengeId } = await service.signInOptions(RP);
     const signedIn = await service.signIn(RP, challengeId, { id: 'key-1', ok: true });
     expect(signedIn).toMatchObject({ ok: true, me: { id: session.me.id } });
@@ -86,7 +73,7 @@ describe('the accounts service', () => {
   });
 
   it('creates an account from an emailed link, verifying the email, once', async () => {
-    const { service, mailer } = accountsHarness();
+    const { auth: service, mailer } = accountsHarness();
     expect(
       await service.requestLink({
         origin: RP.origin,
@@ -114,7 +101,7 @@ describe('the accounts service', () => {
   });
 
   it('sends a sign-in link only to an email with an account, answering the same either way', async () => {
-    const { service, mailer, session, later } = await signedUp();
+    const { auth: service, mailer, session, later } = await signedUp();
     const ask = (email: string) =>
       service.requestLink({ origin: RP.origin, email, purpose: 'sign-in', lang: 'es' });
     expect(await ask('nobody@example.com')).toEqual({ ok: true });
@@ -132,7 +119,7 @@ describe('the accounts service', () => {
   });
 
   it('keeps a session for 30 days, renewing it once half is gone, and ends it on sign out', async () => {
-    const { service, session, later } = await signedUp();
+    const { auth: service, session, later } = await signedUp();
     expect(session.expiresAt - 1_000_000).toBe(SESSION_MS);
     later(10 * DAY);
     expect(await service.session(session.token)).toMatchObject({ renewedTo: null });
@@ -141,32 +128,5 @@ describe('the accounts service', () => {
     expect(renewed?.renewedTo).toBe(1_000_000 + 16 * DAY + SESSION_MS);
     await service.signOut(session.token);
     expect(await service.session(session.token)).toBeNull();
-  });
-
-  it('renames the account and deletes it with its sessions', async () => {
-    const { service, session } = await signedUp();
-    expect(await service.update(session.me.id, { alias: 'x' })).toEqual({
-      ok: false,
-      error: 'invalid-alias',
-    });
-    expect(await service.update(session.me.id, { alias: 'Anita' })).toMatchObject({
-      ok: true,
-      me: { alias: 'Anita' },
-    });
-    await service.deleteAccount(session.me.id);
-    expect(await service.session(session.token)).toBeNull();
-  });
-
-  it('wears the neutral avatar until another of the list is chosen', async () => {
-    const { service, session } = await signedUp();
-    expect(session.me.avatar).toBe('neutral');
-    expect(await service.update(session.me.id, { avatar: 'pirate' })).toEqual({
-      ok: false,
-      error: 'invalid-avatar',
-    });
-    expect(await service.update(session.me.id, { avatar: 'sailor' })).toMatchObject({
-      ok: true,
-      me: { avatar: 'sailor', alias: 'Ana' },
-    });
   });
 });

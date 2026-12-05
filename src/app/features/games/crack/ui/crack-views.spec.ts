@@ -1,5 +1,5 @@
 import { CODE, play } from '@crack/core/testing';
-import { MESSAGES } from '@i18n';
+import { MESSAGES } from '@i18n/testing';
 import { marksOf, ticketsOf } from './crack-views';
 
 describe("the beginner's marks", () => {

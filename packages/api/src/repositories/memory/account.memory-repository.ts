@@ -1,4 +1,4 @@
-import { aliasKey, emailKey } from '../../domain/alias';
+import { aliasKey, emailKey } from '../../domain';
 import type {
   AliasOutcome,
   AuthChallenge,

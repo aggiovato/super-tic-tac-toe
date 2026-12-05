@@ -11,8 +11,7 @@ import {
   type Rival,
 } from '@protocol';
 import type { GameResultRow, User } from '../models';
-import type { AccountRepository } from '../repositories/account.repository';
-import type { ResultRepository } from '../repositories/result.repository';
+import type { AccountRepository, ResultRepository } from '../repositories';
 
 /** How many of an account's latest games its stats bring. */
 export const LATEST_GAMES = 12;

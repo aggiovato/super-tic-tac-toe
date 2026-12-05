@@ -2,7 +2,7 @@ import { gameById, isGameId } from '@catalog';
 import { ROOM_TOKEN_HEADER } from '@protocol';
 import { type Context, Hono } from 'hono';
 import type { SeatPlayer } from '../models';
-import { clientKey } from '../security/limits';
+import { clientKey } from '../security';
 
 /** A room's Durable Object, or null for an id that is not one of ours. */
 function roomOf(env: Env, id: string) {

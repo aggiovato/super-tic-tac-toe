@@ -55,6 +55,11 @@ review this file and `.claude/sources.md`.
   `takeUntilDestroyed`). No loose subscriptions.
 - Inject with `inject()`. Super3tStore is provided on the game route, not in `root`.
 - No user-facing string in templates or TS: read it from `Translator.t()` (`@i18n`).
+- Each language is its own chunk: `main.ts` loads the opening one (`detectLang`, `loadMessages`)
+  before bootstrapping and hands it over with `provideMessages`; the Translator fetches the other on
+  `setLang`. Nothing in the app imports `MESSAGES` (both languages): specs do, through
+  `@i18n/testing`, and `src/test-providers.ts` (the unit-test builder's `providersFile`) gives every
+  TestBed both languages.
 - State that lives with a route (Super3tStore, its session) is provided in the route's `providers`.
 - New forms (phase 7): Signal Forms.
 - Use the CLI (`npx ng generate …`) to scaffold, then adapt the output.

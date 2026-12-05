@@ -143,8 +143,12 @@
   }
 }
 
-/* Any landscape screen from tablet width up: board on the right at full height. */
-@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4) {
+/*
+ * Any landscape screen from tablet width up, and any phone turned on its side (short and wide):
+ * board on the right at full height.
+ */
+@media (min-width: 48rem) and (min-aspect-ratio: 5 / 4),
+  (min-aspect-ratio: 5 / 4) and (max-height: 33.99rem) {
   .game {
     grid-template:
       'masthead arena' auto
@@ -154,6 +158,28 @@
     row-gap: var(--spacing-stack-loose);
     column-gap: var(--spacing-stack-loose);
     padding-block: var(--spacing-stack-loose);
+  }
+}
+
+/*
+ * A phone turned on its side: the side column (masthead, departure row, players, actions) is
+ * taller than the screen, so it scrolls, while the board stays whole beside it: as tall as the
+ * screen, held in place (sticky). The page's margins tighten to give the board the height.
+ */
+@media (min-aspect-ratio: 5 / 4) and (max-height: 33.99rem) {
+  .game {
+    --arena-min: 0px;
+
+    row-gap: var(--spacing-stack-tight);
+    padding-block: var(--spacing-stack-tight);
+  }
+
+  .arena {
+    position: sticky;
+    top: var(--spacing-stack-tight);
+    align-self: start;
+    height: calc(100dvh - 2 * var(--spacing-stack-tight));
+    min-height: 0;
   }
 }
 

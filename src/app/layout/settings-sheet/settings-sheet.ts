@@ -8,7 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { type Lang, MESSAGES, Translator } from '@i18n';
+import { type Lang, LANG_NAMES, Translator } from '@i18n';
 import {
   Button,
   ChoiceGroup,
@@ -82,7 +82,7 @@ export class SettingsSheet {
   protected readonly languageOptions = computed((): readonly ChoiceOption<Lang>[] =>
     this.translator.languages.map((lang) => ({
       value: lang,
-      label: MESSAGES[lang].langName,
+      label: LANG_NAMES[lang],
       lang,
     })),
   );

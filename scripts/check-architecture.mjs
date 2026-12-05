@@ -9,7 +9,7 @@
 //   eslint.config.js; every game of the catalog has its engine and app folders, and no folder is
 //   left out of the catalog.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 /** A game's aliases (`@super3t/core`…) from its alias prefix. */
 const layer = (game, name) => `@${game}/${name}`;
@@ -313,11 +313,86 @@ export function check() {
   return problems;
 }
 
+/**
+ * The API Worker's layers (packages/api/src): each folder, and the root files `composition.ts` and
+ * `index.ts`, with the layers it may import, lowest first. A layer is entered only through its
+ * `index.ts` (`'../services'`, never `'../services/auth.service'`); inside a layer, files import
+ * each other freely. Specs may import anything.
+ */
+const API_LAYERS = {
+  models: [],
+  observability: [],
+  db: [],
+  domain: ['models', 'observability'],
+  security: ['models', 'domain', 'observability'],
+  email: ['models', 'observability'],
+  protocol: ['models', 'domain'],
+  repositories: ['models', 'domain', 'db', 'observability'],
+  services: ['models', 'domain', 'security', 'email', 'repositories', 'observability'],
+  controllers: ['models', 'security', 'services', 'observability'],
+  'durable-objects': [
+    'models',
+    'domain',
+    'protocol',
+    'security',
+    'repositories',
+    'services',
+    'observability',
+    'composition',
+  ],
+  composition: ['models', 'db', 'email', 'observability', 'repositories', 'security', 'services'],
+  index: ['composition', 'controllers', 'durable-objects'],
+};
+
+const API_SRC = 'packages/api/src';
+
+/** The API's layer problems: an unknown folder, a missing index, an import across the table. */
+function checkApi() {
+  const problems = [];
+  const layerOf = (path) => {
+    const [top, ...rest] = path.split('/');
+    return rest.length === 0 ? top.replace(/\.ts$/, '') : top;
+  };
+  for (const entry of readdirSync(API_SRC, { withFileTypes: true })) {
+    const name = entry.isDirectory() ? entry.name : entry.name.replace(/\.ts$/, '');
+    if (entry.name.endsWith('.d.ts')) continue;
+    if (!(name in API_LAYERS)) problems.push(`${API_SRC}/${entry.name}: not a layer of API_LAYERS`);
+    if (entry.isDirectory() && !existsSync(join(API_SRC, entry.name, 'index.ts'))) {
+      problems.push(`${API_SRC}/${entry.name}: a layer without its index.ts`);
+    }
+  }
+  for (const file of walk(API_SRC).filter((f) => !f.endsWith('.d.ts') && !isTestCode(f))) {
+    const relative = file.slice(API_SRC.length + 1);
+    const from = layerOf(relative);
+    // Every relative specifier: `from '…'`, a bare `import '…'` and a dynamic `import('…')`.
+    const specs = read(file).matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]*)['"]/g);
+    for (const [, spec] of specs) {
+      const target = join(dirname(relative), spec)
+        .replace(/\\/g, '/')
+        .replace(/\/index(?:\.ts)?$/, '');
+      const to = layerOf(target);
+      if (to === from) continue;
+      const allowed = API_LAYERS[from] ?? [];
+      if (!allowed.includes(to)) {
+        problems.push(`${file}: the ${from} layer may not import ${to}`);
+      } else if (target !== to && target.split('/').length > 1) {
+        problems.push(
+          `${file}: import ${to} through its index ('${spec.replace(/\/[^/]+$/, '')}')`,
+        );
+      }
+    }
+  }
+  return problems;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const problems = check();
+  const problems = [...check(), ...checkApi()];
   if (problems.length > 0) {
     console.error(`Architecture check failed:\n  ${problems.join('\n  ')}`);
     process.exit(1);
   }
-  console.log(`Architecture in order: ${Object.keys(DEPENDS).length} blocks, no cycles.`);
+  console.log(
+    `Architecture in order: ${Object.keys(DEPENDS).length} blocks, no cycles; ` +
+      `the API in ${Object.keys(API_LAYERS).length} layers.`,
+  );
 }

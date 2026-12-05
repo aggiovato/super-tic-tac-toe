@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type AccountEnv, accountRoutes } from '../src/controllers/accounts.controller';
 import worker from '../src/index';
 import { MemoryResultRepository } from '../src/repositories';
-import { StatsService } from '../src/services/stats.service';
+import { StatsService } from '../src/services';
 import { accountsHarness } from './support/accounts';
 
 const APP = 'https://super3t.aggiovato.dev';
@@ -12,10 +12,12 @@ const APP = 'https://super3t.aggiovato.dev';
 function routes(options: { database?: boolean; allowed?: boolean } = {}) {
   const harness = accountsHarness();
   const results = new MemoryResultRepository();
-  const { auth, me } = accountRoutes(
-    () => (options.database === false ? null : harness.service),
-    () => new StatsService(results, harness.repository),
-  );
+  const services = {
+    auth: harness.auth,
+    profile: harness.profile,
+    stats: new StatsService(results, harness.repository),
+  };
+  const { auth, me } = accountRoutes(() => (options.database === false ? null : services));
   const bindings: AccountEnv = {
     APP_ORIGIN: APP,
     AUTH_REQUESTS: { limit: () => Promise.resolve({ success: options.allowed ?? true }) },
@@ -152,9 +154,13 @@ describe('the accounts API', () => {
 
   it('answers 503 when the database fails, and still signs the device out', async () => {
     const { auth } = accountRoutes(() => {
-      const failing = accountsHarness().service;
+      const harness = accountsHarness();
       const broken = () => Promise.reject(new Error('down'));
-      return Object.assign(failing, { signInOptions: broken, signOut: broken });
+      return {
+        auth: Object.assign(harness.auth, { signInOptions: broken, signOut: broken }),
+        profile: harness.profile,
+        stats: new StatsService(new MemoryResultRepository(), harness.repository),
+      };
     });
     const bindings: AccountEnv = { APP_ORIGIN: APP };
     const post = (path: string) =>

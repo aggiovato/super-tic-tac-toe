@@ -19,25 +19,47 @@ and rate limit again (they are not inherited). CD deploys it before the app (`de
 Names say _game_ room (`GameRoom`, `GameRoomService`, `GAME_ROOMS`): `Room` alone reads like Android's
 persistence library and says nothing of what the room is for.
 
-Layered, one aggregate (the room); dependencies point inward: controllers and the Durable Object
-call the service, the service uses the domain and the repository contract.
+Layered, and every layer is a folder of `src/` with an `index.ts`: the only way in from another
+layer (`'../services'`, never `'../services/auth.service'`). What each layer may import is one table,
+`API_LAYERS` in `scripts/check-architecture.mjs`, checked by `npm run lint`: an unknown folder, a
+layer without its index, or an import across the table fails. Dependencies point inward, lowest
+first:
 
-| Path                                              | Layer           | Responsibility                                                                          |
-| ------------------------------------------------- | --------------- | --------------------------------------------------------------------------------------- |
-| `src/index.ts`                                    | Entry           | Mounts the controllers under `/api`; exports the Durable Object class                   |
-| `src/controllers/game-rooms.controller.ts`        | Controller      | HTTP: checks the input (`@catalog`), calls the room (RPC) or forwards the socket        |
-| `src/durable-objects/game-room.durable-object.ts` | Transport       | Sockets (hibernatable), broadcast, the expiry alarm; delegates to the service           |
-| `src/services/game-room.service.ts`               | Service         | Use cases: create, join, `seatOf`, play, rematch, view, expire (clock injected)         |
-| `src/domain/game-room-rules.ts`                   | Domain          | Pure rules: `judgeMove`, `nextGame`, `gameRoomView` (no storage, clock or socket)       |
-| `src/repositories/game-room.repository.ts`        | Repository      | The contract: setup, seats by token hash, games, moves, score, touch, wipe              |
-| `src/repositories/sqlite/`, `memory/`             | Implementations | The Durable Object's SQLite (production); memory (service tests)                        |
-| `src/models/`                                     | Models          | `game-room.model.ts` (setup, rows, score, join outcome), `protocol.model.ts` (messages) |
-| `src/protocol/parse.ts`                           | Input           | Reads a client message, or refuses it                                                   |
-| `src/security/tokens.ts`                          | Security        | Seat tokens (random, sent once) and their SHA-256 (what is stored)                      |
+| Layer (`src/`)     | May import                                                                             | Holds                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `models/`          | —                                                                                      | Types only: rows, messages, outcomes (`Outcome`, `OpenedSession`, `ServiceOptions`)                                      |
+| `observability/`   | —                                                                                      | `logError(event, error, fields)`: one JSON line per event (kebab-case `event`, ids only)                                 |
+| `db/`              | —                                                                                      | The Drizzle schema, `connect`, `databaseOf(env)` (the one place that reads where the database is)                        |
+| `domain/`          | models, observability                                                                  | Pure rules: a room's moves and views, `nextAlarmAt`, aliases, `meOf`, `verifiedResultOf`                                 |
+| `security/`        | models, domain, observability                                                          | Tokens and hashes, passkeys, origins, socket and message limits                                                          |
+| `email/`           | models, observability                                                                  | The `Mailer` contract, Brevo and console mailers, the link email                                                         |
+| `protocol/`        | models, domain                                                                         | Reading a player's message (`parseClientMessage`)                                                                        |
+| `repositories/`    | models, domain, db, observability                                                      | One contract per store (`<name>.repository.ts`) and its implementations: `postgres/`, `sqlite/`, `memory/` (tests)       |
+| `services/`        | models, domain, security, email, repositories, observability                           | Use cases, one class per concern (`<name>.service.ts`), on repository contracts, clock injected                          |
+| `controllers/`     | models, security, services, observability                                              | HTTP (Hono), one file per resource (`<name>.controller.ts`): read the input, call a service, map its outcome to a status |
+| `durable-objects/` | models, domain, protocol, security, repositories, services, observability, composition | Transport only: sockets, broadcast, the alarm; every decision is a service's or the domain's                             |
+| `composition.ts`   | models, db, email, observability, repositories, security, services                     | The composition root: reads the bindings and builds the services (`accountServicesOf`, `resultsOf`, `seatPlayerOf`)      |
+| `index.ts`         | composition, controllers, durable-objects                                              | The Worker's entry: mounts the controllers under `/api`, exports the Durable Object class                                |
 
-A rule about what a move may do goes to the domain with a unit test; a new use case to the service
-with a test on the memory repository; a new query to the repository contract and both
-implementations, with the contract spec. Phase 7's Postgres (Neon) adds implementations, not layers.
+The services: `AuthService` (sign up and in with a passkey or a link, the session), `ProfileService`
+(alias, avatar, deleting the account), `StatsService` (an account's season, importing a device's
+games), `GameRoomService` (a room's play), `ResultDelivery` (a room's verified results through its
+outbox). The repositories:
+
+| Contract             | Runs on  | Holds                                              |
+| -------------------- | -------- | -------------------------------------------------- |
+| `AccountRepository`  | Postgres | accounts, passkeys, sessions, challenges, links    |
+| `ResultRepository`   | Postgres | finished games, by account                         |
+| `GameRoomRepository` | SQLite   | a room: seats, games, moves, chat                  |
+| `ResultOutbox`       | SQLite   | a room's verified results on their way to Postgres |
+
+Where a change goes: a rule about what a move may do, to the domain with a unit test; a new use
+case, to its service (or a new `<name>.service.ts`) with a test on the memory repositories; a new
+query, to the repository contract and every implementation, with the contract spec; a new route,
+to its resource's controller, its services from `composition.ts`; anything that reads a binding,
+to `composition.ts` or `db/`. A new store adds a contract and implementations, never a layer. The
+specs mirror `src/` (`test/domain/`, `test/services/`, `test/repositories/`), and the HTTP and room
+flows sit at `test/` (`accounts.spec.ts`, `game-rooms*.spec.ts`).
 
 ## Protocol
 
@@ -124,9 +146,10 @@ Rooms stay in their Durable Objects; a finished online game will be written here
 
 ## Accounts' API (phase 9)
 
-`accountRoutes` (`src/controllers/accounts.controller.ts`) mounts `/api/auth` and `/api/me`;
-`AccountService` (`src/services/account.service.ts`) holds the use cases on `AccountRepository`,
-`PasskeyCeremonies` (`src/security/passkeys.ts`, the only file that knows `@simplewebauthn/server`)
+`accountRoutes` (`src/controllers/accounts.controller.ts`) mounts `/api/auth` and `/api/me` on the
+request's `AccountServices` (`composition.ts`: `auth`, `profile` and `stats` on one connection, null
+without a database: 503). `AuthService` and `ProfileService` hold the use cases on
+`AccountRepository`, `PasskeyCeremonies` (`src/security/passkeys.ts`, the only file that knows `@simplewebauthn/server`)
 and a `Mailer` (`src/email/`: `BrevoMailer`, or `ConsoleMailer` without `BREVO_API_KEY`). Types and
 the alias and email rules both ends keep live in `@protocol` (`account.model.ts`, `isAlias`,
 `isEmailAddress`).
@@ -165,11 +188,24 @@ the alias and email rules both ends keep live in `@protocol` (`account.model.ts`
   room's `seats` table, columns added in place to rooms made before); a guest, or accounts out of
   reach, take it with none. Every state names each seat's `alias` (`SeatView.alias`, null for a
   guest).
-- Once a move ends a game an account played, the Durable Object writes its verified result
-  (`finishedGame` → `verifiedResultOf` → `PostgresResultRepository.record`) after broadcasting
-  the move, under `waitUntil`: source `online`, origin `<room id>#<game>` (a retried write is a
-  no-op), each seat's account or null, side 1 `guest` when no account held it, the winning seat.
-  A failure is logged; the room never depends on the database.
+- Once a move ends a game an account played, the Durable Object queues its verified result
+  (`finishedGame` → `verifiedResultOf`) in its outbox (`ResultOutbox`: the `pending_results`
+  table of its own SQLite, one row per origin, never dropped by `wipe`) and delivers it after
+  broadcasting the move, under `waitUntil` (`ResultDelivery` → `PostgresResultRepository.record`):
+  source `online`, origin `<room id>#<game>`, each seat's account or null, side 1 `guest` when no
+  account held it, the winning seat. A failed write stays queued and is tried again by the room's
+  alarm, 30 s after, then twice as long each time up to an hour; after a week it is dropped and
+  logged with its row. The database keeps one result per origin, so a write whose answer was lost
+  counts once when tried again. A result naming an account deleted while it waited is kept without
+  that account (`PostgresResultRepository` retries on a foreign-key refusal, 23503, as deleting an
+  account does to its results); any other integrity refusal (class 23) throws `ResultRejected`
+  and is given up at once. The room runs one delivery at a time (a second waits for the first),
+  opens the database once per instance, rings for a delivery only with a database bound, and a
+  failed delivery never stops its expiry or sweep. A room that expires or is closed keeps its alarm while it owes a
+  result (`schedule` takes the soonest of expiry, sweep and next delivery). The room never depends
+  on the database; without one configured nothing is queued. Specs: `result-delivery.spec.ts`
+  (memory), `result-outbox.contract.spec.ts` (memory and SQLite), `game-rooms-results.spec.ts`
+  (the room's alarm through closing and expiry).
 - `ResultRepository` (`record`, `resultsOf`) on Postgres and memory, with its contract spec on
   PGlite (`test/node/result-repository.contract.spec.ts`).
 
@@ -198,8 +234,9 @@ the alias and email rules both ends keep live in `@protocol` (`account.model.ts`
 - `test/domain/game-room-rules.spec.ts`: the pure rules for every game of the catalog, Ship Sink's
   placements at once, moves in the other's name, stored moves and each seat's view;
 - `test/protocol.spec.ts`: what a client may send.
-- `test/services/account.service.spec.ts`: the accounts' use cases on memory, faked passkey answers,
-  a mailbox and a test clock (`test/support/accounts.ts`);
+- `test/services/auth.service.spec.ts`, `profile.service.spec.ts`: the accounts' use cases on
+  memory, faked passkey answers, a mailbox and a test clock (`test/support/accounts.ts`, with
+  `signedUp`);
 - `test/accounts.spec.ts`: the accounts' routes (cookie, origin, limits, 503) and their mount in
   the Worker.
 

@@ -1,3 +1,5 @@
+import type { AccountError, LinkPurpose, MailLang, Me } from '@protocol';
+
 /** A person with an account. Times are milliseconds since the epoch, as everywhere in the API. */
 export interface User {
   readonly id: string;
@@ -90,4 +92,30 @@ export interface GameResultRow {
   readonly winner: 0 | 1 | null;
   readonly moves: number;
   readonly finishedAt: number;
+}
+
+/** A use case's answer: what it gives, or why it refused. */
+export type Outcome<T> =
+  ({ readonly ok: true } & T) | { readonly ok: false; readonly error: AccountError };
+
+/** A session opened: the token for the cookie (never stored), until when, and whose. */
+export interface OpenedSession {
+  readonly token: string;
+  readonly expiresAt: number;
+  readonly me: Me;
+}
+
+/** Asking for a link by email. */
+export interface LinkRequest {
+  readonly origin: string;
+  readonly email: unknown;
+  readonly purpose: LinkPurpose;
+  readonly alias?: unknown;
+  readonly lang: MailLang;
+}
+
+/** The clock and the ids a service uses: the real ones, or a test's. */
+export interface ServiceOptions {
+  readonly clock?: () => number;
+  readonly newId?: () => string;
 }

@@ -1,23 +1,19 @@
-import {
-  type AccountError,
-  DEFAULT_AVATAR,
-  isAlias,
-  isAvatar,
-  isEmailAddress,
-  type LinkPurpose,
-  type MailLang,
-  type Me,
-} from '@protocol';
+import { type AccountError, DEFAULT_AVATAR, isAlias, isEmailAddress, type Me } from '@protocol';
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
 } from '@simplewebauthn/server';
-import { emailKey } from '../domain/alias';
-import type { Mailer } from '../email/mailer';
-import type { User } from '../models';
-import type { AccountRepository } from '../repositories/account.repository';
-import { credentialIdOf, type PasskeyCeremonies, type RelyingParty } from '../security/passkeys';
-import { hashOf, newToken } from '../security/tokens';
+import { emailKey, meOf, refuse } from '../domain';
+import type { Mailer } from '../email';
+import type { LinkRequest, OpenedSession, Outcome, ServiceOptions } from '../models';
+import type { AccountRepository } from '../repositories';
+import {
+  credentialIdOf,
+  hashOf,
+  newToken,
+  type PasskeyCeremonies,
+  type RelyingParty,
+} from '../security';
 
 const MINUTE = 60 * 1000;
 const DAY = 24 * 60 * MINUTE;
@@ -27,50 +23,12 @@ const RENEW_BELOW_MS = 15 * DAY;
 const CHALLENGE_MS = 5 * MINUTE;
 const LINK_MS = 15 * MINUTE;
 
-/** A use case's answer: what it gives, or why it refused. */
-export type Outcome<T> =
-  ({ readonly ok: true } & T) | { readonly ok: false; readonly error: AccountError };
-
-/** A session opened: the token for the cookie (never stored), until when, and whose. */
-export interface OpenedSession {
-  readonly token: string;
-  readonly expiresAt: number;
-  readonly me: Me;
-}
-
-/** Asking for a link by email. */
-export interface LinkRequest {
-  readonly origin: string;
-  readonly email: unknown;
-  readonly purpose: LinkPurpose;
-  readonly alias?: unknown;
-  readonly lang: MailLang;
-}
-
-/** The clock and the ids a service uses: the real ones, or a test's. */
-export interface AccountServiceOptions {
-  readonly clock?: () => number;
-  readonly newId?: () => string;
-}
-
-const refuse = (error: AccountError) => ({ ok: false as const, error });
-
-/** The account as its owner sees it. */
-export const meOf = (user: User): Me => ({
-  id: user.id,
-  alias: user.alias,
-  email: user.email,
-  emailVerified: user.emailVerifiedAt !== null,
-  avatar: isAvatar(user.avatar) ? user.avatar : DEFAULT_AVATAR,
-  createdAt: user.createdAt,
-});
-
 /**
- * The accounts' use cases: creating one with a passkey (or an email link where there is none),
- * signing in with a passkey or a link, the session behind the cookie, the alias and deleting the
- * account. The clock and ids are injected, so tests own them.
+ * Getting into an account: creating one with a passkey (or an email link where there is none),
+ * signing in with a passkey or a link, and the session behind the cookie (read, renewed, ended).
+ * The clock and ids are injected, so tests own them.
  */
-export class AccountService {
+export class AuthService {
   private readonly clock: () => number;
   private readonly newId: () => string;
 
@@ -78,7 +36,7 @@ export class AccountService {
     private readonly accounts: AccountRepository,
     private readonly passkeys: PasskeyCeremonies,
     private readonly mailer: Mailer,
-    { clock = () => Date.now(), newId = () => crypto.randomUUID() }: AccountServiceOptions = {},
+    { clock = () => Date.now(), newId = () => crypto.randomUUID() }: ServiceOptions = {},
   ) {
     this.clock = clock;
     this.newId = newId;
@@ -277,34 +235,6 @@ export class AccountService {
 
   async signOut(token: string): Promise<void> {
     await this.accounts.deleteSession(await hashOf(token));
-  }
-
-  /** Changes what the account shows: its alias, its avatar, or both; nothing given is kept. */
-  async update(
-    userId: string,
-    changes: { alias?: unknown; avatar?: unknown },
-  ): Promise<Outcome<{ me: Me }>> {
-    const { alias, avatar } = changes;
-    if (avatar !== undefined && !isAvatar(avatar)) {
-      return refuse('invalid-avatar');
-    }
-    if (alias !== undefined) {
-      if (!isAlias(alias)) {
-        return refuse('invalid-alias');
-      }
-      if ((await this.accounts.setAlias(userId, alias)) === 'taken') {
-        return refuse('alias-taken');
-      }
-    }
-    if (avatar !== undefined) {
-      await this.accounts.setAvatar(userId, avatar);
-    }
-    const user = await this.accounts.userById(userId);
-    return user ? { ok: true, me: meOf(user) } : refuse('signed-out');
-  }
-
-  async deleteAccount(userId: string): Promise<void> {
-    await this.accounts.deleteUser(userId);
   }
 
   /** Why an alias and an email cannot make a new account, if they cannot. */
