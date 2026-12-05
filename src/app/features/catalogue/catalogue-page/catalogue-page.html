@@ -1,9 +1,6 @@
 <app-backdrop />
 <div class="page">
   <header class="head">
-    <button app-button="quiet" type="button" class="back" (click)="back()">
-      <app-icon class="back-arrow" name="arrow" />{{ t().catalogue.back }}
-    </button>
     <h1>{{ t().catalogue.title }}</h1>
     <span class="count" aria-hidden="true">
       @for (digit of count; track $index) {
@@ -11,6 +8,14 @@
       }
     </span>
   </header>
+  <!-- The way back to the launcher: the previous page of the carousel, left (above on phones). -->
+  <button
+    app-deck-arrow="back"
+    type="button"
+    [attr.aria-label]="t().catalogue.back"
+    [pull]="pull()"
+    (click)="back()"
+  ></button>
 
   <ul class="games" role="list">
     @for (game of games(); track game.id) {

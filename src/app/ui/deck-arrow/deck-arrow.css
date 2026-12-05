@@ -1,0 +1,138 @@
+:host {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: var(--spacing-fab);
+  height: var(--spacing-fab);
+  padding: 0;
+  border: var(--border-hairline) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-fg-strong);
+  font-size: var(--text-title);
+  cursor: pointer;
+  transition: border-color var(--duration-quick) var(--ease-out);
+}
+
+:host(:focus-visible) {
+  outline: var(--border-emphasis) solid var(--color-focus);
+  outline-offset: var(--border-line);
+}
+
+app-icon {
+  display: grid;
+}
+
+:host(.back) app-icon {
+  rotate: 180deg;
+}
+
+/* Wide screens: half-way down, clear of the edge it points to. */
+@media (min-width: 48rem) {
+  :host {
+    top: 50%;
+    right: clamp(1.5rem, 3vw, 3rem);
+    translate: 0 -50%;
+  }
+
+  :host(.back) {
+    right: auto;
+    left: clamp(1.5rem, 3vw, 3rem);
+  }
+}
+
+@media (hover: hover) {
+  :host(:hover) {
+    border-color: var(--color-line-strong);
+  }
+
+  :host(:hover) app-icon {
+    animation: nudge-right 0.9s var(--ease-out);
+  }
+
+  :host(.back:hover) app-icon {
+    animation-name: nudge-left;
+  }
+}
+
+/* Phones: the deck runs up and down; forward at the bottom (arrow down), back at the top (up). */
+@media (max-width: 47.99rem) {
+  :host {
+    bottom: calc(var(--spacing-stack) * 1.5 + env(safe-area-inset-bottom));
+    left: 50%;
+    translate: -50% calc(var(--pull, 0) * -1rem);
+  }
+
+  :host(.back) {
+    top: calc(var(--spacing-stack-tight) + env(safe-area-inset-top));
+    bottom: auto;
+    translate: -50% calc(var(--pull, 0) * 1rem);
+  }
+
+  app-icon {
+    rotate: 90deg;
+    animation: nudge-down 1.2s var(--ease-out) 0.8s;
+  }
+
+  :host(.back) app-icon {
+    rotate: -90deg;
+    animation-name: nudge-up;
+  }
+}
+
+@keyframes nudge-right {
+  20%,
+  60% {
+    translate: 0.25rem 0;
+  }
+
+  40%,
+  80% {
+    translate: 0 0;
+  }
+}
+
+/* `translate` moves the icon on the screen, before its rotation: these nudges read as they say. */
+@keyframes nudge-left {
+  20%,
+  60% {
+    translate: -0.25rem 0;
+  }
+
+  40%,
+  80% {
+    translate: 0 0;
+  }
+}
+
+@keyframes nudge-down {
+  25%,
+  65% {
+    translate: 0 0.25rem;
+  }
+
+  45%,
+  85% {
+    translate: 0 0;
+  }
+}
+
+@keyframes nudge-up {
+  25%,
+  65% {
+    translate: 0 -0.25rem;
+  }
+
+  45%,
+  85% {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(:root:not([data-motion='full'])) app-icon {
+    animation: none;
+  }
+}

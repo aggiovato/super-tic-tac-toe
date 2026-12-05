@@ -13,5 +13,6 @@ export const libraryEs: LibraryMessages = {
     dots: 'Une puntos y cierra cajas.',
     fleet: 'Hunde la flota rival.',
     crack: 'Descifra el código del tren rival.',
+    drop: 'Suelta vagones y forma un tren de cuatro.',
   },
 };

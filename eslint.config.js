@@ -18,6 +18,7 @@ const GAMES = {
   dots: 'dots',
   fleet: 'fleet',
   crack: 'crack',
+  drop: 'drop',
 };
 const GAME_ALIASES = Object.keys(GAMES).join('|');
 const LAYERS = 'core|ai|challenge|session|state|ui';

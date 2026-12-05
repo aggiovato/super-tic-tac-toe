@@ -1,0 +1,46 @@
+<app-how-to-play-ticket
+  gameId="drop"
+  [title]="t().drop.howToPlay.title"
+  [intro]="t().drop.howToPlay.intro"
+>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <circle class="place" cx="15" cy="13.5" r="4.5" />
+      <circle class="coach x" cx="15" cy="24" r="4.5" />
+      <path class="fall" d="M15 2 V8" />
+      <path class="cut" d="M12.8 21.8 l4.4 4.4 m0 -4.4 l-4.4 4.4" />
+      <path class="buffer" d="M7 29.5 H23" />
+    </svg>
+    <p>{{ t().drop.howToPlay.drop }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <circle class="coach x" cx="4.5" cy="15" r="3" />
+      <circle class="coach x" cx="11.5" cy="15" r="3" />
+      <circle class="coach x" cx="18.5" cy="15" r="3" />
+      <circle class="coach x" cx="25.5" cy="15" r="3" />
+      <path class="buffer" d="M2 21 H28" />
+    </svg>
+    <p>{{ t().drop.howToPlay.train }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <circle class="coach o" cx="4.5" cy="22" r="3" />
+      <circle class="coach o" cx="11.5" cy="22" r="3" />
+      <circle class="coach o" cx="18.5" cy="22" r="3" />
+      <circle class="coach x" cx="25.5" cy="22" r="3" />
+      <circle class="ghost" cx="25.5" cy="9" r="3" />
+    </svg>
+    <p>{{ t().drop.howToPlay.block }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <circle class="coach x" cx="5" cy="25" r="3" />
+      <circle class="coach x" cx="11.7" cy="18.3" r="3" />
+      <circle class="coach x" cx="18.3" cy="11.7" r="3" />
+      <circle class="coach x" cx="25" cy="5" r="3" />
+      <path class="win" d="M3 27 L27 3" />
+    </svg>
+    <p>{{ t().drop.howToPlay.win }}</p>
+  </li>
+</app-how-to-play-ticket>

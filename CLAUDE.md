@@ -152,21 +152,22 @@ CD → Run workflow): a CI run's id and the hosts redeploy that tested build to 
 One word per idea, in code, tests and docs (user-facing copy keeps its own words: "Rival", the
 train names).
 
-| Term            | Meaning                                                                                            |
-| --------------- | -------------------------------------------------------------------------------------------------- |
-| game            | One game from the opening to its result (`GameRecord`, `id`).                                      |
-| series          | Games between the same sides, with their score; a rematch is a new game in the same series.        |
-| match           | The running pair of a series and its current game in a store (`@match`, `withMatch`).              |
-| participant     | Side 0 or 1 of a series; the X and O symbols swap between them on each rematch.                    |
-| computer player | The machine on side 1 (`ComputerPlayer`, `WorkerComputer`, `LocalComputer`, `ai/computer.ts`).     |
-| level           | How strong the computer plays (`ComputerLevel`: beginner, intermediate, advanced).                 |
-| move / revision | One accepted action of the engine / the count of them, which orders saves and, later, the server.  |
-| variant         | A game's shape that is not a rule change, e.g. the Dots board size (`'3'`, `'5'`).                 |
-| fleet / ship    | Ship Sink: a player's five ships (`Fleet`), placed once; each `ShipPlacement` is a bow and a way.  |
-| shot / outcome  | A Ship Sink move at a cell of the rival's waters / what it did: `water`, `hit` or `sunk`.          |
-| view            | What one player of a hidden-information game knows (a state with `viewer` set); nothing more sent. |
-| code / clue     | Code Crack: the digits the setter hides / what a guess learns: `seats` (in place), `coaches`.      |
-| preferences     | What a person chose on this device (`@preferences`); the Settings sheet edits them.                |
+| Term            | Meaning                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| game            | One game from the opening to its result (`GameRecord`, `id`).                                       |
+| series          | Games between the same sides, with their score; a rematch is a new game in the same series.         |
+| match           | The running pair of a series and its current game in a store (`@match`, `withMatch`).               |
+| participant     | Side 0 or 1 of a series; the X and O symbols swap between them on each rematch.                     |
+| computer player | The machine on side 1 (`ComputerPlayer`, `WorkerComputer`, `LocalComputer`, `ai/computer.ts`).      |
+| level           | How strong the computer plays (`ComputerLevel`: beginner, intermediate, advanced).                  |
+| move / revision | One accepted action of the engine / the count of them, which orders saves and, later, the server.   |
+| variant         | A game's shape that is not a rule change, e.g. the Dots board size (`'3'`, `'5'`).                  |
+| fleet / ship    | Ship Sink: a player's five ships (`Fleet`), placed once; each `ShipPlacement` is a bow and a way.   |
+| shot / outcome  | A Ship Sink move at a cell of the rival's waters / what it did: `water`, `hit` or `sunk`.           |
+| view            | What one player of a hidden-information game knows (a state with `viewer` set); nothing more sent.  |
+| code / clue     | Code Crack: the digits the setter hides / what a guess learns: `seats` (in place), `coaches`.       |
+| track / train   | Disc Drop: a column the coaches roll down / four or more of a player's coaches in a line (the win). |
+| preferences     | What a person chose on this device (`@preferences`); the Settings sheet edits them.                 |
 
 A game record names who played each side as `seats` (`local`, `computer`, later `remote`), and
 `PlayMode` is `'local' | 'computer'`; records and preferences from before schema 2 (`'humans' |
@@ -263,6 +264,7 @@ Loaded automatically for the files you touch:
 | `dots`          | `packages/game-core/src/dots/**`, `features/games/dots/**`                    | Dots and Boxes rules, opponent, board, inks      |
 | `fleet`         | `packages/game-core/src/fleet/**`, `features/games/fleet/**`                  | Ship Sink rules, hidden information, the view    |
 | `crack`         | `packages/game-core/src/crack/**`, `features/games/crack/**`                  | Code Crack rules, the hidden code, three levels  |
+| `drop`          | `packages/game-core/src/drop/**`, `features/games/drop/**`                    | Disc Drop rules, the yard, three levels          |
 | `storage`       | `src/app/core/storage/**`, `match/**`                                         | Records, saving, restoring, history              |
 | `pwa`           | `ngsw-config.json`, headers, updates                                          | Service worker, offline cache, update notice     |
 | `api`           | `packages/api/**`                                                             | API Worker: structure, room protocol, tests      |

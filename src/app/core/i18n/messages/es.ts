@@ -5,6 +5,7 @@ import { roomsEs } from './sections/rooms.es';
 import { challengeEs } from './sections/challenge.es';
 import { chatEs } from './sections/chat.es';
 import { classicEs } from './sections/classic.es';
+import { dropEs } from './sections/drop.es';
 import { crackEs } from './sections/crack.es';
 import { dotsEs } from './sections/dots.es';
 import { fleetEs } from './sections/fleet.es';
@@ -72,6 +73,7 @@ export const es: Messages = {
   howToPlay: howToPlayEs,
   challenge: challengeEs,
   classic: classicEs,
+  drop: dropEs,
   save: {
     quota: 'Sin espacio para guardar.',
     failed: 'No se pudo guardar.',
@@ -97,6 +99,7 @@ export const es: Messages = {
     dots: 'Cajas',
     fleet: 'Ship Sink',
     crack: 'Code Crack',
+    drop: 'Disc Drop',
   },
   players: { won: 'Ganadas' },
   chat: chatEs,

@@ -27,26 +27,20 @@
   padding: var(--spacing-stack-tight) var(--spacing-gutter) var(--spacing-stack-loose);
 }
 
+/* Wide screens: the deck arrow floats at the left edge; the tickets keep clear of it, both sides. */
+@media (min-width: 48rem) {
+  .page {
+    max-width: calc(72rem + 2 * var(--spacing-fab));
+    padding-inline: calc(var(--spacing-fab) + 2 * clamp(1.5rem, 3vw, 3rem));
+  }
+}
+
 .head {
   display: flex;
   align-items: center;
   gap: var(--spacing-stack);
-}
-
-.back {
-  gap: calc(var(--spacing) * 1);
-  margin-inline-start: calc(-1 * var(--spacing-stack-tight));
-}
-
-/* The way back points to the launcher: left on wide screens, up on phones (it slid in from below). */
-.back-arrow {
-  rotate: 180deg;
-}
-
-@media (max-width: 47.99rem) {
-  .back-arrow {
-    rotate: -90deg;
-  }
+  /* As tall as the deck arrow, which floats at its centre on phones. */
+  min-height: var(--spacing-fab);
 }
 
 h1 {

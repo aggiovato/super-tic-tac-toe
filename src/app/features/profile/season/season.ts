@@ -6,7 +6,7 @@ import { FaceCard, flapDigits, HoverCard, PlayerFace, type PlayerFaceId, SplitFl
 import { COMPUTER_LEVELS } from '@catalog';
 
 const NONE: GameStats = { played: 0, won: 0, lost: 0, drawn: 0, verified: 0 };
-const GAME_ORDER = ['super3t', 'fleet', 'crack', 'dots', 'classic'];
+const GAME_ORDER = ['super3t', 'fleet', 'crack', 'dots', 'classic', 'drop'];
 
 /**
  * The season by game: a pill per game the account played (the most played first chosen), its four

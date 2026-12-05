@@ -21,6 +21,7 @@ const GAMES = {
   dots: 'dots',
   fleet: 'fleet',
   crack: 'crack',
+  drop: 'drop',
 };
 
 const GAME_CORES = Object.keys(GAMES).map((game) => layer(game, 'core'));

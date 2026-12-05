@@ -1,20 +1,19 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, computed, DestroyRef, DOCUMENT, inject, resource } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  inject,
+  resource,
+  type Signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GAMES, type GameId } from '@catalog';
 import { Translator } from '@i18n';
 import { GAME_PREVIEWS } from '@library';
 import { type GameRecord, GameRepository } from '@storage';
-import {
-  Backdrop,
-  Button,
-  edgeSwipe,
-  flapDigits,
-  Icon,
-  injectBack,
-  LevelBars,
-  SplitFlap,
-} from '@ui';
+import { Backdrop, DeckArrow, edgeSwipe, flapDigits, injectBack, LevelBars, SplitFlap } from '@ui';
 
 /** A game's record against the computer on this device: games won and lost. */
 interface Record {
@@ -47,7 +46,7 @@ function recordOf(records: readonly GameRecord[]): Record {
 @Component({
   selector: 'app-catalogue-page',
   host: { '[class.arrived]': 'arrived' },
-  imports: [Backdrop, Button, Icon, LevelBars, NgComponentOutlet, RouterLink, SplitFlap],
+  imports: [Backdrop, DeckArrow, LevelBars, NgComponentOutlet, RouterLink, SplitFlap],
   templateUrl: './catalogue-page.html',
   styleUrl: './catalogue-page.css',
 })
@@ -56,6 +55,8 @@ export class CataloguePage {
   private readonly previews = inject(GAME_PREVIEWS);
   private readonly repository = inject(GameRepository);
   protected readonly back = injectBack();
+  /** How far the page is pulled down past its top: the deck arrow follows the finger. */
+  protected readonly pull: Signal<number>;
   protected readonly square = { square: true };
   protected readonly count = flapDigits(GAMES.length);
 
@@ -118,7 +119,7 @@ export class CataloguePage {
   constructor() {
     // On a phone, pulling down at the top of the page goes back to the launcher. The browser's own
     // pull-to-refresh is the same gesture: it is held off while the catalogue is open.
-    edgeSwipe('down', () => this.back());
+    this.pull = edgeSwipe('down', () => this.back());
     const document = inject(DOCUMENT);
     const roots = [document.documentElement, document.body];
     for (const root of roots) root.style.overscrollBehaviorY = 'contain';

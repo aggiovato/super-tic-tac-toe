@@ -4,6 +4,7 @@ export type { CellView } from './board-cell/cell-view.model';
 export { Button, type ButtonVariant } from './button/button';
 export { Choice } from './choice/choice';
 export { ClosingMark } from './closing-mark/closing-mark';
+export { DeckArrow } from './deck-arrow/deck-arrow';
 export { DepartureBoard } from './departure-board/departure-board';
 export type { FlapTile } from './departure-board/flap-tile.model';
 export { flapDigits, flapWord, glyphOf, RESULT_STEPS } from './departure-board/flap-words';
