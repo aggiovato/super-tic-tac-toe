@@ -26,7 +26,10 @@ export class CrackCurtain {
   protected readonly store = inject(CrackStore);
   protected readonly t = inject(Translator).t;
   private readonly preferences = inject(Preferences);
-  private readonly ready = viewChild.required<ElementRef<HTMLButtonElement>>('ready');
+  // Read as its element: the button is the shared Button component's host.
+  private readonly ready = viewChild.required<string, ElementRef<HTMLButtonElement>>('ready', {
+    read: ElementRef,
+  });
   protected readonly breaker = BREAKER;
   protected readonly setter = SETTER;
 
