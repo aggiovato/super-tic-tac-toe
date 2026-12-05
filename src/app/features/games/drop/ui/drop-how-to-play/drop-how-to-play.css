@@ -1,0 +1,51 @@
+/* Disc Drop's rules inside the shared ticket: the yard's parts at the size of Super 3T's drawings. */
+.mini .place {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 1.2;
+}
+
+.mini .coach.x {
+  fill: var(--color-player-x);
+}
+
+.mini .coach.o {
+  fill: var(--color-player-o);
+}
+
+.mini .cut {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* The way down: a dotted Chalk trail, as the preview. */
+.mini .fall {
+  fill: none;
+  stroke: var(--color-preview);
+  stroke-width: 1.6;
+  stroke-dasharray: 1.5 2.5;
+  stroke-linecap: round;
+}
+
+.mini .ghost {
+  fill: none;
+  stroke: var(--color-preview);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 2;
+}
+
+.mini .buffer {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.mini .win {
+  fill: none;
+  stroke: var(--color-win);
+  stroke-width: 2;
+  stroke-linecap: round;
+}

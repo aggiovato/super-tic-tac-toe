@@ -182,7 +182,7 @@ async function libraryDrawings(page) {
     await page.addInitScript(() =>
       localStorage.setItem(
         'super3t.preferences',
-        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet', 'crack'] }),
+        JSON.stringify({ seenTutorials: ['super3t', 'classic', 'dots', 'fleet', 'crack', 'drop'] }),
       ),
     );
     await page.setViewportSize({ width: 1600, height: 1000 });

@@ -1,0 +1,55 @@
+<div class="platform" [class.closed]="store.isOver()" [class.celebrate]="celebrate()">
+  <div class="tracks" role="group" [attr.aria-label]="t().drop.board" (keydown)="onKey($event)">
+    @for (track of tracks(); track track.column) {
+      <button
+        type="button"
+        class="track"
+        [class.full]="track.full"
+        [class.aimed]="aimed() === track.column"
+        [attr.data-roving]="track.column"
+        [attr.tabindex]="track.column === roving() ? 0 : -1"
+        [attr.aria-disabled]="!track.legal"
+        [attr.aria-label]="track.label"
+        (click)="play(track.column)"
+        (pointerenter)="enter($event, track.column)"
+        (pointerleave)="hovered.set(null)"
+        (focus)="onFocus($event, track.column)"
+        (blur)="focused.set(null)"
+      >
+        <app-split-flap class="number" aria-hidden="true" [char]="track.number" />
+      </button>
+    }
+  </div>
+  <div class="yard" aria-hidden="true">
+    @for (place of places; track place) {
+      <span class="place"></span>
+    }
+    @if (ghost(); as at) {
+      <span class="coach ghost" [style.--row]="at.row" [style.--column]="at.column"></span>
+    }
+    @for (coach of coaches(); track coach.cell) {
+      <span
+        class="coach"
+        [class.x]="coach.owner === 'X'"
+        [class.o]="coach.owner === 'O'"
+        [class.fresh]="coach.fresh"
+        [class.last]="coach.last"
+        [class.train]="coach.train"
+        [style.--row]="coach.row"
+        [style.--column]="coach.column"
+      >
+        <svg viewBox="0 0 20 20">
+          @if (coach.owner === 'X') {
+            <path class="cut" d="M6.5 6.5 L13.5 13.5 M13.5 6.5 L6.5 13.5" />
+          } @else {
+            <circle class="cut" cx="10" cy="10" r="4" />
+          }
+        </svg>
+      </span>
+    }
+    @if (strike(); as line) {
+      <app-strike-line [segment]="line" [animate]="celebrate()" />
+    }
+  </div>
+  <span class="buffers" aria-hidden="true"></span>
+</div>

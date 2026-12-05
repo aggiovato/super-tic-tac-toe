@@ -13,5 +13,6 @@ export const libraryEn: LibraryMessages = {
     dots: 'Join dots, close boxes.',
     fleet: 'Sink the rival fleet.',
     crack: 'Crack the rival train’s code.',
+    drop: 'Drop coaches, make a train of four.',
   },
 };

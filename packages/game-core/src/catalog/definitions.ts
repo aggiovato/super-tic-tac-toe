@@ -1,6 +1,7 @@
 import * as classic from '@classic/core';
 import * as crack from '@crack/core';
 import * as dots from '@dots/core';
+import * as drop from '@drop/core';
 import * as fleet from '@fleet/core';
 import * as super3t from '@super3t/core';
 import type { GameDefinition } from './game-definition.model';
@@ -141,8 +142,34 @@ export const CRACK_GAME = {
   },
 } as const satisfies GameDefinition<'crack', crack.Move, crack.GameState>;
 
+export const DROP_GAME = {
+  id: 'drop',
+  rulesVersion: drop.RULES_VERSION,
+  ...ONE_SHAPE,
+  modes: BOTH_MODES,
+  draws: true,
+  online: true,
+  levels: COMPUTER_LEVELS,
+  featured: false,
+  minutes: 5,
+  difficulty: 1,
+  rules: {
+    legalMoves: drop.legalMoves,
+    replay: drop.replay,
+    sameMove: drop.sameMove,
+    apply: drop.applyMove,
+  },
+} as const satisfies GameDefinition<'drop', drop.Move, drop.GameState>;
+
 /** The games of the app, in the order the library lists them. */
-export const GAMES = [SUPER3T_GAME, FLEET_GAME, CRACK_GAME, DOTS_GAME, CLASSIC_GAME] as const;
+export const GAMES = [
+  SUPER3T_GAME,
+  FLEET_GAME,
+  CRACK_GAME,
+  DOTS_GAME,
+  CLASSIC_GAME,
+  DROP_GAME,
+] as const;
 
 /** A game of the app; each has its own route and its own way of playing. */
 export type GameId = (typeof GAMES)[number]['id'];
