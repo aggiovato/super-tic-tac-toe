@@ -57,7 +57,7 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
     }
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
     if (saved['seenTutorials'] === undefined) {
-      const seenTutorials = ['super3t', 'classic', 'dots', 'fleet', 'crack', 'drop'];
+      const seenTutorials = ['super3t', 'classic', 'dots', 'fleet', 'crack', 'drop', 'spell'];
       const people = { mode: 'local', level: 'beginner' };
       // Ship Sink is played against the computer only: its first level, as these flows expect.
       const fleet = { mode: 'computer', level: 'beginner' };
@@ -67,6 +67,7 @@ export async function asReturningVisitor({ page }: { page: Page }): Promise<void
         dots: people,
         crack: people,
         drop: people,
+        spell: people,
         fleet,
       };
       localStorage.setItem(key, JSON.stringify({ ...saved, seenTutorials, play }));

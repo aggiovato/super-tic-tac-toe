@@ -6,6 +6,7 @@ import { challengeEs } from './sections/challenge.es';
 import { chatEs } from './sections/chat.es';
 import { classicEs } from './sections/classic.es';
 import { dropEs } from './sections/drop.es';
+import { spellEs } from './sections/spell.es';
 import { crackEs } from './sections/crack.es';
 import { dotsEs } from './sections/dots.es';
 import { fleetEs } from './sections/fleet.es';
@@ -73,6 +74,7 @@ export const es: Messages = {
   challenge: challengeEs,
   classic: classicEs,
   drop: dropEs,
+  spell: spellEs,
   save: {
     quota: 'Sin espacio para guardar.',
     failed: 'No se pudo guardar.',
@@ -99,6 +101,7 @@ export const es: Messages = {
     fleet: 'Ship Sink',
     crack: 'Code Crack',
     drop: 'Disc Drop',
+    spell: 'Stop Spell',
   },
   players: { won: 'Ganadas' },
   chat: chatEs,

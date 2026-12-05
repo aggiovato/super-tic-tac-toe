@@ -12,4 +12,5 @@ export const GAME_ID_LIST: readonly GameId[] = [
   'dots',
   'classic',
   'drop',
+  'spell',
 ];

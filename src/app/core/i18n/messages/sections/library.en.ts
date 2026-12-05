@@ -14,5 +14,6 @@ export const libraryEn: LibraryMessages = {
     fleet: 'Sink the rival fleet.',
     crack: 'Crack the rival train’s code.',
     drop: 'Drop coaches, make a train of four.',
+    spell: 'Spell the stop before the train leaves.',
   },
 };

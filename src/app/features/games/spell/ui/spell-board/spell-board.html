@@ -1,0 +1,51 @@
+<section class="board" [attr.aria-label]="t().spell.board">
+  <div class="destination">
+    <span class="caption">{{ t().spell.destination }}</span>
+    @if (places().length > 0) {
+      <span
+        class="word"
+        role="group"
+        [attr.aria-label]="t().spell.destination"
+        [style.--across]="across()"
+      >
+        @for (place of places(); track $index) {
+          <!-- The flap is decorative: each place says its letter to screen readers. -->
+          <span class="slot" role="img" [attr.aria-label]="place.label">
+            <app-split-flap
+              class="place"
+              [class.lit]="place.lit"
+              [class.ghost]="place.ghost"
+              [class.next]="place.next"
+              [char]="place.char"
+              [index]="$index"
+            />
+          </span>
+        }
+      </span>
+    } @else {
+      <!-- The word is being picked elsewhere: an empty board, its length not given away. -->
+      <span class="word waiting" aria-hidden="true"><span class="rule"></span></span>
+    }
+  </div>
+  <!-- The clock and the misses from the start, so the board keeps its shape; idle until the
+       spelling begins. -->
+  <div class="tail" [class.idle]="!started()">
+    <div class="clock" role="img" [attr.aria-label]="t().spell.clock(left())">
+      <span class="caption">{{ t().spell.leavesIn }}</span>
+      <span class="minutes" [class.last]="lastMinute()">
+        @for (digit of clock(); track $index) {
+          <app-split-flap [char]="digit" [index]="$index" [accent]="lastMinute()" />
+        }
+        <span class="unit">{{ t().spell.minutes }}</span>
+      </span>
+    </div>
+    <div class="misses">
+      <span class="caption">{{ t().spell.misses }}</span>
+      <span class="letters">
+        @for (letter of missed(); track letter) {
+          <span class="missed">{{ letter }}</span>
+        }
+      </span>
+    </div>
+  </div>
+</section>

@@ -7,6 +7,17 @@ new version and date.
 
 ## [Unreleased]
 
+### Added
+
+- Stop Spell, the word guessing game as a railway: spell out the train's destination letter by
+  letter before it leaves, each miss moving the departure clock a minute on. Against the computer,
+  which picks a word at random from about three thousand in your language by its level, between
+  two on one device (the word typed behind a curtain) or online, each setting the other's word.
+
+### Fixed
+
+- Code Crack's pass-the-phone curtain puts the keyboard's focus on its button, as it meant to.
+
 ## [0.12.1] - 2026-12-05
 
 ### Fixed

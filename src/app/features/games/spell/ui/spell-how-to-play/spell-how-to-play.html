@@ -1,0 +1,45 @@
+<app-how-to-play-ticket
+  gameId="spell"
+  [title]="t().spell.howToPlay.title"
+  [intro]="t().spell.howToPlay.intro"
+>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="tile" x="2" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="11.25" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="20.5" y="9" width="7.5" height="12" rx="1" />
+      <path class="split" d="M2 15 H28" />
+    </svg>
+    <p>{{ t().spell.howToPlay.set }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="tile" x="2" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="11.25" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="20.5" y="9" width="7.5" height="12" rx="1" />
+      <text class="glyph" x="5.75" y="18.6">A</text>
+      <text class="glyph" x="24.25" y="18.6">A</text>
+    </svg>
+    <p>{{ t().spell.howToPlay.guess }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="tile" x="6" y="8" width="8" height="13" rx="1" />
+      <rect class="tile" x="16" y="8" width="8" height="13" rx="1" />
+      <text class="glyph" x="10" y="18">0</text>
+      <text class="glyph last" x="20" y="18">1</text>
+    </svg>
+    <p>{{ t().spell.howToPlay.clock }}</p>
+  </li>
+  <li class="rule">
+    <svg class="mini" viewBox="0 0 30 30" aria-hidden="true">
+      <rect class="tile" x="2" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="11.25" y="9" width="7.5" height="12" rx="1" />
+      <rect class="tile" x="20.5" y="9" width="7.5" height="12" rx="1" />
+      <text class="glyph win" x="5.75" y="18.6">S</text>
+      <text class="glyph win" x="15" y="18.6">O</text>
+      <text class="glyph win" x="24.25" y="18.6">L</text>
+    </svg>
+    <p>{{ t().spell.howToPlay.win }}</p>
+  </li>
+</app-how-to-play-ticket>

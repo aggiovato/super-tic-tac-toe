@@ -4,6 +4,7 @@ import type { ChallengeMessages } from './sections/challenge.model';
 import type { ChatMessages } from './sections/chat.model';
 import type { ClassicMessages } from './sections/classic.model';
 import type { DropMessages } from './sections/drop.model';
+import type { SpellMessages } from './sections/spell.model';
 import type { CrackMessages } from './sections/crack.model';
 import type { DotsMessages } from './sections/dots.model';
 import type { FleetMessages } from './sections/fleet.model';
@@ -31,6 +32,7 @@ export interface SectionMessages {
   readonly howToPlay: HowToPlayMessages;
   readonly classic: ClassicMessages;
   readonly drop: DropMessages;
+  readonly spell: SpellMessages;
   readonly launcher: LauncherMessages;
   readonly library: LibraryMessages;
 }

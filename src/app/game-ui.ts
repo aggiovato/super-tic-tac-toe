@@ -6,6 +6,7 @@ import { CrackPreview } from '@crack/ui/preview';
 import { DotsPreview } from '@dots/ui/preview';
 import { DropPreview } from '@drop/ui/preview';
 import { FleetPreview } from '@fleet/ui/preview';
+import { SpellPreview } from '@spell/ui/preview';
 import { Super3tPreview } from '@super3t/ui/preview';
 
 /** What the app shows of a game besides its engine (`@catalog`): its routes and its preview. */
@@ -44,6 +45,10 @@ export const GAME_UI: Readonly<Record<GameId, GameUi>> = {
   drop: {
     routes: () => import('@drop/ui').then((m) => m.DROP_ROUTES),
     preview: DropPreview,
+  },
+  spell: {
+    routes: () => import('@spell/ui').then((m) => m.SPELL_ROUTES),
+    preview: SpellPreview,
   },
 };
 
